@@ -1,0 +1,181 @@
+/* ===================================================================
+   ESTILOS GLOBALES Y RESPONSIVOS - MULTISERVICIOS CRISTIAN
+   =================================================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #ffffff;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Barra de Navegación Superior Flex (Botón a la derecha) */
+.navbar {
+    background-color: #343a40;
+    color: white;
+    padding: 15px 5%;
+    display: flex;
+    flex-direction: column; /* Móvil por defecto: apilado */
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.brand-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-img {
+    height: 45px;
+    width: auto;
+    object-fit: contain;
+}
+
+.logo-text {
+    font-size: 1.4rem;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+/* Botón Portal */
+.btn-portal {
+    background: #0e4dac;
+    color: white;
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.btn-portal:hover {
+    background: #053885;
+    transform: translateY(-1px);
+}
+
+/* Hero Sección Principal */
+.hero {
+    background: linear-gradient(135deg, #212529, #0056b3);
+    color: white;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+/* Contenedores Estándar */
+.section {
+    padding: 40px 5%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.history-text {
+    font-size: 1.1rem;
+    color: #555;
+    text-align: justify;
+}
+
+/* Sección Gris */
+.commercial-info {
+    background-color: #f8f9fa;
+    border-radius: 12px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.commercial-info h2 {
+    margin-bottom: 20px;
+}
+
+/* Grid Autoadaptable (CSS Grid) */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr; /* 1 columna en celulares */
+    gap: 25px;
+}
+
+.info-card {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.info-card h3 {
+    margin-bottom: 12px;
+    color: #0056b3;
+}
+
+.info-card ul {
+    list-style-position: inside;
+    margin-top: 8px;
+}
+
+.highlight-contact {
+    font-weight: bold;
+    color: #28a745;
+    font-size: 1.3rem;
+    margin: 10px 0;
+}
+
+/* Footer */
+footer {
+    background: #212529;
+    color: #aaa;
+    text-align: center;
+    padding: 25px 20px;
+    font-size: 0.9rem;
+}
+
+/* ===================================================================
+   MEDIA QUERIES (Para Tablets, Laptops y PCs)
+   =================================================================== */
+
+/* Ajustes para pantallas Medianas (Tablets en adelante) */
+@media (min-width: 768px) {
+    .navbar {
+        flex-direction: row; /* Cambia a fila */
+        justify-content: space-between; /* Envía el botón al extremo derecho */
+        padding: 15px 5%;
+    }
+
+    .hero {
+        padding: 90px 20px;
+    }
+
+    .hero h1 {
+        font-size: 3rem;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, 1fr); /* 2 columnas en Tablets */
+    }
+}
+
+/* Ajustes para pantallas Grandes (Laptops y PCs de Escritorio) */
+@media (min-width: 1024px) {
+    .grid {
+        grid-template-columns: repeat(3, 1fr); /* 3 columnas en pantallas grandes */
+    }
+
+    .section {
+        padding: 60px 0;
+    }
+}
