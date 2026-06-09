@@ -1,86 +1,163 @@
+/* ===================================================================
+   DISEÑO RESPONSIVO DEL MÓDULO DE ACCESO - MULTISERVICIOS CRISTIAN
+   =================================================================== */
+
+/* Reset de estilos básicos */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+/* Centrado absoluto de la tarjeta en pantalla completa */
 body {
-    background: linear-gradient(135deg, #1e3a8a, #1e40af);
-    height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    min-height: 100vh;
+    background-color: #f4f6f9;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px; /* Margen de seguridad para pantallas muy pequeñas */
 }
 
+/* Contenedor o Tarjeta de Login Flexible */
 .login-container {
-    background-color: #ffffff;
-    padding: 40px;
-    border-radius: 16px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    background: #ffffff;
+    padding: 40px 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     width: 100%;
-    max-width: 400px;
+    max-width: 420px; /* Ancho máximo ideal para PC y tablets */
+    text-align: center;
+    transition: transform 0.3s ease;
 }
 
+/* Contenedor del Logo */
+.login-logo-container {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 
-.login-container h2 {
-    text-align: center;
-    color: #1f2937;
-    margin-bottom: 24px;
-    font-size: 28px;
+.login-brand-logo {
+    height: 65px;
+    width: auto;
+    object-fit: contain;
+}
+
+/* Títulos y textos descriptivos */
+h2 {
+    color: #212529;
+    font-size: 1.6rem;
+    margin-bottom: 6px;
     font-weight: 700;
 }
 
+p {
+    color: #6c757d;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* Bloques de grupos de formulario */
 .form-group {
+    text-align: left;
     margin-bottom: 20px;
 }
 
 .form-group label {
     display: block;
+    font-weight: 600;
     margin-bottom: 6px;
-    color: #4b5563;
+    color: #495057;
     font-size: 14px;
-    font-weight: 500;
 }
 
-.form-group input,
+/* Inputs de texto y contraseñas */
+.form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 15px;
+    color: #495057;
+    background-color: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Selector desplegable de Roles (Select) */
 .form-group select {
     width: 100%;
-    padding: 10px 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    font-size: 16px;
-    outline: none;
-    background-color: #ffffff;
-    transition: all 0.3s ease;
+    padding: 12px 14px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 15px;
+    color: #495057;
+    background-color: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* Efectos de enfoque (Focus) interactivos para inputs y select */
 .form-group input:focus,
 .form-group select:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    border-color: #80bdff;
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
-/* Botón de ingreso interactivo */
-.btn-ingresar {
+/* Botón de envío principal */
+button[type="submit"] {
     width: 100%;
-    background-color: #2563eb;
+    padding: 14px;
+    background-color: #007bff;
     color: #ffffff;
     border: none;
-    padding: 12px;
+    border-radius: 6px;
     font-size: 16px;
-    font-weight: 600;
-    border-radius: 8px;
+    font-weight: bold;
     cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.1s ease;
-    box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+    margin-top: 10px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
-.btn-ingresar:hover {
-    background-color: #1d4ed8;
+button[type="submit"]:hover {
+    background-color: #0056b3;
 }
 
-.btn-ingresar:active {
+button[type="submit"]:active {
     transform: scale(0.98);
 }
+
+/* Contenedor de mensajes de error de credenciales */
+.error-message {
+    color: #721c24;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    text-align: left;
+    line-height: 1.4;
+}
+
+/* Pie de la tarjeta de Login */
+.login-footer {
+    margin-top: 25px;
+    border-top: 1px solid #e9ecef;
+    padding-top: 15px;
+}
+
+.login-footer a {
+    color: #6c757d;
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.login-footer a:hover {
+    color: #007bff;
+}
+

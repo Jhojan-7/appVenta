@@ -3,41 +3,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión</title>
-    <link rel="stylesheet" href="/css/login.css">
+    <title>Bienvenidos a Multiservicios Cristian</title>
+    <link rel="stylesheet" href="/css/index.css">
 </head>
 <body>
 
-<div class="login-container">
-    <h2>Iniciar Sesión</h2>
+<header class="navbar">
+    <div class="brand-container">
+        <img src="/img/logoCristian.png" alt="Logo Multiservicios Cristian" class="logo-img">
+        <span class="logo-text">Multiservicios Cristian</span>
+    </div>
+    <nav class="nav-actions">
+        <a href="/views/login.html" class="btn-portal">Ingreso al Sistema</a>
+    </nav>
+</header>
 
-    <form action="ventas.html" method="GET">
+<section class="hero">
+    <div class="hero-content">
+        <h1>Tu Tienda de Confianza</h1>
+        <p>Ofreciendo soluciones comerciales de alta calidad con la mejor atención</p>
+    </div>
+</section>
 
-        <div class="form-group">
-            <label for="rol">Tipo de Usuario</label>
-            <select id="rol" name="rol" required>
-                <option value="" disabled selected>Selecciona tu rol...</option>
-                <option value="colaborador">Colaborador</option>
-                <option value="dueno">Dueño</option>
-            </select>
+<section class="section">
+    <h2>Nuestra Historia</h2>
+    <p class="history-text">
+        Nacimos como un emprendimiento local dedicado a facilitar el acceso a productos de primera calidad para las familias y comercios. Con esfuerzo y dedicación constante, nos hemos consolidado en el mercado gracias a nuestra transparencia, excelente gestión de stock y el fiel compromiso de brindar una experiencia de compra rápida y segura.
+    </p>
+</section>
+
+<section class="section commercial-info">
+    <h2>Información Comercial</h2>
+    <div class="grid">
+
+        <div class="info-card">
+            <h3>🔍 Pedidos y Consultas</h3>
+            <p>¿Quieres realizar un pedido corporativo o consultar stock masivo?</p>
+            <p class="highlight-contact">📱 +51 900 000 000</p>
+            <p>Atención inmediata de Lunes a Sábado.</p>
         </div>
 
-        <div class="form-group">
-            <label for="usuario">Usuario / Credenciales</label>
-            <input type="text" id="usuario" name="usuario" required autocomplete="off">
+        <div class="info-card">
+            <h3>💳 Medios de Pago</h3>
+            <p>Facilitamos tus transacciones con múltiples opciones seguras:</p>
+            <ul>
+                <li><strong>Efectivo</strong> (Moneda nacional)</li>
+                <li><strong>Billeteras Digitales:</strong> Yape / Plin</li>
+                <li><strong>Tarjetas:</strong> Visa, Mastercard, American Express</li>
+            </ul>
         </div>
 
-        <div class="form-group">
-            <label for="password">Contraseña</label>
-            <input type="password" id="password" name="password" required>
+        <div class="info-card">
+            <h3>🌐 Redes Sociales</h3>
+            <p>Síguenos para enterarte de nuevas llegadas, ofertas de temporada y actualizaciones:</p>
+            <p class="social-links">
+                <span>🔵 <strong>Facebook:</strong> /SysCristianComercial</span><br>
+                <span>📸 <strong>Instagram:</strong> @SysCristian</span><br>
+                <span>💼 <strong>LinkedIn:</strong> /company/syscristian</span>
+            </p>
         </div>
 
-        <button type="submit" class="btn-ingresar" style="text-align: center; display: block; width: 100%; border: none; cursor: pointer;">
-            Ingresar al Sistema
-        </button>
+    </div>
+</section>
 
-    </form>
-</div>
+<footer>
+    <p>© 2026 Multiservicios Cristian. Todos los derechos reservados. Desarrollado para la gestión eficiente de ventas.</p>
+</footer>
 
 </body>
 </html>
