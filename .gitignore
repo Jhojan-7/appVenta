@@ -38,3 +38,6 @@ build/
 /.idea/
 /*.iml
 .DS_Store
+
+# Ignorar configuraciones locales de la base de datos
+src/main/resources/application.properties
