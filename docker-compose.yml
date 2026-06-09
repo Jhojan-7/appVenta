@@ -8,7 +8,7 @@ services:
     restart: always
     environment:
       MARIADB_DATABASE: sales_db
-      MARIADB_ROOT_PASSWORD: root_docker_password
+      MARIADB_ROOT_PASSWORD: 2025
     ports:
       - "3306:3306"
     volumes:
@@ -27,7 +27,7 @@ services:
       # Sobrescribimos las variables de conexión para que apunten al contenedor 'db'
       - SPRING_DATASOURCE_URL=jdbc:mariadb://db:3306/sales_db
       - SPRING_DATASOURCE_USERNAME=root
-      - SPRING_DATASOURCE_PASSWORD=root_docker_password
+      - SPRING_DATASOURCE_PASSWORD=2025
 
 volumes:
   mariadb_data:
