@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # Servicio 1: La Base de Datos MariaDB
+  db:
+    image: mariadb:11.2
+    container_name: sales-mariadb
+    restart: always
+    environment:
+      MARIADB_DATABASE: sales_db
+      MARIADB_ROOT_PASSWORD: root_docker_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  # Servicio 2: Tu aplicación Spring Boot
+  app:
+    build: .
+    container_name: sales-app-container
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      # Sobrescribimos las variables de conexión para que apunten al contenedor 'db'
+      - SPRING_DATASOURCE_URL=jdbc:mariadb://db:3306/sales_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root_docker_password
+
+volumes:
+  mariadb_data:
