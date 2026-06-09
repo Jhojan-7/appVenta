@@ -1,6 +1,5 @@
 package pe.edu.unasam.salesapp.entities;
 
-import jakarta.annotation.sql.DataSourceDefinition;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
