@@ -39,5 +39,5 @@ build/
 /*.iml
 .DS_Store
 
-# Ignorar configuraciones locales de la base de datos
-src/main/resources/application.properties
+# Ignorar el archivo de configuración privado
+.env
