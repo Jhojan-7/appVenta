@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 
 
 @Entity
-@Table (name = "Usuarios")
+@Table (name = "usuarios")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -15,16 +15,16 @@ public class Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "idUsuario")
-    private Integer id;
+    @Column(name = "id_usuario", nullable = false)
+    private Integer idUsuario;
 
-    @Column(name = "user")
-    private String usr;
+    @Column(name = "user", nullable = false, length = 50)
+    private String user;
 
-    @Column(name = "password")
-    private String pass;
+    @Column(name = "password", nullable = false, length = 255)
+    private String password;
 
-    @Column(name = "rol")
+    @Column(name = "rol", nullable = false, length = 45)
     private String rol;
 
 }

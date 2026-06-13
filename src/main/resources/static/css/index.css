@@ -27,7 +27,7 @@ body {
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
-.brand-container {
+.logo-container {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -135,6 +135,36 @@ body {
     margin: 10px 0;
 }
 
+.gmail-link,
+.gmail-link *,
+.gmail-link:hover,
+.gmail-link:hover * {
+    text-decoration: none !important;
+    border-bottom: none !important;
+}
+
+/* Estilo para el enlace interactivo de WhatsApp */
+.whatsapp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px; /* Espacio entre el icono y el número */
+    color: #28a745; /* Verde oficial de WhatsApp o el de tus destacados */
+    font-weight: bold;
+    font-size: 1.2rem;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.whatsapp-link img {
+    height: 24px; /* Ajusta el tamaño de tu icono whatsapp.png */
+    width: auto;
+}
+
+/* Efecto visual al pasar el mouse por encima */
+.whatsapp-link:hover {
+    opacity: 0.85;
+    transform: scale(1.02);
+}
+
 /* Footer */
 footer {
     background: #212529;
@@ -142,6 +172,29 @@ footer {
     text-align: center;
     padding: 25px 20px;
     font-size: 0.9rem;
+}
+
+/* Estilo para el enlace interactivo de Gmail */
+.gmail-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px; /* Espacio entre el icono de Gmail y el texto */
+    color: #db4437; /* Rojo característico de Gmail */
+    font-weight: bold;
+    font-size: 1.1rem;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    margin-top: 5px;
+}
+
+.gmail-link img {
+    height: 20px; /* Ajusta el tamaño de tu icono de correo */
+    width: auto;
+}
+
+/* Efecto al pasar el mouse */
+.gmail-link:hover {
+    opacity: 0.85;
+    transform: scale(1.02);
 }
 
 /* ===================================================================
