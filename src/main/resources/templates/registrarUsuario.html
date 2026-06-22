@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Usuarios</title>
+    <link rel="stylesheet" th:href="@{/css/dashboardDueno.css}">
+    <link rel="stylesheet" th:href="@{/css/registrarUsuario.css}">
+    <script th:src="@{/js/seguridad.js}"></script>
+
+</head>
+<body>
+
+<div class="contenedor-principal">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2><img th:src="@{/img/logo4.png}" alt="Logo" class="logo-icon"> MS Cristian</h2>
+            <p class="user-role">Dueño</p>
+        </div>
+
+        <ul class="nav-links">
+            <li>
+                <a th:href="@{/owner/dashboard}">
+                    <img th:src="@{/img/inicio.png}" alt="Inicio" class="menu-icon">
+                    Inicio
+                </a>
+            </li>
+
+            <li class="has-submenu">
+                <a href="#" class="submenu-toggle">
+                    <img th:src="@{/img/producto.png}" alt="Almacén" class="menu-icon">
+                    Almacén
+                    <img th:src="@{/img/flecha-nav.png}" alt="Desplegar" class="caret-icon">
+                </a>
+                <ul class="submenu">
+                    <li><a th:href="@{/productos}">Productos</a></li>
+                    <li><a th:href="@{/categorias}">Categorías</a></li>
+                    <li><a th:href="@{/calidad}">Calidad</a></li>
+                </ul>
+            </li>
+
+            <li class="has-submenu">
+                <a href="#" class="submenu-toggle">
+                    <img th:src="@{/img/contactos.png}" alt="Contactos" class="menu-icon">
+                    Contactos
+                    <img th:src="@{/img/flecha-nav.png}" alt="Desplegar" class="caret-icon">
+                </a>
+                <ul class="submenu">
+                    <li><a th:href="@{/clientes}">Clientes</a></li>
+                    <li><a th:href="@{/proveedores}">Proveedores</a></li>
+                </ul>
+            </li>
+
+            <li class="has-submenu">
+                <a href="#" class="submenu-toggle">
+                    <img th:src="@{/img/transaccion.png}" alt="Transacciones" class="menu-icon">
+                    Transacciones
+                    <img th:src="@{/img/flecha-nav.png}" alt="Desplegar" class="caret-icon">
+                </a>
+                <ul class="submenu">
+                    <li><a th:href="@{/ventas}">Ventas</a></li>
+                    <li><a th:href="@{/compras}">Compras</a></li>
+                </ul>
+            </li>
+
+            <li>
+                <a th:href="@{/clientes}">
+                    <img th:src="@{/img/cliente.png}" alt="Clientes" class="menu-icon">
+                    Clientes
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/usuarios}" class="active">
+                    <img th:src="@{/img/usuario.png}" alt="Usuarios" class="menu-icon">
+                    Usuarios
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/reportes}">
+                    <img th:src="@{/img/reporte.png}" alt="Reporte" class="menu-icon">
+                    Reporte
+                </a>
+            </li>
+
+            <li class="logout-item">
+                <a th:href="@{/login}">
+                    <img th:src="@{/img/cerrar-sesion.png}" alt="Cerrar Sesión" class="menu-icon">
+                    Cerrar Sesión
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="toggle-btn" id="menu-toggle">
+                <img th:src="@{/img/menu.png}" alt="Menu" style="width: 24px; cursor: pointer;">
+            </div>
+            <div class="user-profile">
+                <span>Dueño</span>
+                <img th:src="@{/img/perfil.png}" alt="Perfil" style="width: 32px; border-radius: 50%;">
+            </div>
+        </header>
+
+        <div class="content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
+                    <h1 style="color: #2b3a4a; font-size: 26px;">Gestión de Usuarios</h1>
+                    <p style="color: #777; margin-top: 5px;">Administra los accesos al sistema.</p>
+                </div>
+                <button class="btn-primary" onclick="abrirModalUsuario('nuevo')" style="background-color: #4facfe; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 15px;">
+                    + Nuevo Usuario
+                </button>
+            </div>
+
+            <div class="card-table">
+                <table class="table-modern">
+                    <thead>
+                    <tr>
+                        <th>Codigo</th>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="usuario : ${listaUsuarios}">
+                        <td th:text="${usuario.idUsuario}">1</td>
+                        <td th:text="${usuario.user}">Cris</td>
+                        <td>
+                            <span th:classappend="${usuario.rol == 'Administrador' ? 'bg-admin' : 'bg-user'}"
+                                  class="badge"
+                                  th:text="${usuario.rol}">Administrador</span>
+                        </td>
+                        <td class="actions">
+                            <button type="button" class="btn-icon-action edit"
+                                    th:data-id="${usuario.idUsuario}"
+                                    th:data-user="${usuario.user}"
+                                    th:data-rol="${usuario.rol}"
+                                    onclick="prepararEdicionUsuario(this)">
+                                Editar
+                            </button>
+
+                            <button type="button" class="btn-icon-action delete"
+                                    th:data-id="${usuario.idUsuario}"
+                                    onclick="prepararEliminacionUsuario(this)">
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div id="modalUsuario" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Nuevo Usuario</h2>
+            <button class="btn-close" onclick="cerrarModalUsuario()">&times;</button>
+        </div>
+
+        <form id="formUsuario" th:action="@{/usuarios/guardar}" method="post">
+            <input type="hidden" id="id_usuario" name="idUsuario">
+
+            <div class="form-group">
+                <label for="user">Nombre de Usuario</label>
+                <input type="text" id="user" name="user" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="rol">Rol del Sistema</label>
+                <select id="rol" name="rol" class="form-control" required>
+                    <option value="" disabled selected>Seleccione un rol...</option>
+                    <option value="Administrador">Administrador</option>
+                    <option value="Cajero">Cajero</option>
+                    <option value="Vendedor">Vendedor</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirmar Contraseña</label>
+                <input type="password" id="confirmPassword" class="form-control">
+                <small id="pwd-help" class="form-help" style="display: none; color: #888; margin-top: 5px;">Deje los campos de contraseña en blanco si no desea cambiarla.</small>
+                <small id="error-pwd" class="form-error" style="color: red; display: none; margin-top: 5px;">Las contraseñas no coinciden.</small>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="cerrarModalUsuario()" style="background-color: #d1d8e0; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Cancelar</button>
+                <button type="submit" class="btn-primary" style="background-color: #4facfe; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<form id="formEliminar" th:action="@{/usuarios/eliminar}" method="post" style="display: none;">
+    <input type="hidden" id="delete_id" name="id_usuario">
+</form>
+
+<script th:src="@{/js/dashboardDueno.js}"></script>
+<script th:src="@{/js/registrarUsuario.js}"></script>
+</body>
+</html>

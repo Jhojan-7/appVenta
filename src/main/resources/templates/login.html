@@ -1,34 +1,38 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Multiservicios Cristian - Login</title>
-    <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
 </head>
 <body>
 
 <div class="login-container">
     <div class="login-logo-container">
-        <img src="/img/logoCristian.png" alt="Logo Multiservicios Cristian" class="login-brand-logo">
+        <img th:src="@{/img/logo3.png}" alt="Logo" class="login-brand-logo">
     </div>
 
     <h2>Acceso al Sistema</h2>
     <p>Introduce tus credenciales de trabajador</p>
 
     <form id="loginForm">
+
+        <div id="errorMessage" class="error-message" style="display: none; color: #e74c3c; margin-bottom: 15px; text-align: center; font-weight: bold;"></div>
+
         <div class="form-group">
             <label for="role">Selecciona tu Rol:</label>
             <select id="role" name="role" required>
-                <option value="" disabled selected>Elige un rol </option>
-                <option value="Dueño">Dueño</option>
+                <option value="" disabled selected>Elige un rol</option>
+                <option value="Dueño">Dueño / Administrador</option>
                 <option value="Cajero">Cajero</option>
+                <option value="Vendedor">Vendedor</option>
             </select>
         </div>
 
         <div class="form-group">
             <label for="username">Usuario:</label>
-            <input type="text" id="username" name="username" required placeholder="dueño">
+            <input type="text" id="username" name="username" required placeholder="tu usuario">
         </div>
 
         <div class="form-group">
@@ -36,16 +40,14 @@
             <input type="password" id="password" name="password" required placeholder="********">
         </div>
 
-        <div id="errorMessage" class="error-message" style="display: none;"></div>
-
         <button type="submit">Ingresar al Sistema</button>
     </form>
 
     <div class="login-footer">
-        <a href="/index.html">← Volver al inicio comercial</a>
+        <a th:href="@{/inicio}">← Volver al inicio comercial</a>
     </div>
 </div>
 
-<script src="/js/login.js"></script>
+<script th:src="@{/js/login.js}"></script>
 </body>
 </html>
