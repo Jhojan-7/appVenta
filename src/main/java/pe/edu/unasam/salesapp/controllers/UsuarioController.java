@@ -5,7 +5,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.unasam.salesapp.entities.Usuario;
-import pe.edu.unasam.salesapp.services.impl.UsuarioService;
+import pe.edu.unasam.salesapp.services.UsuarioService;
 
 @Controller
 public class UsuarioController {

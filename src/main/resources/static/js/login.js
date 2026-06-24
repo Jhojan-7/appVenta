@@ -7,18 +7,18 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     const passwordInput = document.getElementById('password').value;
     const errorMessageDiv = document.getElementById('errorMessage');
 
-    // Inicializamos el mensaje de error oculto
+    //Inicializamos el mensaje de error oculto
     errorMessageDiv.style.display = 'none';
     errorMessageDiv.innerText = '';
 
-    // Validación al cliente (CORREGIDO: antes decía "g(...)")
+    //Validación al cliente
     if (!roleSelect) {
         mostrarError('Por favor, selecciona un rol de la lista.');
         return;
     }
 
     try {
-        // Petición POST al controlador de Java AuthController
+        //Peticion POST al controlador de Java AuthController
         const response = await fetch('/api/auth/login', {
             method: 'POST',
             headers: {
@@ -33,14 +33,14 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         const data = await response.json();
 
         if (response.ok) {
-            // Validación cruzada de seguridad: ¿El rol en MySQL coincide con el seleccionado?
-            // Nota: Permito "Dueño" o "Administrador" por si en tu BD dice Administrador
+            //Validacion cruzada de seguridad: ¿El rol en MySQL coincide con el seleccionado?
+            //nota: Permito "Dueño" o "Administrador" por si en tu BD dice Administrador
             if (data.rol === roleSelect || (data.rol === 'Administrador' && roleSelect === 'Dueño')) {
 
                 // Login correcto: Guardamos la sesión en el navegador
                 sessionStorage.setItem('usuarioLogueado', JSON.stringify(data));
 
-                // REDIRECCIÓN CORREGIDA: Apuntamos a los endpoints de tus Controladores, no a los archivos HTML
+                // REDIRECCION CORREGIDA: Apuntamos a los endpoints de tus Controladores, no a los archivos HTML
                 if (data.rol === 'Dueño' || data.rol === 'Administrador') {
                     window.location.href = '/owner/dashboard'; // Llama a tu DashboardController
                 } else if (data.rol === 'Cajero') {
@@ -51,11 +51,11 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
                     mostrarError('Rol detectado no reconocido por el sistema.');
                 }
             } else {
-                // Intento de usurpación o confusión de rol
+                //intento de usurpacion o confusion de rol
                 mostrarError(`El usuario ingresado no cuenta con el rol de: ${roleSelect}.`);
             }
         } else {
-            // Credenciales incorrectas arrojadas por el backend (401)
+            //credenciales incorrectas arrojadas por el backend (401)
             mostrarError(data.error || 'Usuario o contraseña incorrectos.');
         }
 
@@ -65,7 +65,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     }
 });
 
-// Función auxiliar para mostrar error en la pantalla
+//funcion auxiliar para mostrar error en la pantalla
 function mostrarError(mensaje) {
     const errorMessageDiv = document.getElementById('errorMessage');
     errorMessageDiv.innerText = mensaje;

@@ -5,26 +5,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import pe.edu.unasam.salesapp.entities.Usuario;
 import pe.edu.unasam.salesapp.repository.UsuarioRepository;
+import pe.edu.unasam.salesapp.services.UsuarioService;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
-public class UsuarioService {
+public class UsuarioServiceImpl implements UsuarioService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
-
-    //se utiliza para el login
-//    public Usuario autenticar(String username, String password) {
-//        Optional<Usuario> oUsuario = usuarioRepository.findByUser(username);
-//
-//        //si el usuario existe y la contraseña
-//        if (oUsuario.isPresent() && oUsuario.get().getPassword().equals(password)) {
-//            return oUsuario.get();
-//        }
-//        return null;
-//    }
 
     // Inyectamos el motor de encriptación que creamos en el Paso 2
     @Autowired

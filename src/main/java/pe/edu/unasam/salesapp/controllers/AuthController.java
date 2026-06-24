@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.unasam.salesapp.entities.Usuario;
-import pe.edu.unasam.salesapp.services.impl.UsuarioService;
+import pe.edu.unasam.salesapp.services.UsuarioService;
 
 import java.util.HashMap;
 import java.util.Map;

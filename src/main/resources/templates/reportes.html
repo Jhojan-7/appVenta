@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillaDueno :: layout(
+          titulo='Reportes',
+          menuActivo='reportes',
+          cssDinamico=~{::#css-extra},
+          contenidoDinamico=~{::#contenido-extra},
+          jsDinamico=~{::#js-extra}
+      )}">
+<head>
+    <th:block id="css-extra">
+        <link rel="stylesheet" th:href="@{/css/reportes.css}">
+    </th:block>
+</head>
+<body>
+
+<th:block id="contenido-extra">
+
+    <div class="report-header">
+        <div>
+            <h1 style="color: #2b3a4a; font-size: 26px; margin:0;">Reporte de la tienda</h1>
+            <p style="color: #777; margin-top: 5px;">Electrónica — datos en tiempo real</p>
+        </div>
+        <div class="filter-group">
+            <select id="filtroPeriodo" class="filter-select" onchange="actualizarReporte()">
+                <option value="diario">Hoy</option>
+                <option value="semanal">Esta semana</option>
+                <option value="mensual" selected>Este mes</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="alertBanner" class="alert-banner" style="display: none;">
+        <strong>⚠️ Alerta de bajo stock:</strong>
+        <span id="textoAlertas" style="margin-left: 5px;"></span>
+    </div>
+
+    <div class="kpi-container">
+        <div class="kpi-card"><h3 style="font-size: 14px;">Ventas</h3><div id="kpiVentas" class="value">S/ 0.00</div></div>
+        <div class="kpi-card"><h3 style="font-size: 14px;">Unidades</h3><div id="kpiUnidades" class="value">0</div></div>
+        <div class="kpi-card"><h3 style="font-size: 14px;">Activos</h3><div id="kpiProductos" class="value">0</div></div>
+        <div class="kpi-card"><h3 style="font-size: 14px;">Alertas</h3><div id="kpiAlertas" class="value">0 items</div></div>
+    </div>
+
+    <div class="charts-container">
+        <div class="chart-box">
+            <h3>Ventas por categoría</h3>
+            <svg id="barChart" width="100%" height="250"></svg>
+        </div>
+        <div class="chart-box">
+            <h3>Estado Inventario</h3>
+            <div id="pieChart" class="donut-chart"></div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <h3>Productos — detalle de stock y ventas</h3>
+
+        <div class="table-scroll-wrapper">
+            <table class="table-modern">
+                <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Ventas (S/)</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                </tr>
+                </thead>
+                <tbody id="tablaProductosBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</th:block>
+
+<th:block id="js-extra">
+    <script th:src="@{/js/reportes.js}"></script>
+</th:block>
+
+</body>
+</html>
