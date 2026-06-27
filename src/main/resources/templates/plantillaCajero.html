@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(titulo, menuActivo, cssDinamico, contenidoDinamico, jsDinamico)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' | Multiservicios Cristian'">Dashboard Cajero</title>
+    <link rel="icon" type="image/png" th:href="@{/img/logo4.png}">
+    <link rel="stylesheet" th:href="@{/css/dashboardCajero.css}">
+
+    <th:block th:replace="${cssDinamico}"></th:block>
+</head>
+<body>
+
+<div class="contenedor-principal">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2><img th:src="@{/img/logo4.png}" alt="Logo" class="logo-icon"> MS Cristian</h2>
+            <p class="user-role">Cajero</p>
+        </div>
+
+        <ul class="nav-links">
+            <li>
+                <a th:href="@{/dashboard/cajero}" th:classappend="${menuActivo == 'inicio' ? 'active' : ''}">
+                    <img th:src="@{/img/inicio.png}" alt="Inicio" class="menu-icon"> Inicio
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/ventas}" th:classappend="${menuActivo == 'ventas' ? 'active' : ''}">
+                    <img th:src="@{/img/transaccion.png}" alt="Ventas" class="menu-icon"> Punto de Venta
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/caja}" th:classappend="${menuActivo == 'caja' ? 'active' : ''}">
+                    <img th:src="@{/img/transaccion.png}" alt="Caja" class="menu-icon"> Mi Caja
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/clientes}" th:classappend="${menuActivo == 'clientes' ? 'active' : ''}">
+                    <img th:src="@{/img/cliente.png}" alt="Clientes" class="menu-icon"> Clientes
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/productos}" th:classappend="${menuActivo == 'productos' ? 'active' : ''}">
+                    <img th:src="@{/img/producto.png}" alt="Productos" class="menu-icon"> Catálogo / Stock
+                </a>
+            </li>
+
+
+            <li class="logout-item">
+                <a th:href="@{/logout}">
+                    <img th:src="@{/img/cerrar-sesion.png}" alt="Cerrar Sesión" class="menu-icon"> Cerrar Sesión
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="toggle-btn" id="menu-toggle">
+                <img th:src="@{/img/menu.png}" alt="Menu" style="width: 24px; cursor: pointer;">
+            </div>
+
+            <div class="user-profile">
+                <span th:text="${session.usuarioLogueado != null ? session.usuarioLogueado.user : 'Cajero'}">Cajero</span>
+                <img th:src="@{/img/perfil.png}" alt="Perfil" style="width: 32px; border-radius: 50%;">
+            </div>
+        </header>
+
+        <div class="content">
+            <th:block th:replace="${contenidoDinamico}"></th:block>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/dashboardCajero.js}"></script>
+<th:block th:replace="${jsDinamico}"></th:block>
+
+</body>
+</html>

@@ -42,11 +42,11 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 
                 // REDIRECCION CORREGIDA: Apuntamos a los endpoints de tus Controladores, no a los archivos HTML
                 if (data.rol === 'Dueño' || data.rol === 'Administrador') {
-                    window.location.href = '/owner/dashboard'; // Llama a tu DashboardController
+                    window.location.href = '/dashboard/dueno'; // Llama a tu DashboardController
                 } else if (data.rol === 'Cajero') {
-                    window.location.href = '/cajero/dashboard'; // Asegúrate de tener este controlador creado
+                    window.location.href = '/dashboard/cajero'; // Asegúrate de tener este controlador creado
                 } else if (data.rol === 'Vendedor') {
-                    window.location.href = '/vendedor/dashboard';
+                    window.location.href = '/dashboard/vendedor';
                 } else {
                     mostrarError('Rol detectado no reconocido por el sistema.');
                 }
