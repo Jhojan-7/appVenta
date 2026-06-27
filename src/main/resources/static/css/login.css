@@ -17,7 +17,8 @@ body {
     min-height: 100vh;
     background-color: #f4f6f9;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    padding: 20px; /* Margen de seguridad para pantallas muy pequeñas */
+    padding: 20px;
+    /* Margen de seguridad para pantallas muy pequeñas */
 }
 
 /* Contenedor o Tarjeta de Login Flexible */
@@ -27,7 +28,8 @@ body {
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     width: 100%;
-    max-width: 420px; /* Ancho máximo ideal para PC y tablets */
+    max-width: 420px;
+    /* Ancho máximo ideal para PC y tablets */
     text-align: center;
     transition: transform 0.3s ease;
 }
@@ -139,7 +141,8 @@ button[type="submit"]:active {
     border-radius: 6px;
     margin-bottom: 20px;
     font-size: 14px;
-    text-align: center; /* Centrado para que resalte más */
+    text-align: center;
+    /* Centrado para que resalte más */
     font-weight: bold;
     line-height: 1.4;
 }
@@ -161,4 +164,3 @@ button[type="submit"]:active {
 .login-footer a:hover {
     color: #007bff;
 }
-

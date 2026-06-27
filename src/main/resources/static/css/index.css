@@ -21,10 +21,11 @@ body {
     color: white;
     padding: 15px 5%;
     display: flex;
-    flex-direction: column; /* Móvil por defecto: apilado */
+    flex-direction: column;
+    /* Móvil por defecto: apilado */
     align-items: center;
     gap: 15px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
 .logo-container {
@@ -107,7 +108,8 @@ body {
 /* Grid Autoadaptable (CSS Grid) */
 .grid {
     display: grid;
-    grid-template-columns: 1fr; /* 1 columna en celulares */
+    grid-template-columns: 1fr;
+    /* 1 columna en celulares */
     gap: 25px;
 }
 
@@ -147,15 +149,18 @@ body {
 .whatsapp-link {
     display: inline-flex;
     align-items: center;
-    gap: 8px; /* Espacio entre el icono y el número */
-    color: #28a745; /* Verde oficial de WhatsApp o el de tus destacados */
+    gap: 8px;
+    /* Espacio entre el icono y el número */
+    color: #28a745;
+    /* Verde oficial de WhatsApp o el de tus destacados */
     font-weight: bold;
     font-size: 1.2rem;
     transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .whatsapp-link img {
-    height: 24px; /* Ajusta el tamaño de tu icono whatsapp.png */
+    height: 24px;
+    /* Ajusta el tamaño de tu icono whatsapp.png */
     width: auto;
 }
 
@@ -178,8 +183,10 @@ footer {
 .gmail-link {
     display: inline-flex;
     align-items: center;
-    gap: 8px; /* Espacio entre el icono de Gmail y el texto */
-    color: #db4437; /* Rojo característico de Gmail */
+    gap: 8px;
+    /* Espacio entre el icono de Gmail y el texto */
+    color: #db4437;
+    /* Rojo característico de Gmail */
     font-weight: bold;
     font-size: 1.1rem;
     transition: transform 0.2s ease, opacity 0.2s ease;
@@ -187,7 +194,8 @@ footer {
 }
 
 .gmail-link img {
-    height: 20px; /* Ajusta el tamaño de tu icono de correo */
+    height: 20px;
+    /* Ajusta el tamaño de tu icono de correo */
     width: auto;
 }
 
@@ -204,8 +212,10 @@ footer {
 /* Ajustes para pantallas Medianas (Tablets en adelante) */
 @media (min-width: 768px) {
     .navbar {
-        flex-direction: row; /* Cambia a fila */
-        justify-content: space-between; /* Envía el botón al extremo derecho */
+        flex-direction: row;
+        /* Cambia a fila */
+        justify-content: space-between;
+        /* Envía el botón al extremo derecho */
         padding: 15px 5%;
     }
 
@@ -218,14 +228,16 @@ footer {
     }
 
     .grid {
-        grid-template-columns: repeat(2, 1fr); /* 2 columnas en Tablets */
+        grid-template-columns: repeat(2, 1fr);
+        /* 2 columnas en Tablets */
     }
 }
 
 /* Ajustes para pantallas Grandes (Laptops y PCs de Escritorio) */
 @media (min-width: 1024px) {
     .grid {
-        grid-template-columns: repeat(3, 1fr); /* 3 columnas en pantallas grandes */
+        grid-template-columns: repeat(3, 1fr);
+        /* 3 columnas en pantallas grandes */
     }
 
     .section {

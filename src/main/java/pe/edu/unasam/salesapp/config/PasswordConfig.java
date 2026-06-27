@@ -8,22 +8,24 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-public class SecurityConfig {
+public class PasswordConfig {
 
-    // 1. Creamos el "Motor" de encriptación Bcrypt
+    // Creamos el "Motor" de encriptación Bcrypt para inyectarlo en los Services
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // 2. Desactivamos el bloqueo por defecto para que tu sistema siga funcionando igual
+    // 2. Apagamos el login de Spring Security
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable()) // Desactivamos CSRF temporalmente para permitir peticiones POST desde JS
+                .csrf(csrf -> csrf.disable()) // Desactiva la protección CSRF
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll() // Permitimos todas las rutas (tu JS "seguridad.js" ya hace de guardián)
-                );
+                        .anyRequest().permitAll() // Permite TODAS las peticiones (nuestro Interceptor hará el trabajo de seguridad)
+                )
+                .formLogin(form -> form.disable()) // clave para que no aparezca "Please sign in"!
+                .httpBasic(basic -> basic.disable());
 
         return http.build();
     }
