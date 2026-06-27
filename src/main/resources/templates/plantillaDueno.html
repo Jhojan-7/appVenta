@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(titulo, menuActivo, cssDinamico, contenidoDinamico, jsDinamico)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' | Multiservicios Cristian'">Dashboard</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboardDueno.css}">
+    <script th:src="@{/js/seguridad.js}"></script>
+
+    <th:block th:replace="${cssDinamico}"></th:block>
+</head>
+<body>
+
+<div class="contenedor-principal">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2><img th:src="@{/img/logo4.png}" alt="Logo" class="logo-icon"> MS Cristian</h2>
+            <p class="user-role">Dueño</p>
+        </div>
+
+        <ul class="nav-links">
+            <li>
+                <a th:href="@{/owner/dashboard}" th:classappend="${menuActivo == 'inicio' ? 'active' : ''}">
+                    <img th:src="@{/img/inicio.png}" alt="Inicio" class="menu-icon"> Inicio
+                </a>
+            </li>
+
+            <li class="has-submenu">
+                <a href="#" class="submenu-toggle">
+                    <img th:src="@{/img/producto.png}" alt="detalle" class="menu-icon"> Detalle producto <img th:src="@{/img/flecha-nav.png}" class="caret-icon">
+                </a>
+                <ul class="submenu">
+                    <li><a th:href="@{/productos}">Estado</a></li>
+                    <li><a th:href="@{/categorias}">Categorías</a></li>
+                    <li><a th:href="@{/calidad}">Calidad</a></li>
+                </ul>
+            </li>
+
+            <li class="has-submenu">
+                <a href="#" class="submenu-toggle">
+                    <img th:src="@{/img/contactos.png}" alt="Contactos" class="menu-icon"> Contactos <img th:src="@{/img/flecha-nav.png}" class="caret-icon">
+                </a>
+                <ul class="submenu">
+                    <li><a th:href="@{/clientes}">Clientes</a></li>
+                    <li><a th:href="@{/colaboradores}">Colaboradores</a></li>
+                    <li><a th:href="@{/proveedores}">Proveedores</a></li>
+                </ul>
+            </li>
+
+            <li class="has-submenu">
+                <a href="#" class="submenu-toggle">
+                    <img th:src="@{/img/transaccion.png}" alt="Transacciones" class="menu-icon"> Transacciones <img th:src="@{/img/flecha-nav.png}" class="caret-icon">
+                </a>
+                <ul class="submenu">
+                    <li><a th:href="@{/ventas}">Ventas</a></li>
+                    <li><a th:href="@{/compras}">Compras</a></li>
+                </ul>
+            </li>
+
+            <li>
+                <a th:href="@{/colaboradores}" th:classappend="${menuActivo == 'colaboradores' ? 'active' : ''}">
+                    <img th:src="@{/img/colaborador.png}" alt="Colaboradores" class="menu-icon"> Colaboradores
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/productos}" th:classappend="${menuActivo == 'productos' ? 'active' : ''}">
+                    <img th:src="@{/img/producto.png}" alt="Productos" class="menu-icon"> Productos
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/clientes}" th:classappend="${menuActivo == 'clientes' ? 'active' : ''}">
+                    <img th:src="@{/img/cliente.png}" alt="Clientes" class="menu-icon"> Clientes
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/usuarios}" th:classappend="${menuActivo == 'usuarios' ? 'active' : ''}">
+                    <img th:src="@{/img/usuario.png}" alt="Usuarios" class="menu-icon"> Usuarios
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/reportes}" th:classappend="${menuActivo == 'reportes' ? 'active' : ''}">
+                    <img th:src="@{/img/reporte.png}" alt="Reporte" class="menu-icon"> Reportes
+                </a>
+            </li>
+
+            <li class="logout-item">
+                <a th:href="@{/login}">
+                    <img th:src="@{/img/cerrar-sesion.png}" alt="Cerrar Sesión" class="menu-icon"> Cerrar Sesión
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="toggle-btn" id="menu-toggle">
+                <img th:src="@{/img/menu.png}" alt="Menu" style="width: 24px; cursor: pointer;">
+            </div>
+            <div class="user-profile">
+                <span>Dueño</span>
+                <img th:src="@{/img/perfil.png}" alt="Perfil" style="width: 32px; border-radius: 50%;">
+            </div>
+        </header>
+
+        <div class="content">
+            <th:block th:replace="${contenidoDinamico}"></th:block>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/dashboardDueno.js}"></script>
+<th:block th:replace="${jsDinamico}"></th:block>
+
+</body>
+</html>
