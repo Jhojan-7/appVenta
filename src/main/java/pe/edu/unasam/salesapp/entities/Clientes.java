@@ -38,6 +38,7 @@ public class Clientes {
     @Column(name = "celular", length = 9)
     private String celular;
 
-    @Column(name = "fk_id_tipo_documento")
-    private Integer fkIdTipoDocumento;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "fk_id_tipo_documento", referencedColumnName = "id_tipo_documento")
+    private TipoDocumento tipoDocumento;
 }

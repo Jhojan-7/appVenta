@@ -3,15 +3,28 @@ package pe.edu.unasam.salesapp.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.unasam.salesapp.entities.Clientes;
 import pe.edu.unasam.salesapp.services.ClientesService;
-
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
+// ── Vista MVC (sirve el HTML de Thymeleaf) ──────────────────────────────────
+@Controller
+@RequestMapping("/clientes")
+class ClientesMvcController {
+    @GetMapping
+    public String vista() {
+        return "clientes"; // → src/main/resources/templates/clientes.html
+    }
+}
+
+// ── API REST (consumida por el JS del frontend) ──────────────────────────────
 @RestController
 @RequestMapping("/api/clientes")
-@CrossOrigin(origins = "*") // Permite temporalmente llamadas desde cualquier puerto (frontend)
+@CrossOrigin(origins = "*")
 public class ClientesController {
 
     @Autowired
@@ -24,23 +37,24 @@ public class ClientesController {
 
     @PostMapping
     public ResponseEntity<Clientes> guardar(@RequestBody Clientes cliente) {
-        Clientes nuevoCliente = clientesService.guardar(cliente);
-        return new ResponseEntity<>(nuevoCliente, HttpStatus.CREATED);
+        Clientes nuevo = clientesService.guardar(cliente);
+        return new ResponseEntity<>(nuevo, HttpStatus.CREATED);
     }
+
     @GetMapping("/buscar")
     public List<Clientes> buscar(
             @RequestParam(required = false) String documento,
             @RequestParam(required = false) String nombre) {
-
         if (documento != null && !documento.isEmpty()) {
             return clientesService.buscarPorDocumento(documento);
         } else if (nombre != null && !nombre.isEmpty()) {
             return clientesService.buscarPorNombre(nombre);
         }
-        return java.util.Collections.emptyList();
+        return Collections.emptyList();
     }
+
     @GetMapping("/estadisticas")
-    public ResponseEntity<java.util.Map<String, Long>> obtenerEstadisticas() {
+    public ResponseEntity<Map<String, Long>> obtenerEstadisticas() {
         return ResponseEntity.ok(clientesService.obtenerEstadisticas());
     }
 
@@ -51,7 +65,6 @@ public class ClientesController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Clientes> actualizar(@PathVariable Integer id, @RequestBody Clientes cliente) {
-        Clientes clienteActualizado = clientesService.actualizar(id, cliente);
-        return ResponseEntity.ok(clienteActualizado);
+        return ResponseEntity.ok(clientesService.actualizar(id, cliente));
     }
 }
