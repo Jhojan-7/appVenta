@@ -2,6 +2,7 @@ package pe.edu.unasam.salesapp.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import java.math.BigDecimal;
 
 @Data
 @Entity
@@ -15,11 +16,11 @@ public class Producto {
     @Column(name = "nombre_producto", nullable = false)
     private String nombreProducto;
 
-    @Column(name = "precio_compra", nullable = false)
-    private Double precioCompra;
+    @Column(name = "precio_compra", nullable = false, precision = 10, scale = 2)
+    private BigDecimal   precioCompra;
 
-    @Column(name = "precio_venta", nullable = false)
-    private Double precioVenta;
+    @Column(name = "precio_venta", nullable = false, precision = 10, scale = 2)
+    private BigDecimal   precioVenta;
 
     @Column(name = "stock")
     private Integer stock = 0;
@@ -33,7 +34,7 @@ public class Producto {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "fk_id_calidad_producto")
-    private CalidadProducto calidadProducto;
+    private Calidad calidadProducto;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "fk_id_estado_producto")

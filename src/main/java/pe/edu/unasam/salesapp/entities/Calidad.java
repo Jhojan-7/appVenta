@@ -6,7 +6,7 @@ import lombok.Data;
 @Data
 @Entity
 @Table(name = "calidad_productos")
-public class CalidadProducto {
+public class Calidad {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -15,4 +15,13 @@ public class CalidadProducto {
 
     @Column(name = "descripcion", nullable = false, length = 60)
     private String descripcion;
+
+    // Constructor vacío (recomendado)
+    public Calidad() {
+    }
+
+    // Constructor con parámetros principales
+    public Calidad(String descripcion) {
+        this.descripcion = descripcion;
+    }
 }

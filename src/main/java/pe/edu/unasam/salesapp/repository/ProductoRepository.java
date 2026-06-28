@@ -10,13 +10,4 @@ import java.util.List;
 public interface ProductoRepository extends JpaRepository<Producto, String> {
 
     List<Producto> findByNombreProductoContainingIgnoreCase(String nombre);
-
-    // Método requerido por CategoriaController
-    long countByCategoria_IdCategoria(Integer idCategoria);
-
-    // Método requerido por EstadoProductoController
-    long countByEstadoProducto_IdEstadoProducto(Integer idEstadoProducto);
-
-    // Método requerido por CalidadProductoController
-    long countByCalidadProducto_IdCalidadProducto(Integer idCalidadProducto);
 }

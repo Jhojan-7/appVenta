@@ -6,9 +6,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CategoriaProductoService {
-    List<CategoriaProducto> listarTodos();
+
+    List<CategoriaProducto> listarTodas();
+
     Optional<CategoriaProducto> buscarPorId(Integer id);
-    CategoriaProducto guardar(CategoriaProducto categoriaProducto);
-    void eliminar(Integer id);
-    List<CategoriaProducto> buscarPorNombre(String nombre);
+
+    CategoriaProducto guardar(CategoriaProducto categoria);
 }

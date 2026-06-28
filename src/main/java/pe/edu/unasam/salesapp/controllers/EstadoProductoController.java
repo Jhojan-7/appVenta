@@ -6,151 +6,67 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.edu.unasam.salesapp.entities.EstadoProducto;
-import pe.edu.unasam.salesapp.repository.ProductoRepository;
 import pe.edu.unasam.salesapp.services.EstadoProductoService;
 
 import java.util.List;
 
 @Controller
-@RequestMapping("/estados-producto")
 @RequiredArgsConstructor
+@RequestMapping("/estados")
 public class EstadoProductoController {
 
     private final EstadoProductoService estadoProductoService;
-    private final ProductoRepository productoRepository;
 
 
-    /* ==========================================================
-       Mostrar listado principal
-       ========================================================== */
     @GetMapping
     public String listar(Model model) {
-
         poblarModel(model, new EstadoProducto(), null);
-
-        return "estadoProducto";
+        return "EstadoProducto";
     }
 
-
-    /* ==========================================================
-       Cargar estado para edición
-       ========================================================== */
     @GetMapping("/editar/{id}")
-    public String cargarEditar(@PathVariable Integer id,
-                               Model model) {
-
-        EstadoProducto estadoProducto = estadoProductoService
-                .buscarPorId(id)
-                .orElseGet(EstadoProducto::new);
-
-        poblarModel(model, estadoProducto, id);
-
-        return "estadoProducto";
+    public String cargarEditar(@PathVariable Integer id, Model model) {
+        EstadoProducto estado = estadoProductoService.buscarPorId(id).orElseGet(EstadoProducto::new);
+        poblarModel(model, estado, id);
+        return "estado_producto";
     }
 
-
-    /* ==========================================================
-       Guardar nuevo estado
-       ========================================================== */
-    @PostMapping("/guardar")
-    public String guardar(@ModelAttribute EstadoProducto estadoProducto,
-                          RedirectAttributes ra) {
-
-        estadoProductoService.guardar(estadoProducto);
-
-        mostrarToast(
-                ra,
-                "Estado registrado correctamente.",
-                "success"
-        );
-
-        return "redirect:/estados-producto";
-    }
-
-
-    /* ==========================================================
-       Modificar estado
-       ========================================================== */
-    @PostMapping("/modificar/{id}")
-    public String modificar(@PathVariable Integer id,
-                            @ModelAttribute EstadoProducto estadoProducto,
-                            RedirectAttributes ra) {
-
-        estadoProducto.setIdEstadoProducto(id);
-
-        estadoProductoService.guardar(estadoProducto);
-
-        mostrarToast(
-                ra,
-                "Estado actualizado correctamente.",
-                "success"
-        );
-
-        return "redirect:/estados-producto";
-    }
-
-
-    /* ==========================================================
-       Cancelar edición
-       ========================================================== */
     @GetMapping("/cancelar")
     public String cancelar() {
-        return "redirect:/estados-producto";
+        return "redirect:/estados";
+    }
+
+    @PostMapping("/guardar")
+    public String guardar(@ModelAttribute EstadoProducto estado, RedirectAttributes ra) {
+        estadoProductoService.guardar(estado);
+        mostrarToast(ra, "Estado guardado correctamente", "success");
+        return "redirect:/estados";
+    }
+
+    @PostMapping("/modificar/{id}")
+    public String modificar(@PathVariable Integer id,
+                            @ModelAttribute EstadoProducto estado,
+                            RedirectAttributes ra) {
+        estado.setIdEstadoProducto(id);
+        estadoProductoService.guardar(estado);
+        mostrarToast(ra, "Estado actualizado correctamente", "success");
+        return "redirect:/estados";
     }
 
 
-    /* ==========================================================
-       Cargar información del dashboard
-       ========================================================== */
-    private void poblarModel(Model model,
-                             EstadoProducto estadoProducto,
-                             Integer idEditando) {
+    /* ── helpers ── */
 
+    private void poblarModel(Model model, EstadoProducto estado, Integer idEditando) {
         List<EstadoProducto> estados = estadoProductoService.listarTodos();
-
-        model.addAttribute("estadoProducto", estadoProducto);
-        model.addAttribute("idEditando", idEditando);
+        model.addAttribute("estado_producto", estado);
+        model.addAttribute("id_editando", idEditando);
         model.addAttribute("estados", estados);
-
-        cargarEstadisticas(model, estados);
-
+        model.addAttribute("total_estados", estados.size());
+        model.addAttribute("con_productos", 0L);
     }
 
-
-    /* ==========================================================
-       Tarjetas estadísticas
-       ========================================================== */
-    private void cargarEstadisticas(Model model,
-                                    List<EstadoProducto> estados) {
-
-        long totalEstados = estados.size();
-
-        long totalProductos = productoRepository.count();
-
-        long estadosEnUso = estados.stream()
-                .filter(estado ->
-                        productoRepository.countByEstadoProducto_IdEstadoProducto(
-                                estado.getIdEstadoProducto()) > 0)
-                .count();
-
-        model.addAttribute("totalEstados", totalEstados);
-        model.addAttribute("estadosEnUso", estadosEnUso);
-        model.addAttribute("sinUso", totalEstados - estadosEnUso);
-        model.addAttribute("totalProductos", totalProductos);
-
+    private void mostrarToast(RedirectAttributes ra, String msg, String tipo) {
+        ra.addFlashAttribute("toast_msg", msg);
+        ra.addFlashAttribute("toast_type", tipo);
     }
-
-
-    /* ==========================================================
-       Mensajes Toast
-       ========================================================== */
-    private void mostrarToast(RedirectAttributes ra,
-                              String mensaje,
-                              String tipo) {
-
-        ra.addFlashAttribute("toastMsg", mensaje);
-        ra.addFlashAttribute("toastType", tipo);
-
-    }
-
 }

@@ -29,14 +29,4 @@ public class ProductoServiceImpl implements ProductoService {
     public Producto guardar(Producto producto) {
         return productoRepository.save(producto);
     }
-
-    @Override
-    public void eliminar(String id) {
-        productoRepository.deleteById(id);
-    }
-
-    @Override
-    public List<Producto> buscarPorNombre(String nombre) {
-        return productoRepository.findByNombreProductoContainingIgnoreCase(nombre);
-    }
 }

@@ -9,6 +9,5 @@ import java.util.List;
 @Repository
 public interface EstadoProductoRepository extends JpaRepository<EstadoProducto, Integer> {
 
-    // Buscar estados por coincidencia de texto
     List<EstadoProducto> findByEstadoContainingIgnoreCase(String estado);
 }

@@ -8,7 +8,5 @@ import java.util.Optional;
 public interface EstadoProductoService {
     List<EstadoProducto> listarTodos();
     Optional<EstadoProducto> buscarPorId(Integer id);
-    EstadoProducto guardar(EstadoProducto estadoProducto);
-    void eliminar(Integer id);
-    List<EstadoProducto> buscarPorEstado(String estado);
+    EstadoProducto guardar(EstadoProducto estado);
 }

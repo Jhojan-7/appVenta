@@ -26,17 +26,7 @@ public class EstadoProductoServiceImpl implements EstadoProductoService {
     }
 
     @Override
-    public EstadoProducto guardar(EstadoProducto estadoProducto) {
-        return estadoProductoRepository.save(estadoProducto);
-    }
-
-    @Override
-    public void eliminar(Integer id) {
-        estadoProductoRepository.deleteById(id);
-    }
-
-    @Override
-    public List<EstadoProducto> buscarPorEstado(String estado) {
-        return estadoProductoRepository.findByEstadoContainingIgnoreCase(estado);
+    public EstadoProducto guardar(EstadoProducto estado) {
+        return estadoProductoRepository.save(estado);
     }
 }

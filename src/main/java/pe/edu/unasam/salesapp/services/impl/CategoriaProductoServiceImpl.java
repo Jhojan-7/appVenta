@@ -16,7 +16,7 @@ public class CategoriaProductoServiceImpl implements CategoriaProductoService {
     private final CategoriaProductoRepository categoriaProductoRepository;
 
     @Override
-    public List<CategoriaProducto> listarTodos() {
+    public List<CategoriaProducto> listarTodas() {
         return categoriaProductoRepository.findAll();
     }
 
@@ -26,17 +26,7 @@ public class CategoriaProductoServiceImpl implements CategoriaProductoService {
     }
 
     @Override
-    public CategoriaProducto guardar(CategoriaProducto categoriaProducto) {
-        return categoriaProductoRepository.save(categoriaProducto);
-    }
-
-    @Override
-    public void eliminar(Integer id) {
-        categoriaProductoRepository.deleteById(id);
-    }
-
-    @Override
-    public List<CategoriaProducto> buscarPorNombre(String nombre) {
-        return categoriaProductoRepository.findByNombreContainingIgnoreCase(nombre);
+    public CategoriaProducto guardar(CategoriaProducto categoria) {
+        return categoriaProductoRepository.save(categoria);
     }
 }

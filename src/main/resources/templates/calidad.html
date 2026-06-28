@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillaDueno :: layout(
+          titulo='Calidad Producto',
+          menuActivo='calidadProducto',
+          cssDinamico=~{::#css-extra},
+          contenidoDinamico=~{::#contenido-extra},
+          jsDinamico=~{::#js-extra}
+      )}">
+<head>
+    <th:block id="css-extra">
+        <link rel="stylesheet" th:href="@{/css/calidad.css}">
+    </th:block>
+</head>
+<body>
+<th:block id="contenido-extra">
+    <div class="contenedorPagina">
+        <header class="encabezadoPagina">
+            <div class="iconoEnvuelto" style="background:#7c3aed">
+            </div>
+            <div>
+                <h1>Calidad de Producto</h1>
+                <p>Define los niveles de gama para los productos</p>
+            </div>
+        </header>
+
+        <section class="filaEstadisticas" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+            <div class="tarjetaEstadistica">
+                <div class="iconoEstadistica morado">⭐</div>
+                <div class="cuerpoEstadistica">
+                    <div class="valorEstadistica" th:text="${total_niveles}">0</div>
+                    <div class="etiquetaEstadistica">Total niveles</div>
+                </div>
+            </div>
+            <div class="tarjetaEstadistica">
+                <div class="iconoEstadistica verde">📦</div>
+                <div class="cuerpoEstadistica">
+                    <div class="valorEstadistica" th:text="${con_productos}">0</div>
+                    <div class="etiquetaEstadistica">Con productos</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+
+            <div class="seccionPanel">
+                <div class="tituloSeccion">Datos del registro</div>
+                <form id="formCalidad"
+                      th:action="${id_editando != null}
+                            ? @{/calidad_productos/modificar/{id}(id=${id_editando})}
+                            : @{/calidad_productos/guardar}"
+                      th:object="${calidad_producto}"
+                      method="post">
+
+                    <input type="hidden" th:field="*{idCalidadProducto}" />
+
+                    <div class="cuadriculaFormulario">
+                        <div class="campo">
+                            <label>Descripción</label>
+                            <input type="text" id="fDesc" th:field="*{descripcion}" placeholder="Ej: Gama Alta">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="seccionPanel">
+                <div class="barraAcciones">
+                    <a class="btn btn-primary" th:href="@{/calidad_productos}">
+                        Nuevo
+                    </a>
+
+                    <button type="submit" form="formCalidad"
+                            class="btn"
+                            th:classappend="${id_editando != null} ? 'btn-warning' : 'btn-success'">
+                        <span th:text="${id_editando != null} ? 'Modificar' : 'Guardar'">Guardar</span>
+                    </button>
+
+                    <a class="btn btn-secondary" th:href="@{/calidad_productos}">
+                        Cancelar
+                    </a>
+                </div>
+            </div>
+
+            <div class="seccionPanel">
+                <div class="barraBusqueda">
+                    <div class="envueltoBusqueda">
+                        <input type="text" id="entradaBusqueda" placeholder="Buscar nivel de calidad...">
+                    </div>
+                    <span class="contadorBusqueda" id="contadorBusqueda">
+                        <span th:text="${#lists.size(calidades)}">0</span> registro(s)
+                    </span>
+                </div>
+            </div>
+
+            <div class="seccionPanel" style="padding:0">
+                <div class="envueltoTabla">
+                    <table id="tablaPrincipal">
+                        <thead>
+                        <tr>
+                            <th style="width:70px">#</th>
+                            <th>Descripción</th>
+                            <th>Productos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+
+                        <!-- Fila vacía -->
+                        <tr th:if="${#lists.isEmpty(calidades)}" class="filaVacia">
+                            <td colspan="3" style="text-align: center; padding: 90px 20px; color: var(--textoClaro);">
+                                <div style="font-size: 3.5rem; margin-bottom: 16px; opacity: 0.6;">⭐</div>
+                                <p style="margin: 8px 0 6px 0; font-weight: 500; font-size: 1.1rem;">
+                                    No hay niveles de calidad registrados
+                                </p>
+                                <p style="margin: 0; font-size: 0.93rem;">
+                                    Presiona "Nuevo" para agregar el primero.
+                                </p>
+                            </td>
+                        </tr>
+
+                        <!-- Filas con datos -->
+                        <tr th:each="c : ${calidades}"
+                            th:data-id="${c.idCalidadProducto}"
+                            th:classappend="${id_editando != null and id_editando == c.idCalidadProducto} ? 'selected' : ''"
+                            ondblclick="window.location.href=this.dataset.href"
+                            th:data-href="@{/calidad_productos/editar/{id}(id=${c.idCalidadProducto})}"
+                            style="cursor:pointer">
+
+                            <td>
+                                <code class="codigoProducto" th:text="${c.idCalidadProducto}">1</code>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${c.descripcion == 'Gama Baja'} ? 'badge-sky' :
+                                                       (${c.descripcion == 'Gama Media'} ? 'badge-amber' :
+                                                       (${c.descripcion == 'Gama Alta'} ? 'badge-purple' : 'badge-blue'))"
+                                      th:text="${c.descripcion}">Gama</span>
+                            </td>
+                            <td>0</td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="seccionPanel">
+                <footer class="pista">
+                    El código se genera automáticamente. Doble clic sobre una fila para cargar y editar.
+                </footer>
+            </div>
+        </section>
+    </div>
+</th:block>
+
+<th:block id="js-extra">
+    <script th:src="@{/js/principal.js}"></script>
+    <script th:src="@{/js/calidad.js}"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const _flashMsg  = /*[[${toast_msg}]]*/ null;
+        const _flashType = /*[[${toast_type}]]*/ 'info';
+
+        if (_flashMsg) {
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof mostrar_notificacion === 'function') {
+                    mostrar_notificacion(_flashMsg, _flashType);
+                } else if (typeof showToast === 'function') {
+                    showToast(_flashMsg, _flashType);
+                }
+            });
+        }
+        /*]]>*/
+    </script>
+    <div id="notificacion"></div>
+</th:block>
+</body>
+</html>

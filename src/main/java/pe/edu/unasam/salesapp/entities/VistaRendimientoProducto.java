@@ -33,7 +33,7 @@ public class VistaRendimientoProducto {
     private LocalDate fechaVenta;
 
     @Column(name = "unidades_vendidas")
-    private Integer unidadesVendidas;
+    private Long unidadesVendidas;
 
     @Column(name = "monto_venta")
     private BigDecimal montoVenta;
