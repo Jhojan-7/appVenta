@@ -45,12 +45,12 @@
                 <td th:text="${usuario.idUsuario}">1</td>
                 <td th:text="${usuario.user}">Cris</td>
                 <td>
-                        <span th:classappend="${usuario.rol == 'Administrador' ? 'bg-admin' : 'bg-user'}"
+                        <span th:classappend="${usuario.rol == 'Dueño' ? 'bg-admin' : 'bg-user'}"
                               class="badge"
-                              th:text="${usuario.rol}">Administrador</span>
+                              th:text="${usuario.rol}">Dueño</span>
                 </td>
                 <td class="actions">
-                    <button type="button" class="btn-icon-action edit"
+                    <button type="button" class="btn-action edit"
                             th:data-id="${usuario.idUsuario}"
                             th:data-user="${usuario.user}"
                             th:data-rol="${usuario.rol}"
@@ -58,7 +58,7 @@
                         Editar
                     </button>
 
-                    <button type="button" class="btn-icon-action delete"
+                    <button type="button" class="btn-action delete"
                             th:data-id="${usuario.idUsuario}"
                             onclick="prepararEliminacionUsuario(this)">
                         Eliminar
@@ -89,7 +89,7 @@
                     <label for="rol">Rol del Sistema</label>
                     <select id="rol" name="rol" class="form-control" required>
                         <option value="" disabled selected>Seleccione un rol...</option>
-                        <option value="Administrador">Dueño</option>
+                        <option value="Dueño">Dueño</option>
                         <option value="Cajero">Cajero</option>
                         <option value="Vendedor">Vendedor</option>
                     </select>

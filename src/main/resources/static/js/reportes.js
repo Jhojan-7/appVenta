@@ -1,56 +1,78 @@
-document.addEventListener("DOMContentLoaded", () => cargarDatosDesdeAPI('mensual'));
+/**
+ * Muestra u oculta el selector de fechas personalizadas
+ */
+function mostrarFechasPersonalizadas() {
+    var selector = document.getElementById('filtroPeriodo');
+    var fechasDiv = document.getElementById('fechasPersonalizadas');
 
-async function cargarDatosDesdeAPI(periodo) {
-    const res = await fetch(`/api/reportes/datos?periodo=${periodo}`);
-    const data = await res.json();
-
-    // KPIs
-    document.getElementById('kpiVentas').innerText = `S/ ${data.ventasTotales.toFixed(2)}`;
-    document.getElementById('kpiUnidades').innerText = data.unidadesVendidas;
-    document.getElementById('kpiProductos').innerText = data.productosActivos;
-    document.getElementById('kpiAlertas').innerText = `${data.cantidadAlertas} items`;
-
-    // Gráfico Barras (SVG Nativo)
-    renderizarBarras(data.labelsCategorias, data.dataCategorias);
-
-    // Gráfico Circular (CSS Nativo)
-    renderizarDonut(data.dataInventario); // [Normal, Bajo, Agotado]
-
-    // Tabla
-    llenarTabla(data.tablaProductos);
+    if (selector && fechasDiv) {
+        if (selector.value === 'personalizado') {
+            fechasDiv.classList.add('visible');
+        } else {
+            fechasDiv.classList.remove('visible');
+        }
+    }
 }
 
-function renderizarBarras(labels, values) {
-    const svg = document.getElementById('barChart');
-    let html = '';
-    const max = Math.max(...values, 1);
-    labels.forEach((l, i) => {
-        const width = (values[i] / max) * 100;
-        html += `<text x="0" y="${i*40 + 25}" font-size="12">${l}</text>
-                 <rect x="100" y="${i*40 + 10}" width="${width}%" height="20" fill="#3498db" rx="4"/>`;
+/**
+ * Dibuja un gráfico de barras utilizando elementos SVG nativos
+ * @param {string} svgId - El ID del elemento <svg> en el HTML
+ * @param {Array} ventasData - Array de datos que proviene del servidor Java
+ */
+function dibujarGraficoBarrasSVG(svgId, ventasData) {
+    if (!ventasData || ventasData.length === 0) return;
+
+    var svg = document.getElementById(svgId);
+    if (!svg) return;
+
+    var html = '';
+    var max = 1;
+
+    // Encontrar el valor máximo para calcular los porcentajes de ancho
+    ventasData.forEach(function(item) {
+        if (item[1] > max) max = item[1];
     });
+
+    // Construir los rectángulos y textos del SVG
+    ventasData.forEach(function(item, index) {
+        var label = item[0];
+        var value = item[1];
+        var width = (value / max) * 80; // Escalar al 80% para dejar margen al texto
+
+        var posYTextoEtiqueta = index * 40 + 25;
+        var posYBarra = index * 40 + 10;
+        var posXTextoValor = 110 + width;
+
+        html += '<text x="0" y="' + posYTextoEtiqueta + '" font-size="12">' + label + '</text>';
+        html += '<rect x="100" y="' + posYBarra + '" width="' + width + '%" height="20" fill="#3498db" rx="4"/>';
+        html += '<text x="' + posXTextoValor + '%" y="' + posYTextoEtiqueta + '" font-size="12">S/ ' + value.toFixed(2) + '</text>';
+    });
+
+    // Inyectar el dibujo en el contenedor HTML
     svg.innerHTML = html;
 }
 
-function renderizarDonut(data) {
-    const chart = document.getElementById('pieChart');
-    const total = data.reduce((a, b) => a + b, 0);
-    const p1 = (data[0] / total) * 100;
-    const p2 = (data[1] / total) * 100;
-    // CSS Conic Gradient: La forma más profesional y nativa
-    chart.style.background = `conic-gradient(#2ecc71 0% ${p1}%, #f39c12 ${p1}% ${p1+p2}%, #e74c3c ${p1+p2}% 100%)`;
+
+/**
+ * Exporta los datos actuales a PDF respetando los filtros seleccionados
+ */
+function exportarPDF() {
+    var periodo = document.getElementById('filtroPeriodo').value;
+    var fechaInicio = document.querySelector('input[name="fechaInicio"]').value;
+    var fechaFin = document.querySelector('input[name="fechaFin"]').value;
+
+    var url = '/reportes/exportar/pdf?periodo=' + periodo + '&fechaInicio=' + fechaInicio + '&fechaFin=' + fechaFin;
+    window.location.href = url;
 }
 
-function llenarTabla(productos) {
-    const tbody = document.getElementById('tablaProductosBody');
-    tbody.innerHTML = productos.map(p => `
-        <tr>
-            <td>${p.nombre}</td><td>${p.categoria}</td><td>S/ ${p.ventas.toFixed(2)}</td>
-            <td>${p.stock}</td><td><span class="badge-${p.estado === 'Agotado' ? 'danger' : 'success'}">${p.estado}</span></td>
-        </tr>
-    `).join('');
-}
+/**
+ * Exporta los datos actuales a Excel respetando los filtros seleccionados
+ */
+function exportarExcel() {
+    var periodo = document.getElementById('filtroPeriodo').value;
+    var fechaInicio = document.querySelector('input[name="fechaInicio"]').value;
+    var fechaFin = document.querySelector('input[name="fechaFin"]').value;
 
-function actualizarReporte() {
-    cargarDatosDesdeAPI(document.getElementById('filtroPeriodo').value);
+    var url = '/reportes/exportar/excel?periodo=' + periodo + '&fechaInicio=' + fechaInicio + '&fechaFin=' + fechaFin;
+    window.location.href = url;
 }

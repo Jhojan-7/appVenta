@@ -14,9 +14,9 @@ public class HomeController {
     }
 
     // Configura la ruta para mostrar la página de Login
-    @GetMapping("/login")
-    public String mostrarLogin() {
-        // Spring Boot buscará "login.html" en la carpeta templates
-        return "login";
-    }
+//    @GetMapping("/login")
+//    public String mostrarLogin() {
+//        // Spring Boot buscará "login.html" en la carpeta templates
+//        return "login";
+//    }
 }

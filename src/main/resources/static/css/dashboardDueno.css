@@ -7,7 +7,8 @@
 }
 
 body {
-    background-color: #f0f4f8; /* Fondo gris claro profesional */
+    background-color: #f0f4f8;
+    /* Fondo gris claro profesional */
     color: #333;
 }
 
@@ -37,6 +38,7 @@ body {
 .sidebar::-webkit-scrollbar {
     width: 6px;
 }
+
 .sidebar::-webkit-scrollbar-thumb {
     background-color: #4a5c6f;
     border-radius: 4px;
@@ -154,10 +156,12 @@ body {
 
 /* ==================== MAIN CONTENT ==================== */
 .main-content {
-    flex-grow: 1; /* Ocupa el resto del espacio disponible */
+    flex-grow: 1;
+    /* Ocupa el resto del espacio disponible */
     display: flex;
     flex-direction: column;
-    min-width: 0; /* Previene desbordamientos horizontales */
+    min-width: 0;
+    /* Previene desbordamientos horizontales */
     /* No le pongas position fixed aquí */
 }
 
@@ -167,12 +171,13 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 
     /* Opcional: Si quieres que la barra superior también se quede pegada arriba */
     position: sticky;
     top: 0;
-    z-index: 100; /* Asegura que quede por encima del contenido al hacer scroll */
+    z-index: 100;
+    /* Asegura que quede por encima del contenido al hacer scroll */
 }
 
 .user-profile {
@@ -216,13 +221,13 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
     transition: transform 0.2s ease;
 }
 
 .card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
 }
 
 .card-info h3 {
