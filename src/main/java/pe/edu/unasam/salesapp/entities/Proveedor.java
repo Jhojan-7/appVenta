@@ -1,4 +1,4 @@
-package pe.edu.unasam.salesapp.entities;
+/*package pe.edu.unasam.salesapp.entities;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -34,4 +34,4 @@ public class Proveedor {
 
     @Column(name = "fk_id_tipo_documento", nullable = false)
     private Long fkIdTipoDocumento;
-}
+}*/

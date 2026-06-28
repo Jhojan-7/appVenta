@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Productos — Sistema de Gestión</title>
+
+    <!-- <link rel="stylesheet" th:href="@{/css/estilos.css}"> -->
+    <link rel="stylesheet" th:href="@{/css/dashboardProductos.css}">
+</head>
+
+<body>
+
+<main class="contenedor_pagina">
+
+    <!-- ===== ENCABEZADO ===== -->
+    <header class="encabezado_pagina">
+        <div class="icono_envuelto icono_producto">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
+            </svg>
+        </div>
+
+        <div>
+            <h1>Productos</h1>
+            <p>Inventario general de productos</p>
+        </div>
+    </header>
+
+    <!-- ===== ESTADÍSTICAS ===== -->
+    <section class="fila_estadisticas fila_estadisticas_producto">
+
+        <div class="tarjeta_estadistica">
+            <div class="icono_estadistica cielo">📦</div>
+            <div class="cuerpo_estadistica">
+                <div class="valor_estadistica" th:text="${totalProductos}">0</div>
+                <div class="etiqueta_estadistica">Total productos</div>
+            </div>
+        </div>
+
+        <div class="tarjeta_estadistica">
+            <div class="icono_estadistica verde">✅</div>
+            <div class="cuerpo_estadistica">
+                <div class="valor_estadistica" th:text="${disponibles}">0</div>
+                <div class="etiqueta_estadistica">Disponibles</div>
+            </div>
+        </div>
+
+        <div class="tarjeta_estadistica">
+            <div class="icono_estadistica rojo">⚠️</div>
+            <div class="cuerpo_estadistica">
+                <div class="valor_estadistica" th:text="${stockBajo}">0</div>
+                <div class="etiqueta_estadistica">Stock bajo mínimo</div>
+            </div>
+        </div>
+
+        <div class="tarjeta_estadistica">
+            <div class="icono_estadistica ambar">💰</div>
+            <div class="cuerpo_estadistica">
+                <div class="valor_estadistica" th:text="${valorInventario}">0.00</div>
+                <div class="etiqueta_estadistica">Valor inventario (S/)</div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ===== PANEL PRINCIPAL ===== -->
+    <section class="panel">
+
+        <!-- ===== FORMULARIO ===== -->
+        <section class="seccion_panel">
+
+            <h2 class="titulo_seccion">Datos del producto</h2>
+
+            <form id="form_producto"
+                  method="post"
+                  th:object="${producto}"
+                  th:action="${idEditando != null} ? @{/productos/modificar/{id}(id=${idEditando})} : @{/productos/guardar}">
+
+                <div class="cuadricula_formulario">
+
+                    <div class="campo">
+                        <label>Nombre</label>
+                        <input type="text" id="fNombre" th:field="*{nombreProducto}" placeholder="Ej: Parlante JBL GO3">
+                    </div>
+
+                    <div class="campo">
+                        <label>Precio Compra (S/)</label>
+                        <input type="number" id="fPrecioCompra" th:field="*{precioCompra}" step="0.01" min="0" placeholder="0.00">
+                    </div>
+
+                    <div class="campo">
+                        <label>Precio Venta (S/)</label>
+                        <input type="number" id="fPrecioVenta" th:field="*{precioVenta}" step="0.01" min="0" placeholder="0.00">
+                    </div>
+
+                    <div class="campo">
+                        <label>Stock</label>
+                        <input type="number" th:field="*{stock}" min="0" placeholder="0">
+                    </div>
+
+                    <div class="campo">
+                        <label>Stock Mínimo</label>
+                        <input type="number" th:field="*{stockMinimo}" min="0" placeholder="0">
+                    </div>
+
+                    <div class="campo">
+                        <label>Categoría</label>
+                        <select th:field="*{categoria.idCategoria}">
+                            <option value="">— Seleccionar —</option>
+                            <option th:each="cat : ${categorias}" th:value="${cat.idCategoria}" th:text="${cat.nombre}"></option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label>Calidad</label>
+                        <select th:field="*{calidadProducto.idCalidadProducto}">
+                            <option value="">— Seleccionar —</option>
+                            <option th:each="cal : ${calidades}" th:value="${cal.idCalidadProducto}" th:text="${cal.descripcion}"></option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label>Estado</label>
+                        <select th:field="*{estadoProducto.idEstadoProducto}">
+                            <option value="">— Seleccionar —</option>
+                            <option th:each="est : ${estados}" th:value="${est.idEstadoProducto}" th:text="${est.estado}"></option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+
+        </section>
+
+        <!-- ===== ACCIONES ===== -->
+        <section class="seccion_panel">
+
+            <nav class="barra_acciones">
+
+                <a class="btn btn-primary" th:href="@{/productos}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                    Nuevo
+                </a>
+
+                <button type="submit"
+                        form="form_producto"
+                        class="btn btn-success"
+                        th:classappend="${idEditando != null} ? 'btn-warning' : 'btn-success'">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/>
+                    </svg>
+                    <span th:text="${idEditando != null} ? 'Modificar' : 'Guardar'">Guardar</span>
+                </button>
+
+                <a class="btn btn-secondary" th:href="@{/productos}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                    Cancelar
+                </a>
+
+            </nav>
+
+        </section>
+
+        <!-- ===== BÚSQUEDA ===== -->
+        <section class="seccion_panel">
+
+            <div class="barra_busqueda">
+
+                <div class="envuelto_busqueda">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                    </svg>
+
+                    <input type="text" id="entrada_busqueda" placeholder="Buscar producto, categoría...">
+                </div>
+
+                <span id="contador_busqueda" class="contador_busqueda">
+                    <span th:text="${#lists.size(productos)}">0</span> registro(s)
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- ===== TABLA ===== -->
+        <section class="seccion_panel seccion_tabla">
+
+            <div class="envuelto_tabla">
+
+                <table id="tabla_principal">
+
+                    <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>P. Compra</th>
+                        <th>P. Venta</th>
+                        <th>Stock</th>
+                        <th>Stk. Mín.</th>
+                        <th>Categoría</th>
+                        <th>Estado</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:if="${#lists.isEmpty(productos)}" class="fila_vacia">
+                        <td colspan="8">Sin registros</td>
+                    </tr>
+                    <tr th:each="p : ${productos}"
+                        class="fila_producto"
+                        th:data-id="${p.idProducto}"
+                        th:data-href="@{/productos/editar/{id}(id=${p.idProducto})}"
+                        th:classappend="${idEditando != null and idEditando == p.idProducto} ? 'selected' : ''"
+                        ondblclick="window.location.href=this.dataset.href">
+
+                        <td>
+                            <code class="codigo_producto" th:text="${p.idProducto}">1</code>
+                        </td>
+
+                        <td th:text="${p.nombreProducto}">—</td>
+
+                        <td th:text="'S/ ' + ${#numbers.formatDecimal(p.precioCompra,1,2)}">
+                            S/ 0.00
+                        </td>
+
+                        <td th:text="'S/ ' + ${#numbers.formatDecimal(p.precioVenta,1,2)}">
+                            S/ 0.00
+                        </td>
+
+                        <td th:text="${p.stock}"
+                            th:classappend="${p.stock != null and p.stockMinimo != null and p.stock <= p.stockMinimo} ? 'texto_peligro' : ''">
+                            0
+                        </td>
+
+                        <td th:text="${p.stockMinimo}">0</td>
+
+                        <td th:text="${p.categoria != null ? p.categoria.nombre : '—'}">—</td>
+
+                        <td>
+                                <span class="badge"
+                                      th:classappend="${p.estadoProducto?.estado == 'Disponible'} ? 'badge-green' :
+                                                      (${p.estadoProducto?.estado == 'Agotado'} ? 'badge-red' :
+                                                      (${p.estadoProducto?.estado == 'Deshabilitado'} ? 'badge-amber' : 'badge-blue'))"
+                                      th:text="${p.estadoProducto != null ? p.estadoProducto.estado : '—'}">
+                                    —
+                                </span>
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+        <!-- ===== PIE ===== -->
+        <section class="seccion_panel">
+
+            <footer class="pista">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+                </svg>
+
+                <span>
+                    El código se genera automáticamente. Doble clic sobre una fila para cargar y editar.
+                </span>
+            </footer>
+
+        </section>
+
+    </section>
+
+</main>
+
+<!-- ===== SCRIPTS ===== -->
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/dashboardProductos.js}"></script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const _flashMsg = /*[[${toastMsg}]]*/ null;
+    const _flashType = /*[[${toastType}]]*/ 'info';
+
+    if (_flashMsg) {
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof mostrar_notificacion === 'function') {
+                mostrar_notificacion(_flashMsg, _flashType);
+            } else if (typeof showToast === 'function') {
+                showToast(_flashMsg, _flashType);
+            }
+        });
+    }
+    /*]]>*/
+</script>
+
+<div id="notificacion"></div>
+
+</body>
+</html>

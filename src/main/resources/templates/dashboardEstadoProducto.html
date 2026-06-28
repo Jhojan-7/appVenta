@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Estado de Producto — Sistema de Gestión</title>
+    <link rel="stylesheet" th:href="@{/css/dashboardProductos.css}">
+</head>
+
+<body>
+
+<main class="contenedor_pagina">
+    <header class="encabezado_pagina">
+        <div class="icono_envuelto" style="background:#059669">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div>
+            <h1>Estado de Producto</h1>
+            <p>Gestión de estados disponibles para los productos</p>
+        </div>
+    </header>
+
+    <section class="fila_estadisticas" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+        <div class="tarjeta_estadistica">
+            <div class="icono_estadistica verde">✅</div>
+            <div class="cuerpo_estadistica">
+                <div class="valor_estadistica" th:text="${total_estados}">0</div>
+                <div class="etiqueta_estadistica">Total estados</div>
+            </div>
+        </div>
+        <div class="tarjeta_estadistica">
+            <div class="icono_estadistica azul">📦</div>
+            <div class="cuerpo_estadistica">
+                <div class="valor_estadistica" th:text="${con_productos}">0</div>
+                <div class="etiqueta_estadistica">Con productos</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+
+        <div th:if="${toast_msg}" th:id="'flash-toast'"
+             th:data-msg="${toast_msg}" th:data-type="${toast_type}"></div>
+
+        <div class="seccion_panel">
+            <div class="titulo_seccion">Datos del registro</div>
+
+            <form id="form_estado"
+                  th:action="${id_editando != null}
+                        ? @{/estado_productos/modificar/{id}(id=${id_editando})}
+                        : @{/estado_productos/guardar}"
+                  th:object="${estado_producto}"
+                  method="post">
+
+                <input type="hidden" th:field="*{id_estado_producto}" />
+
+                <div class="cuadricula_formulario">
+                    <div class="campo">
+                        <label>Estado</label>
+                        <input type="text" id="fEstado" th:field="*{estado}" placeholder="Ej: Disponible">
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="seccion_panel">
+            <div class="barra_acciones">
+
+                <a class="btn btn-primary" th:href="@{/estado_productos}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                    Nuevo
+                </a>
+
+                <button type="submit" form="form_estado"
+                        class="btn"
+                        th:classappend="${id_editando != null} ? 'btn-warning' : 'btn-success'">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/>
+                    </svg>
+                    <span th:text="${id_editando != null} ? 'Modificar' : 'Guardar'">Guardar</span>
+                </button>
+
+                <a class="btn btn-secondary" th:href="@{/estado_productos}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                    Cancelar
+                </a>
+
+            </div>
+        </div>
+
+        <div class="seccion_panel">
+            <div class="barra_busqueda">
+                <div class="envuelto_busqueda">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                    </svg>
+                    <input type="text" id="entrada_busqueda" placeholder="Buscar estado...">
+                </div>
+                <span class="contador_busqueda" id="contador_busqueda">
+                    <span th:text="${#lists.size(estados)}">0</span> registro(s)
+                </span>
+            </div>
+        </div>
+
+        <div class="seccion_panel" style="padding:0">
+            <div class="envuelto_tabla">
+                <table id="tabla_principal">
+                    <thead>
+                    <tr>
+                        <th style="width:70px">#</th>
+                        <th>Estado</th>
+                        <th>Productos</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(estados)}" class="fila_vacia">
+                        <td colspan="3">Sin registros</td>
+                    </tr>
+
+                    <tr th:each="est : ${estados}"
+                        th:data-id="${est.id_estado_producto}"
+                        th:classappend="${id_editando != null and id_editando == est.id_estado_producto} ? 'selected' : ''"
+                        ondblclick="window.location.href=this.dataset.href"
+                        th:data-href="@{/estado_productos/editar/{id}(id=${est.id_estado_producto})}"
+                        style="cursor:pointer">
+
+                        <td>
+                            <code class="codigo_producto" th:text="${est.id_estado_producto}">1</code>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${est.estado == 'Disponible'} ? 'badge-green' :
+                                                   (${est.estado == 'Agotado'} ? 'badge-red' :
+                                                   (${est.estado == 'Deshabilitado' or est.estado == 'Dehabilitado'} ? 'badge-amber' : 'badge-blue'))"
+                                  th:text="${est.estado}">Estado</span>
+                        </td>
+                        <td th:text="${est.total_productos != null} ? ${est.total_productos} : '0'">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="seccion_panel">
+            <footer class="pista">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+                </svg>
+                El código se genera automáticamente. Doble clic sobre una fila para cargar y editar.
+            </footer>
+        </div>
+
+    </section>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/dashboardProductos.js}"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const _flashMsg  = /*[[${toast_msg}]]*/ null;
+    const _flashType = /*[[${toast_type}]]*/ 'info';
+    if (_flashMsg) {
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof mostrar_notificacion === 'function') {
+                mostrar_notificacion(_flashMsg, _flashType);
+            } else if (typeof showToast === 'function') {
+                showToast(_flashMsg, _flashType);
+            }
+        });
+    }
+    /*]]>*/
+</script>
+<div id="notificacion"></div>
+</body>
+</html>
