@@ -1,0 +1,21 @@
+[33md977dbd[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mnagi[m[33m)[m Merge remote-tracking branch 'origin/huertAlex' into nagi
+[33mbe5340a[m guardado mi acceso a mi base de datos (contraseña)
+[33m937dd02[m[33m ([m[1;31morigin/huertAlex[m[33m)[m avance y mejora del proyecto, se agrego ahora una plantilla 'plantillaDueno' el cual es la base para hacer los demas modulos
+[33m0929c6e[m avance del dashboard (menu principal) y mejorado el login con encriptacion
+[33m580208f[m[33m ([m[1;31morigin/nagi[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m Agrega entidades y repositorios de Proveedor
+[33m150e6e0[m Agrega entidades y repositorios de Proveedor
+[33m49484e5[m ahi ta pe lo que querias
+[33m8d6e466[m ahi ta pe lo que querias
+[33m944348e[m login funcionando
+[33m3833d61[m Merge remote-tracking branch 'origin/main'
+[33m11a9ba5[m feat: Resolviendo el error de mysql
+[33me0c81ae[m feat: Resolviendo errores de aplicacion
+[33m23df90f[m conflict a resolve
+[33mf5f4d45[m feat: Correccion de error
+[33m71e572b[m feat: Codificacion del backend login
+[33m5146bc2[m ya se agrego el info el y login, todo lo que fronted
+[33m0b4b03b[m feat: Estructura completa de sale-ventas con el capa mvc de Spring
+[33m94f9d4b[m feat: Toda la estructura de un proyecto Spring
+[33m4b837ed[m Union del repositorio con git local
+[33mf649037[m chore: initial commit from spring boot layout
+[33m095e154[m Initial commit
