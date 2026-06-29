@@ -6,7 +6,7 @@ import lombok.Data;
 @Data
 @Entity
 @Table(name = "estado_producto")
-public class EstadoProducto {
+public class Estado {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -15,4 +15,7 @@ public class EstadoProducto {
 
     @Column(name = "estado", nullable = false, length = 45)
     private String estado;
+
+    @Transient
+    private Long totalProductos;
 }

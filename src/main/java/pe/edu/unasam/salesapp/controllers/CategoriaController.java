@@ -5,8 +5,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import pe.edu.unasam.salesapp.entities.CategoriaProducto;
-import pe.edu.unasam.salesapp.services.CategoriaProductoService;
+import pe.edu.unasam.salesapp.entities.Categoria;
+import pe.edu.unasam.salesapp.repository.CategoriaRepository;
+import pe.edu.unasam.salesapp.repository.ProductoRepository;
+import pe.edu.unasam.salesapp.services.CategoriaService;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import java.util.List;
 
@@ -15,18 +19,19 @@ import java.util.List;
 @RequestMapping("/categorias")
 public class CategoriaController {
 
-    private final CategoriaProductoService categoriaProductoService;
+    private final CategoriaService categoriaService;
+    private final ProductoRepository productoRepository;
 
 
     @GetMapping
     public String listar(Model model) {
-        poblarModel(model, new CategoriaProducto(), null);
+        poblarModel(model, new Categoria(), null);
         return "categorias";
     }
 
     @GetMapping("/editar/{id}")
     public String cargarEditar(@PathVariable Integer id, Model model) {
-        CategoriaProducto categoria = categoriaProductoService.buscarPorId(id).orElseGet(CategoriaProducto::new);
+        Categoria categoria = categoriaService.buscarPorId(id).orElseGet(Categoria::new);
         poblarModel(model, categoria, id);
         return "categorias";
     }
@@ -36,33 +41,50 @@ public class CategoriaController {
         return "redirect:/categorias";
     }
 
+
+
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute CategoriaProducto categoria, RedirectAttributes ra) {
-        categoriaProductoService.guardar(categoria);
+    public String guardar(@ModelAttribute Categoria categoria, RedirectAttributes ra) {
+        if (categoria.getNombre() == null || categoria.getNombre().isBlank()) {
+            mostrarToast(ra, "La categoría no puede estar vacía", "error");
+            return "redirect:/categorias";
+        }
+        categoriaService.guardar(categoria);
         mostrarToast(ra, "Categoría guardada correctamente", "success");
         return "redirect:/categorias";
     }
 
     @PostMapping("/modificar/{id}")
     public String modificar(@PathVariable Integer id,
-                            @ModelAttribute CategoriaProducto categoria,
+                            @ModelAttribute Categoria categoria,
                             RedirectAttributes ra) {
         categoria.setIdCategoria(id);
-        categoriaProductoService.guardar(categoria);
+        categoriaService.guardar(categoria);
         mostrarToast(ra, "Categoría actualizada correctamente", "success");
         return "redirect:/categorias";
     }
 
-
     /* ── helpers ── */
 
-    private void poblarModel(Model model, CategoriaProducto categoria, Integer idEditando) {
-        List<CategoriaProducto> categorias = categoriaProductoService.listarTodas();
+    private void poblarModel(Model model, Categoria categoria, Integer idEditando) {
+        List<Categoria> categorias = categoriaService.listarTodas();
+
+        Map<Integer, Long> conteo = productoRepository.contarPorCategoria()
+                .stream()
+                .collect(Collectors.toMap(
+                        r -> (Integer) r[0],
+                        r -> (Long) r[1]
+                ));
+
+        categorias.forEach(c -> c.setTotalProductos(
+                conteo.getOrDefault(c.getIdCategoria(), 0L)
+        ));
+
         model.addAttribute("categoria", categoria);
         model.addAttribute("id_editando", idEditando);
         model.addAttribute("categorias", categorias);
         model.addAttribute("total_categorias", categorias.size());
-        model.addAttribute("con_productos", 0L);
+        model.addAttribute("con_productos", conteo.values().stream().mapToLong(Long::longValue).sum());
     }
 
     private void mostrarToast(RedirectAttributes ra, String msg, String tipo) {
