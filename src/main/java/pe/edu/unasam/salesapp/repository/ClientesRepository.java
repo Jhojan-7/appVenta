@@ -10,8 +10,8 @@ public interface ClientesRepository extends JpaRepository<Clientes, Integer> {
 
     List<Clientes> findByNumeroDoc(String numeroDoc);
 
-    List<Clientes> findByNombresContainingIgnoreCaseOrApellidoPaternoContainingIgnoreCaseOrRazonSocialContainingIgnoreCase(
-            String nombres, String apellidoPaterno, String razonSocial
+    List<Clientes> findByNombresContainingIgnoreCaseOrApellidoPaternoContainingIgnoreCaseOrApellidoMaternoContainingIgnoreCaseOrRazonSocialContainingIgnoreCase(
+            String nombres, String apellidoPaterno, String apellidoMaterno, String razonSocial
     );
 
     long countByTipoDocumento_IdTipoDocumento(Integer idTipoDocumento);

@@ -20,22 +20,6 @@ function bTab(tipo) {
     }
 }
 
-function iniciarReloj() {
-    const inputFecha = document.getElementById('r-fecha');
-    if (!inputFecha) return;
-
-    function actualizarTiempo() {
-        const ahora = new Date();
-        const dia = String(ahora.getDate()).padStart(2, '0');
-        const mes = String(ahora.getMonth() + 1).padStart(2, '0');
-        const anio = ahora.getFullYear();
-        const horas = String(ahora.getHours()).padStart(2, '0');
-        const minutos = String(ahora.getMinutes()).padStart(2, '0');
-        inputFecha.value = `${dia}/${mes}/${anio}   ${horas}:${minutos}`;
-    }
-    actualizarTiempo();
-    setInterval(actualizarTiempo, 1000);
-}
 
 function actualizarTarjetasEstadisticas() {
     fetch('http://localhost:8080/api/clientes/estadisticas')
@@ -332,7 +316,7 @@ function validarCelularPeruano(input) {
 
 // REGISTRO SEGURO DE EVENTOS UNA VEZ CARGADO EL DOM
 document.addEventListener('DOMContentLoaded', () => {
-    iniciarReloj();
+
     actualizarTarjetasEstadisticas();
 
     const rDni = document.getElementById('r-dni');

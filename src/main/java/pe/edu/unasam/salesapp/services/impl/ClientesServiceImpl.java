@@ -43,16 +43,13 @@ public class ClientesServiceImpl implements ClientesService {
                     clienteExistente.setApellidoMaterno(cliente.getApellidoMaterno());
                     clienteExistente.setNombres(cliente.getNombres());
                     clienteExistente.setCelular(cliente.getCelular());
-                    if (cliente.getDireccion() == null || cliente.getDireccion().trim().isEmpty()) {
-                        clienteExistente.setDireccion("Sin especificar");
-                    } else {
-                        clienteExistente.setDireccion(cliente.getDireccion().trim());
-                    }
-                    if (cliente.getTipoDocumento() != null && cliente.getTipoDocumento().getIdTipoDocumento() != null) {
-                        TipoDocumento td = new TipoDocumento();
-                        td.setIdTipoDocumento(cliente.getTipoDocumento().getIdTipoDocumento());
-                        clienteExistente.setTipoDocumento(td);
-                    }
+
+                    // 1. Reutilizamos el método privado pasándole el clienteExistente
+                    //    y los nuevos datos que queremos normalizar.
+                    clienteExistente.setDireccion(cliente.getDireccion());
+                    clienteExistente.setTipoDocumento(cliente.getTipoDocumento());
+                    prepararYValidarCliente(clienteExistente);
+
                     return clientesRepository.save(clienteExistente);
                 }).orElseThrow(() -> new RuntimeException("Cliente no encontrado con ID: " + id));
     }
@@ -69,11 +66,10 @@ public class ClientesServiceImpl implements ClientesService {
 
     @Override
     public List<Clientes> buscarPorNombre(String nombre) {
-        return clientesRepository.findByNombresContainingIgnoreCaseOrApellidoPaternoContainingIgnoreCaseOrRazonSocialContainingIgnoreCase(
-                nombre, nombre, nombre
+        return clientesRepository.findByNombresContainingIgnoreCaseOrApellidoPaternoContainingIgnoreCaseOrApellidoMaternoContainingIgnoreCaseOrRazonSocialContainingIgnoreCase(
+                nombre, nombre, nombre, nombre
         );
     }
-
     @Override
     public Map<String, Long> obtenerEstadisticas() {
         long total = clientesRepository.count();
