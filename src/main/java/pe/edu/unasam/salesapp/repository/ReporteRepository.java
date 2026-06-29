@@ -37,11 +37,12 @@ public interface ReporteRepository extends JpaRepository<VistaRendimientoProduct
     @Query(value = "SELECT estado_alerta, COUNT(*) FROM vista_alerta_inventario GROUP BY estado_alerta", nativeQuery = true)
     List<Object[]> distribucionInventario();
 
-    // 7. Tabla de Productos (Mostramos los productos agrupados y ordenados por ventas en el rango)
-    @Query(value = "SELECT nombre_producto, categoria, COALESCE(SUM(monto_venta), 0) AS total_ventas, stock, estado_producto " +
+    // 7. Tabla de Productos (CORREGIDA: Muestra TODOS los productos, sumando 0 si no hay ventas en el rango)
+    @Query(value = "SELECT nombre_producto, categoria, " +
+            "COALESCE(SUM(CASE WHEN fecha_venta BETWEEN :inicio AND :fin THEN monto_venta ELSE 0 END), 0) AS total_ventas, " +
+            "stock, estado_producto " +
             "FROM vista_rendimiento_productos " +
-            "WHERE fecha_venta BETWEEN :inicio AND :fin OR fecha_venta IS NULL " +
             "GROUP BY id_producto, nombre_producto, categoria, stock, estado_producto " +
-            "ORDER BY total_ventas DESC", nativeQuery = true)
+            "ORDER BY total_ventas DESC, stock ASC", nativeQuery = true)
     List<Object[]> tablaProductosPorRango(@Param("inicio") LocalDate inicio, @Param("fin") LocalDate fin);
 }

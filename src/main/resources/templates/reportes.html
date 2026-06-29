@@ -18,7 +18,7 @@
     <div class="report-header">
         <div>
             <h1 style="color: #2b3a4a; font-size: 26px; margin:0;">Reporte de la tienda</h1>
-            <p style="color: #777; margin-top: 5px;">Electrónica — datos en tiempo real</p>
+            <p style="color: #777; margin-top: 5px;">Datos en tiempo real</p>
         </div>
 
         <div style="display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap;">
@@ -52,8 +52,8 @@
     </div>
 
     <div class="alert-banner" th:if="${mostrarAlerta}">
-        <strong>Alerta de bajo stock:</strong>
-        <span th:text="${cantidadAlertas} + ' items requieren atención.'"></span>
+        <strong>Alerta de bajo stock: </strong>
+        <span th:text="${cantidadAlertas} + ' producto(s) requiere(n) atención'"></span>
     </div>
 
     <div class="kpi-container">
@@ -74,7 +74,7 @@
         </div>
         <div class="kpi-card" style="border-top-color: #e67e22;">
             <h3 style="font-size: 14px;">Alertas</h3>
-            <div class="value" style="color: #e67e22;" th:text="${cantidadAlertas} + ' items'">0 items</div>
+            <div class="value" style="color: #e67e22;" th:text="${cantidadAlertas} + ' producto(s)'">0 items</div>
             <div class="subtitle">Requieren pedido</div>
         </div>
     </div>
