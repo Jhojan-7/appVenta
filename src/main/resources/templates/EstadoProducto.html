@@ -135,7 +135,7 @@
                                                        (${est.estado == 'Deshabilitado'} ? 'badge-amber' : 'badge-blue'))"
                                       th:text="${est.estado}">Estado</span>
                             </td>
-                            <td>0</td>
+                            <td th:text="${est.totalProductos != null} ? ${est.totalProductos} : 0">0</td>
                         </tr>
 
                         </tbody>
@@ -145,7 +145,7 @@
 
             <div class="seccionPanel">
                 <footer class="pista">
-                    El código se genera automáticamente. Doble clic sobre una fila para cargar y editar.
+                    Doble clic sobre una fila para cargar y editar.
                 </footer>
             </div>
         </section>

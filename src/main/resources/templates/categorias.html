@@ -129,7 +129,7 @@
                                 <code class="codigoProducto" th:text="${cat.idCategoria}">1</code>
                             </td>
                             <td th:text="${cat.nombre}">—</td>
-                            <td>0</td>
+                            <td th:text="${cat.totalProductos != null} ? ${cat.totalProductos} : 0">0</td>
                         </tr>
 
                         </tbody>
@@ -139,7 +139,7 @@
 
             <div class="seccionPanel">
                 <footer class="pista">
-                    El código se genera automáticamente. Doble clic sobre una fila para cargar y editar.
+                    Doble clic sobre una fila para cargar y editar.
                 </footer>
             </div>
         </section>
@@ -148,7 +148,7 @@
 
 <th:block id="js-extra">
     <script th:src="@{/js/principal.js}"></script>
-    <script th:src="@{/js/categoria.js}"></script>
+    <script th:src="@{/js/categorias.js}"></script>
     <script th:inline="javascript">
         /*<![CDATA[*/
         const _flashMsg  = /*[[${toast_msg}]]*/ null;

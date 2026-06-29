@@ -6,9 +6,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.edu.unasam.salesapp.entities.Producto;
-import pe.edu.unasam.salesapp.repository.CategoriaProductoRepository;
+import pe.edu.unasam.salesapp.repository.CategoriaRepository;
 import pe.edu.unasam.salesapp.repository.CalidadRepository;
-import pe.edu.unasam.salesapp.repository.EstadoProductoRepository;
+import pe.edu.unasam.salesapp.repository.EstadoRepository;
 import pe.edu.unasam.salesapp.services.ProductoService;
 
 import java.math.BigDecimal;
@@ -20,9 +20,9 @@ import java.util.List;
 public class ProductoController {
 
     private final ProductoService productoService;
-    private final CategoriaProductoRepository categoriaProductoRepository;
+    private final CategoriaRepository categoriaProductoRepository;
     private final CalidadRepository calidadRepository;
-    private final EstadoProductoRepository estadoProductoRepository;
+    private final EstadoRepository estadoProductoRepository;
 
 
     @GetMapping
@@ -45,6 +45,12 @@ public class ProductoController {
 
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute Producto producto, RedirectAttributes ra) {
+        if (producto.getNombreProducto() == null || producto.getNombreProducto().isBlank()
+                || producto.getPrecioCompra() == null
+                || producto.getPrecioVenta() == null) {
+            mostrarToast(ra, "Complete los campos obligatorios", "error");
+            return "redirect:/productos";
+        }
         if (producto.getIdProducto() == null || producto.getIdProducto().isBlank()) {
             producto.setIdProducto(generarCodigo());
         }

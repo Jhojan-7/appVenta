@@ -30,7 +30,7 @@ public class Producto {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "fk_id_categoria")
-    private CategoriaProducto categoria;
+    private Categoria categoria;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "fk_id_calidad_producto")
@@ -38,5 +38,5 @@ public class Producto {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "fk_id_estado_producto")
-    private EstadoProducto estadoProducto;
+    private Estado estadoProducto;
 }

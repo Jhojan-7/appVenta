@@ -45,6 +45,10 @@ public class CompraController {
 
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute Compra compra, RedirectAttributes ra) {
+        if (compra.getFecha() == null || compra.getMontoTotal() == null) {
+            mostrarToast(ra, "Complete los campos obligatorios", "error");
+            return "redirect:/compras";
+        }
         compraService.guardar(compra);
         mostrarToast(ra, "Compra registrada correctamente", "success");
         return "redirect:/compras";
