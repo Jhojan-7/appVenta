@@ -162,11 +162,19 @@ function rGuardar() {
     })
         .then(response => {
             if (response.ok) {
+
+                rLimpiar(); // primero limpia
+
                 const alerta = document.getElementById('r-alerta-ok');
+                alerta.textContent = "Cliente registrado correctamente";
                 alerta.style.display = 'flex';
-                rLimpiar();
+
                 actualizarTarjetasEstadisticas();
-                setTimeout(() => { alerta.style.display = 'none'; }, 3500);
+
+                setTimeout(() => {
+                    alerta.style.display = 'none';
+                }, 3500);
+
             } else {
                 alert("Error al registrar el cliente.");
             }

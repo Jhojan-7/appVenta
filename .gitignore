@@ -41,3 +41,4 @@ build/
 
 # Ignorar el archivo de configuración privado
 .env
+docs

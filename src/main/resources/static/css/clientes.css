@@ -34,19 +34,7 @@
     --transition: all 0.2s ease-in-out;
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
 
-body {
-    background-color: var(--color-bg-main);
-    font-family: var(--font-sans), serif;
-    color: var(--color-text-main);
-    -webkit-font-smoothing: antialiased;
-    padding: 24px;
-}
 
 /* Ocultar elementos accesibles */
 .sr-only {
@@ -64,7 +52,7 @@ body {
    ESTRUCTURA PRINCIPAL (LAYOUT)
    ========================================================================== */
 .pc {
-    max-width: 1200px;
+    max-width: 100%;
     margin: 0 auto;
     display: flex;
     flex-direction: column;

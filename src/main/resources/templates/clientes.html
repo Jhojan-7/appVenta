@@ -1,154 +1,166 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{ ${session.usuarioLogueado != null and session.usuarioLogueado.rol == 'Cajero' ? 'plantillaCajero' : 'plantillaDueno'} :: layout(
+          titulo='Gestión de Clientes',
+          menuActivo='clientes',
+          cssDinamico=~{::#css-extra},
+          contenidoDinamico=~{::#contenido-extra},
+          jsDinamico=~{::#js-extra}
+      )}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de Clientes</title>
-    <link rel="stylesheet" th:href="@{/css/clientes.css}">
+    <th:block id="css-extra">
+        <link rel="stylesheet" th:href="@{/css/clientes.css}">
+    </th:block>
 </head>
 <body>
+<th:block id="contenido-extra">
 
-<div class="pc">
+    <div class="pc">
 
-    <!-- ENCABEZADO -->
-    <div class="pc-header">
-        <h1 class="pc-title">Gestión de Clientes</h1>
-        <span id="fecha-hoy"></span>
-    </div>
-
-    <!-- ESTADÍSTICAS -->
-    <div class="pc-stats">
-        <div class="stat">
-            <p>Total clientes</p>
-            <p id="st-total">0</p>
+        <!-- ENCABEZADO -->
+        <div class="pc-header">
+            <h1 class="pc-title">Gestión de Clientes</h1>
+            <span id="fecha-hoy"></span>
         </div>
-        <div class="stat">
-            <p>Personas naturales</p>
-            <p id="st-nat">0</p>
-        </div>
-        <div class="stat">
-            <p>Empresas</p>
-            <p id="st-emp">0</p>
-        </div>
-    </div>
 
-    <!-- SECCIONES PRINCIPALES -->
-    <div class="sections">
-
-        <!-- SECCIÓN: REGISTRAR -->
-        <div class="sec">
-            <div class="sec-title">Registrar cliente</div>
-
-            <div id="r-alerta-existe" class="alert aw">El cliente ya existe.</div>
-            <div id="r-alerta-libre"  class="alert as">DNI/RUC disponible.</div>
-            <div id="r-alerta-ok"     class="alert as">Cliente registrado exitosamente.</div>
-
-            <div class="step-lbl">
-                <span class="sbadge">1</span> Validar DNI / RUC
+        <!-- ESTADÍSTICAS -->
+        <div class="pc-stats">
+            <div class="stat">
+                <p>Total clientes</p>
+                <p id="st-total">0</p>
             </div>
-            <div class="irow">
-                <div class="fg">
-                    <label for="r-dni">DNI (8 díg.) o RUC (11 díg.)</label>
-                    <input type="text" id="r-dni" placeholder="Ej: 12345678" maxlength="11">
-                </div>
-                <button type="button" class="btn btn-p btn-sm" id="btn-ejecutar-validar">Validar</button>
+            <div class="stat">
+                <p>Personas naturales</p>
+                <p id="st-nat">0</p>
             </div>
-
-            <hr class="divider">
-
-            <div class="step-lbl">
-                <span class="sbadge">2</span> Datos del cliente
-            </div>
-
-            <div class="frow">
-                <div class="fg">
-                    <label for="r-ap">Ap. paterno</label>
-                    <input type="text" id="r-ap" placeholder="García">
-                </div>
-                <div class="fg">
-                    <label for="r-am">Ap. materno</label>
-                    <input type="text" id="r-am" placeholder="López">
-                </div>
-            </div>
-
-            <div class="fg">
-                <label for="r-nom">Nombres / Razón social</label>
-                <input type="text" id="r-nom" placeholder="Juan Carlos">
-            </div>
-
-            <div class="frow">
-                <div class="fg">
-                    <label for="r-cel">Celular</label>
-                    <input type="text" id="r-cel" placeholder="Ej: 912345678" maxlength="9">
-                </div>
-                <div class="fg">
-                    <label for="r-dir">Dirección</label>
-                    <input type="text" id="r-dir" placeholder="Av. Lima 123">
-                </div>
-            </div>
-
-            <div class="fg">
-                <label for="r-fecha">Fecha / hora</label>
-                <input type="text" id="r-fecha" readonly>
-            </div>
-
-            <div class="btn-row">
-                <button type="button" class="btn btn-p btn-sm" id="r-btn-save">Guardar</button>
-                <button type="button" class="btn btn-sm"       id="r-btn-clean">Limpiar</button>
-                <button type="button" class="btn btn-p btn-sm is-hidden" id="r-btn-update">Actualizar</button>
-                <button type="button" class="btn btn-sm is-hidden"       id="r-btn-cancel">Cancelar</button>
+            <div class="stat">
+                <p>Empresas</p>
+                <p id="st-emp">0</p>
             </div>
         </div>
 
-        <!-- SECCIÓN: BUSCAR -->
-        <div class="sec">
-            <div class="sec-title">Buscar cliente</div>
+        <!-- SECCIONES PRINCIPALES -->
+        <div class="sections">
 
-            <div class="stabs">
-                <button type="button" class="stab active" id="stab-d">Por DNI/RUC</button>
-                <button type="button" class="stab"        id="stab-n">Por nombre</button>
-            </div>
+            <!-- SECCIÓN: REGISTRAR -->
+            <div class="sec">
+                <div class="sec-title">Registrar cliente</div>
 
-            <div id="b-cuerpo-d">
+                <div id="r-alerta-existe" class="alert aw">El cliente ya existe.</div>
+                <div id="r-alerta-libre"  class="alert as">DNI/RUC disponible.</div>
+                <div id="r-alerta-ok"     class="alert as">Cliente registrado exitosamente.</div>
+
+                <div class="step-lbl">
+                    <span class="sbadge">1</span> Validar DNI / RUC
+                </div>
                 <div class="irow">
                     <div class="fg">
-                        <label for="b-dni">DNI / RUC</label>
-                        <input type="text" id="b-dni" placeholder="Ej: 12345678" maxlength="11">
+                        <label for="r-dni">DNI (8 díg.) o RUC (11 díg.)</label>
+                        <input type="text" id="r-dni" placeholder="Ej: 12345678" maxlength="11">
                     </div>
-                    <button type="button" class="btn btn-p btn-sm btn-ejecutar-buscar">Buscar</button>
+                    <button type="button" class="btn btn-p btn-sm" id="btn-ejecutar-validar">Validar</button>
                 </div>
-            </div>
 
-            <div id="b-cuerpo-n" style="display:none;">
-                <div class="irow">
+                <hr class="divider">
+
+                <div class="step-lbl">
+                    <span class="sbadge">2</span> Datos del cliente
+                </div>
+
+                <div class="frow">
                     <div class="fg">
-                        <label for="b-nom">Apellido o nombre</label>
-                        <input type="text" id="b-nom" placeholder="Ej: García">
+                        <label for="r-ap">Ap. paterno</label>
+                        <input type="text" id="r-ap" placeholder="García">
                     </div>
-                    <button type="button" class="btn btn-p btn-sm btn-ejecutar-buscar">Buscar</button>
+                    <div class="fg">
+                        <label for="r-am">Ap. materno</label>
+                        <input type="text" id="r-am" placeholder="López">
+                    </div>
+                </div>
+
+                <div class="fg">
+                    <label for="r-nom">Nombres / Razón social</label>
+                    <input type="text" id="r-nom" placeholder="Juan Carlos">
+                </div>
+
+                <div class="frow">
+                    <div class="fg">
+                        <label for="r-cel">Celular</label>
+                        <input type="text" id="r-cel" placeholder="Ej: 912345678" maxlength="9">
+                    </div>
+                    <div class="fg">
+                        <label for="r-dir">Dirección</label>
+                        <input type="text" id="r-dir" placeholder="Av. Lima 123">
+                    </div>
+                </div>
+
+                <div class="fg">
+                    <label for="r-fecha">Fecha / hora</label>
+                    <input type="text" id="r-fecha" readonly>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" class="btn btn-p btn-sm" id="r-btn-save">Guardar</button>
+                    <button type="button" class="btn btn-sm"       id="r-btn-clean">Limpiar</button>
+                    <button type="button" class="btn btn-p btn-sm is-hidden" id="r-btn-update">Actualizar</button>
+                    <button type="button" class="btn btn-sm is-hidden"       id="r-btn-cancel">Cancelar</button>
                 </div>
             </div>
 
-            <div id="b-alerta-no" class="alert aw" style="display:none;">Sin resultados.</div>
+            <!-- SECCIÓN: BUSCAR -->
+            <div class="sec">
+                <div class="sec-title">Buscar cliente</div>
 
-            <div class="table-container">
-                <table class="tbl">
-                    <thead>
-                    <tr>
-                        <th>DNI/RUC</th>
-                        <th>Apellidos / Nombre</th>
-                        <th>Celular</th>
-                        <th>Acciones</th>
-                    </tr>
-                    </thead>
-                    <tbody id="b-tbody"></tbody>
-                </table>
+                <div class="stabs">
+                    <button type="button" class="stab active" id="stab-d">Por DNI/RUC</button>
+                    <button type="button" class="stab"        id="stab-n">Por nombre</button>
+                </div>
+
+                <div id="b-cuerpo-d">
+                    <div class="irow">
+                        <div class="fg">
+                            <label for="b-dni">DNI / RUC</label>
+                            <input type="text" id="b-dni" placeholder="Ej: 12345678" maxlength="11">
+                        </div>
+                        <button type="button" class="btn btn-p btn-sm btn-ejecutar-buscar">Buscar</button>
+                    </div>
+                </div>
+
+                <div id="b-cuerpo-n" style="display:none;">
+                    <div class="irow">
+                        <div class="fg">
+                            <label for="b-nom">Apellido o nombre</label>
+                            <input type="text" id="b-nom" placeholder="Ej: García">
+                        </div>
+                        <button type="button" class="btn btn-p btn-sm btn-ejecutar-buscar">Buscar</button>
+                    </div>
+                </div>
+
+                <div id="b-alerta-no" class="alert aw" style="display:none;">Sin resultados.</div>
+
+                <div class="table-container">
+                    <table class="tbl">
+                        <thead>
+                        <tr>
+                            <th>DNI/RUC</th>
+                            <th>Apellidos / Nombre</th>
+                            <th>Celular</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody id="b-tbody"></tbody>
+                    </table>
+                </div>
             </div>
+
         </div>
-
     </div>
-</div>
 
-<script th:src="@{/js/clientes.js}"></script>
+</th:block>
+
+<th:block id="js-extra">
+    <script th:src="@{/js/clientes.js}"></script>
+</th:block>
+
 </body>
 </html>
