@@ -66,9 +66,7 @@ public class ClientesServiceImpl implements ClientesService {
 
     @Override
     public List<Clientes> buscarPorNombre(String nombre) {
-        return clientesRepository.findByNombresContainingIgnoreCaseOrApellidoPaternoContainingIgnoreCaseOrApellidoMaternoContainingIgnoreCaseOrRazonSocialContainingIgnoreCase(
-                nombre, nombre, nombre, nombre
-        );
+        return clientesRepository.buscarPorCriterioGlobal(nombre);
     }
     @Override
     public Map<String, Long> obtenerEstadisticas() {
@@ -94,9 +92,20 @@ public class ClientesServiceImpl implements ClientesService {
         } else {
             cliente.setDireccion(cliente.getDireccion().trim());
         }
-        if (cliente.getTipoDocumento() != null && cliente.getTipoDocumento().getIdTipoDocumento() != null) {
+
+        // Identificar dinámicamente el tipo de documento basándose en la longitud
+        if (cliente.getNumeroDoc() != null) {
+            int longitud = cliente.getNumeroDoc().trim().length();
             TipoDocumento td = new TipoDocumento();
-            td.setIdTipoDocumento(cliente.getTipoDocumento().getIdTipoDocumento());
+            if (longitud == 11) {
+                td.setIdTipoDocumento(2); // Empresa
+                cliente.setNombres("");
+                cliente.setApellidoPaterno("");
+                cliente.setApellidoMaterno("");
+            } else {
+                td.setIdTipoDocumento(1); // Persona Natural
+                cliente.setRazonSocial("");
+            }
             cliente.setTipoDocumento(td);
         }
     }
