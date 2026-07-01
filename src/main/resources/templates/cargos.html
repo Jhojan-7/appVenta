@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cargos Laborales</title>
+    <link rel="stylesheet" th:href="@{/css/cargo.css}">
+</head>
+<body>
+
+<header>
+    <h2>Gestión de Cargos Laborales</h2>
+    <span class="subtitulo">Mantenimiento de Cargos y Sueldos</span>
+</header>
+
+<div class="dashboard-container-horizontal">
+
+    <div class="panel-horizontal">
+        <h3 id="form-title" th:text="${cargoObj.idCargo != null} ? 'Modificar Cargo' : 'Registrar Nuevo Cargo'">Registrar Nuevo Cargo</h3>
+
+        <div th:if="${mensaje}" class="alerta alerta-exito" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+
+        <form id="crud-form" class="form-lineal" th:action="@{/cargos/guardar}" th:object="${cargoObj}" method="post">
+            <input type="hidden" th:field="*{idCargo}" id="idCargo">
+
+            <div class="grupo-input-lineal">
+                <label for="cargo">Nombre del Cargo</label>
+                <input type="text" th:field="*{cargo}" id="cargo" required placeholder="Ej. Analista de Sistemas">
+            </div>
+
+            <div class="grupo-input-lineal">
+                <label for="sueldo">Sueldo Mensual (S/.)</label>
+                <input type="number" th:field="*{sueldo}" id="sueldo" step="0.01" min="0.01" required placeholder="0.00">
+            </div>
+
+            <div class="contenedor-botones-lineal">
+                <button type="button" class="btn btn-cancelar" onclick="resetearFormulario()">Cancelar</button>
+                <button type="submit" class="btn btn-guardar" id="btn-submit">Guardar Cargo</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel-horizontal">
+        <div class="tabla-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th class="col-id">ID</th>
+                    <th class="col-cargo">Cargo Laboral</th>
+                    <th class="col-sueldo">Sueldo Base</th>
+                    <th class="col-acciones">Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="tabla-cargos">
+                <tr th:each="c : ${listarcargos}">
+                    <td th:text="${c.idCargo}"></td>
+                    <td th:text="${c.cargo}"></td>
+                    <td th:text="${'S/. ' + #numbers.formatDecimal(c.sueldo, 1, 'COMMA', 2, 'POINT')}"></td>
+                    <td>
+                        <a th:href="@{/cargos/editar/{id}(id=${c.idCargo})}" class="btn-editar-tabla">Editar</a>
+                        <a th:href="@{/cargos/eliminar/{id}(id=${c.idCargo})}"
+                           class="btn-eliminar-tabla"
+                           onclick="return confirm('¿Estás seguro de que deseas eliminar este cargo?');">Eliminar</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(listarcargos)}">
+                    <td colspan="4" class="tabla-vacia">No hay cargos registrados</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/Cargo.js}"></script>
+</body>
+</html>
