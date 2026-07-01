@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 @Controller
-@RequestMapping("/colaborador")
+@RequestMapping("/colaboradores")
 public class ColaboradorController {
     private final ColaboradorService colaboradorService;
     private final CargosService cargosService;

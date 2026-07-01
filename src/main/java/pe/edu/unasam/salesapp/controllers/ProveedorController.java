@@ -40,7 +40,7 @@ public class ProveedorController {
             model.addAttribute("proveedor", new Proveedor());
         }
 
-        return "proveedores/proveedores";
+        return "proveedores";
     }
 
     // Cargar proveedor en el formulario para editar (sin cambiar de página)
@@ -53,7 +53,7 @@ public class ProveedorController {
         model.addAttribute("proveedor", proveedor);
         model.addAttribute("listaProveedores", proveedorService.listarProveedores());
         model.addAttribute("listaTiposDocumento", tipoDocumentoRepository.findAll());
-        return "proveedores/proveedores";
+        return "proveedores";
     }
 
     // Guardar (nuevo o edición)
@@ -68,7 +68,7 @@ public class ProveedorController {
             model.addAttribute("listaProveedores", proveedorService.listarProveedores());
             model.addAttribute("listaTiposDocumento", tipoDocumentoRepository.findAll());
             model.addAttribute("error", "Revisa los campos marcados en rojo.");
-            return "proveedores/proveedores";
+            return "proveedores";
         }
 
         boolean esNuevo = proveedor.getIdProveedor() == null;
