@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillaCajero :: layout(
+          titulo='Dashboard Principal',
+          menuActivo='inicio',
+          cssDinamico=~{::#css-extra},
+          contenidoDinamico=~{::#contenido-extra},
+          jsDinamico=~{::#js-extra}
+      )}">
+<head>
+    <th:block id="css-extra">
+    </th:block>
+</head>
+<body>
+
+<th:block id="contenido-extra">
+
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 60vh; text-align: center;">
+        <img th:src="@{/img/logo4.png}" alt="Logo" style="width: 120px; opacity: 0.8; margin-bottom: 20px;">
+        <h1 style="color: #2b3a4a; font-size: 38px; margin-bottom: 10px;">¡Bienvenido al sistema!</h1>
+        <p style="color: #7f8c8d; font-size: 18px;">Multiservicios Novedades Cristian</p>
+    </div>
+
+</th:block>
+
+<th:block id="js-extra">
+</th:block>
+
+</body>
+</html>

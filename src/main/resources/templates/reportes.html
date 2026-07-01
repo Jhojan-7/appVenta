@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillaDueno :: layout(
+          titulo='Reportes',
+          menuActivo='reportes',
+          cssDinamico=~{::#css-extra},
+          contenidoDinamico=~{::#contenido-extra},
+          jsDinamico=~{::#js-extra}
+      )}">
+<head>
+    <th:block id="css-extra">
+        <link rel="stylesheet" th:href="@{/css/reportes.css}">
+    </th:block>
+</head>
+<body>
+
+<th:block id="contenido-extra">
+    <div class="report-header">
+        <div>
+            <h1 style="color: #2b3a4a; font-size: 26px; margin:0;">Reporte de la tienda</h1>
+            <p style="color: #777; margin-top: 5px;">Electrónica — datos en tiempo real</p>
+        </div>
+
+        <div style="display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap;">
+
+            <div class="filter-group">
+                <form th:action="@{/reportes}" method="get" id="formReporte" style="display: flex; gap: 10px;">
+                    <select id="filtroPeriodo" name="periodo" class="filter-select" onchange="mostrarFechasPersonalizadas()">
+                        <option value="diario" th:selected="${filtroSeleccionado == 'diario'}">Hoy</option>
+                        <option value="semanal" th:selected="${filtroSeleccionado == 'semanal'}">Esta semana</option>
+                        <option value="mensual" th:selected="${filtroSeleccionado == 'mensual'}">Este mes</option>
+                        <option value="personalizado" th:selected="${filtroSeleccionado == 'personalizado'}">Personalizado</option>
+                    </select>
+
+                    <button th:if="${filtroSeleccionado != 'personalizado'}" type="submit" class="btn-primary">Aplicar Filtro</button>
+
+                    <div id="fechasPersonalizadas" class="fechas-personalizadas" th:classappend="${filtroSeleccionado == 'personalizado' ? 'visible' : ''}">
+                        <input type="date" name="fechaInicio" th:value="${param.fechaInicio}">
+                        <span>al</span>
+                        <input type="date" name="fechaFin" th:value="${param.fechaFin}">
+                        <button type="submit" class="btn-primary">Filtrar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn-export btn-pdf" onclick="exportarPDF()">Exportar PDF</button>
+                <button type="button" class="btn-export btn-excel" onclick="exportarExcel()">Exportar Excel</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="alert-banner" th:if="${mostrarAlerta}">
+        <strong>Alerta de bajo stock:</strong>
+        <span th:text="${cantidadAlertas} + ' items requieren atención.'"></span>
+    </div>
+
+    <div class="kpi-container">
+        <div class="kpi-card" style="border-top-color: #3498db;">
+            <h3 style="font-size: 14px;">Ventas</h3>
+            <div class="value" style="color: #3498db;" th:text="'S/ ' + ${ventasTotales}">S/ 0.00</div>
+            <div class="subtitle" th:text="${textoPeriodo}"></div>
+        </div>
+        <div class="kpi-card" style="border-top-color: #2ecc71;">
+            <h3 style="font-size: 14px;">Unidades</h3>
+            <div class="value" style="color: #2ecc71;" th:text="${unidadesVendidas}">0</div>
+            <div class="subtitle" th:text="${textoPeriodo}"></div>
+        </div>
+        <div class="kpi-card" style="border-top-color: #9b59b6;">
+            <h3 style="font-size: 14px;">Activos</h3>
+            <div class="value" style="color: #9b59b6;" th:text="${productosActivos}">0</div>
+            <div class="subtitle">En catálogo</div>
+        </div>
+        <div class="kpi-card" style="border-top-color: #e67e22;">
+            <h3 style="font-size: 14px;">Alertas</h3>
+            <div class="value" style="color: #e67e22;" th:text="${cantidadAlertas} + ' items'">0 items</div>
+            <div class="subtitle">Requieren pedido</div>
+        </div>
+    </div>
+
+    <div class="charts-container">
+        <div class="chart-box">
+            <h3>Ventas por categoría</h3>
+            <svg id="barChart" width="100%" height="250"></svg>
+        </div>
+        <div class="chart-box">
+            <h3>Estado Inventario</h3>
+            <div id="pieChart" class="donut-chart" th:style="'background: conic-gradient(#2ecc71 0% ' + ${pNormal} + '%, #f39c12 ' + ${pNormal} + '% ' + ${pBajo} + '%, #e74c3c ' + ${pBajo} + '% 100%);'"></div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-scroll-wrapper">
+            <table class="table-modern">
+                <thead>
+                <tr><th>Producto</th><th>Categoría</th><th>Ventas (S/)</th><th>Stock</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="prod : ${tablaProductos}">
+                    <td th:text="${prod[0]}"></td>
+                    <td th:text="${prod[1]}"></td>
+                    <td th:text="'S/ ' + ${prod[2]}"></td>
+                    <td th:text="${prod[3]}"></td>
+                    <td>
+                        <span th:class="'badge-' + (${prod[4]} == 'Agotado' ? 'danger' : (${prod[4]} == 'Bajo stock' ? 'warning' : 'success'))" th:text="${prod[4]}"></span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</th:block>
+
+<th:block id="js-extra">
+    <script th:src="@{/js/reportes.js}"></script>
+
+    <script th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function() {
+            /*<![CDATA[*/
+            var ventasData = /*[[${ventasPorCategoria}]]*/ [];
+            /*]]>*/
+
+            // Llamamos a la función que vive en reportes.js
+            dibujarGraficoBarrasSVG('barChart', ventasData);
+        });
+    </script>
+</th:block>
+
+</body>
+</html>
