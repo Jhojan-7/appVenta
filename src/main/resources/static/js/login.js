@@ -40,7 +40,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 
                 //redireccion inteligente respetando la nueva estructura de nombres del proyecto
                 if (data.rol === 'Dueño') {
-                    window.location.href = '/views/dashboardDueno.html';
+                    window.location.href = '../../templates/colaborador.html';
                 } else if (data.rol === 'Cajero') {
                     window.location.href = '/views/dashboardCajero.html';
                 } else {
