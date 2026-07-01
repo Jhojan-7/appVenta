@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillaDueno :: layout(
+          titulo='Estado de Producto',
+          menuActivo='estadoProducto',
+          cssDinamico=~{::#css-extra},
+          contenidoDinamico=~{::#contenido-extra},
+          jsDinamico=~{::#js-extra}
+      )}">
+<head>
+    <th:block id="css-extra">
+        <link rel="stylesheet" th:href="@{/css/calidad.css}">
+    </th:block>
+</head>
+<body>
+<th:block id="contenido-extra">
+    <div class="contenedorPagina">
+        <header class="encabezadoPagina">
+            <div class="iconoEnvuelto" style="background:#059669">
+            </div>
+            <div>
+                <h1>Estado de Producto</h1>
+                <p>Gestión de estados disponibles para los productos</p>
+            </div>
+        </header>
+
+        <section class="filaEstadisticas" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+            <div class="tarjetaEstadistica">
+                <div class="iconoEstadistica verde">✅</div>
+                <div class="cuerpoEstadistica">
+                    <div class="valorEstadistica" th:text="${total_estados}">0</div>
+                    <div class="etiquetaEstadistica">Total estados</div>
+                </div>
+            </div>
+            <div class="tarjetaEstadistica">
+                <div class="iconoEstadistica azul">📦</div>
+                <div class="cuerpoEstadistica">
+                    <div class="valorEstadistica" th:text="${con_productos}">0</div>
+                    <div class="etiquetaEstadistica">Con productos</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+
+            <div class="seccionPanel">
+                <div class="tituloSeccion">Datos del registro</div>
+                <form id="formEstado"
+                      th:action="${id_editando != null}
+                            ? @{/estados/modificar/{id}(id=${id_editando})}
+                            : @{/estados/guardar}"
+                      th:object="${estado_producto}"
+                      method="post">
+
+                    <input type="hidden" th:field="*{idEstadoProducto}" />
+
+                    <div class="cuadriculaFormulario">
+                        <div class="campo">
+                            <label>Estado</label>
+                            <input type="text" id="fEstado" th:field="*{estado}" placeholder="Ej: Disponible">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="seccionPanel">
+                <div class="barraAcciones">
+                    <a class="btn btn-primary" th:href="@{/estados}">
+                        Nuevo
+                    </a>
+
+                    <button type="submit" form="formEstado"
+                            class="btn"
+                            th:classappend="${id_editando != null} ? 'btn-warning' : 'btn-success'">
+                        <span th:text="${id_editando != null} ? 'Modificar' : 'Guardar'">Guardar</span>
+                    </button>
+
+                    <a class="btn btn-secondary" th:href="@{/estados}">
+                        Cancelar
+                    </a>
+                </div>
+            </div>
+
+            <div class="seccionPanel">
+                <div class="barraBusqueda">
+                    <div class="envueltoBusqueda">
+                        <input type="text" id="entradaBusqueda" placeholder="Buscar estado...">
+                    </div>
+                    <span class="contadorBusqueda" id="contadorBusqueda">
+                        <span th:text="${#lists.size(estados)}">0</span> registro(s)
+                    </span>
+                </div>
+            </div>
+
+            <div class="seccionPanel" style="padding:0">
+                <div class="envueltoTabla">
+                    <table id="tablaPrincipal">
+                        <thead>
+                        <tr>
+                            <th style="width:70px">#</th>
+                            <th>Estado</th>
+                            <th>Productos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+
+                        <!-- Fila vacía -->
+                        <tr th:if="${#lists.isEmpty(estados)}" class="filaVacia">
+                            <td colspan="3" style="text-align: center; padding: 90px 20px; color: var(--textoClaro);">
+                                <div style="font-size: 3.5rem; margin-bottom: 16px; opacity: 0.6;">✅</div>
+                                <p style="margin: 8px 0 6px 0; font-weight: 500; font-size: 1.1rem;">
+                                    No hay estados registrados
+                                </p>
+                                <p style="margin: 0; font-size: 0.93rem;">
+                                    Presiona "Nuevo" para agregar el primero.
+                                </p>
+                            </td>
+                        </tr>
+
+                        <!-- Filas con datos -->
+                        <tr th:each="est : ${estados}"
+                            th:data-id="${est.idEstadoProducto}"
+                            th:classappend="${id_editando != null and id_editando == est.idEstadoProducto} ? 'selected' : ''"
+                            ondblclick="window.location.href=this.dataset.href"
+                            th:data-href="@{/estados/editar/{id}(id=${est.idEstadoProducto})}"
+                            style="cursor:pointer">
+
+                            <td>
+                                <code class="codigoProducto" th:text="${est.idEstadoProducto}">1</code>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${est.estado == 'Disponible'} ? 'badge-green' :
+                                                       (${est.estado == 'Agotado'} ? 'badge-red' :
+                                                       (${est.estado == 'Deshabilitado'} ? 'badge-amber' : 'badge-blue'))"
+                                      th:text="${est.estado}">Estado</span>
+                            </td>
+                            <td th:text="${est.totalProductos != null} ? ${est.totalProductos} : 0">0</td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="seccionPanel">
+                <footer class="pista">
+                    Doble clic sobre una fila para cargar y editar.
+                </footer>
+            </div>
+        </section>
+    </div>
+</th:block>
+
+<th:block id="js-extra">
+    <script th:src="@{/js/principal.js}"></script>
+    <script th:src="@{/js/estadoProducto.js}"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const _flashMsg  = /*[[${toast_msg}]]*/ null;
+        const _flashType = /*[[${toast_type}]]*/ 'info';
+
+        if (_flashMsg) {
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof mostrar_notificacion === 'function') {
+                    mostrar_notificacion(_flashMsg, _flashType);
+                } else if (typeof showToast === 'function') {
+                    showToast(_flashMsg, _flashType);
+                }
+            });
+        }
+        /*]]>*/
+    </script>
+    <div id="notificacion"></div>
+</th:block>
+</body>
+</html>

@@ -1,145 +1,208 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Colaboradores</title>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillaDueno :: layout(
+            'Colaboradores',
+            'colaboradores',
+            ~{::css},
+            ~{::contenido},
+            ~{::js})}">
+
+<th:block th:fragment="css">
     <link rel="stylesheet" th:href="@{/css/colaborador.css}">
-</head>
-<body>
-<header>
-    <h2>Gestión de colaboradores</h2>
-    <span class="subtitulo">Gestión de Colaboradores</span>
-</header>
+</th:block>
 
-<div class="dashboard-container">
+<th:block th:fragment="contenido">
 
-    <div class="panel-card">
-        <h3 id="form-title" th:text="${colaborador.idColaborador != null and colaborador.idColaborador != 0} ? 'Modificar Colaborador' : 'Registrar Colaborador'">Registrar Colaborador</h3>
+    <header>
+        <h2>Gestión de colaboradores</h2>
+        <span class="subtitulo">Gestión de Colaboradores</span>
+    </header>
 
-        <div th:if="${error}" style="background-color: #ffdddd; color: #cc0000; padding: 10px; margin-bottom: 15px; border-radius: 4px; font-size: 13px;">
-            <p th:text="${error}"></p>
+    <div class="dashboard-container">
+
+        <div class="panel-card">
+            <h3 id="form-title"
+                th:text="${colaborador.idColaborador != null and colaborador.idColaborador != 0}
+            ? 'Modificar Colaborador' : 'Registrar Colaborador'">
+                Registrar Colaborador
+            </h3>
+
+            <div th:if="${error}"
+                 style="background-color:#ffdddd;color:#cc0000;padding:10px;margin-bottom:15px;border-radius:4px;font-size:13px;">
+                <p th:text="${error}"></p>
+            </div>
+
+            <form id="crud-form"
+                  th:action="@{/colaborador/guardar}"
+                  th:object="${colaborador}"
+                  method="post">
+
+                <input type="hidden" th:field="*{idColaborador}" id="idColaborador">
+
+                <div class="grupo-input">
+                    <label for="dni">DNI</label>
+                    <div style="display:flex;gap:8px;">
+                        <input type="text"
+                               th:field="*{dni}"
+                               id="dni"
+                               minlength="8"
+                               maxlength="8"
+                               pattern="\d{8}"
+                               required
+                               placeholder="8 dígitos"
+                               style="flex:1;">
+                        <button type="button"
+                                id="btn-validar-dni"
+                                class="btn btn-guardar"
+                                style="flex:none;padding:0 15px;font-size:13px;">
+                            Validar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="fila-inputs">
+                    <div class="grupo-input">
+                        <label for="apellidoPaterno">Apellido Paterno</label>
+                        <input type="text" th:field="*{apellidoPaterno}" id="apellidoPaterno" required>
+                    </div>
+
+                    <div class="grupo-input">
+                        <label for="apellidoMaterno">Apellido Materno</label>
+                        <input type="text" th:field="*{apellidoMaterno}" id="apellidoMaterno" required>
+                    </div>
+                </div>
+
+                <div class="grupo-input">
+                    <label for="nombres">Nombres</label>
+                    <input type="text" th:field="*{nombres}" id="nombres" required>
+                </div>
+
+                <div class="fila-inputs">
+                    <div class="grupo-input">
+                        <label for="celular">Celular</label>
+                        <input type="text"
+                               th:field="*{celular}"
+                               id="celular"
+                               minlength="9"
+                               maxlength="9"
+                               pattern="9\d{8}"
+                               required
+                               placeholder="9 dígitos">
+                    </div>
+
+                    <div class="grupo-input">
+                        <label for="fechaIngreso">Fecha Ingreso</label>
+                        <input type="date" th:field="*{fechaIngreso}" id="fechaIngreso">
+                    </div>
+                </div>
+
+                <div class="grupo-input">
+                    <label for="direccion">Dirección</label>
+                    <input type="text"
+                           th:field="*{direccion}"
+                           id="direccion"
+                           placeholder="Av. Confraternidad...">
+                </div>
+
+                <div class="grupo-input">
+                    <label for="fk_idCargo">Cargo Laboral</label>
+                    <select th:field="*{cargo.idCargo}" id="fk_idCargo" required>
+                        <option value="">-- Seleccione --</option>
+                        <option th:each="c : ${cargos}"
+                                th:value="${c.idCargo}"
+                                th:text="${c.cargo}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="grupo-input">
+                    <label for="fk_idestadoAsignacion">Estado de Asignación</label>
+                    <select th:field="*{estado.idEstadoAsignacion}" id="fk_idestadoAsignacion" required>
+                        <option value="">-- Seleccione --</option>
+                        <option th:each="e : ${estados}"
+                                th:value="${e.idEstadoAsignacion}"
+                                th:text="${e.estado}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="contenedor-botones">
+                    <a th:href="@{/colaborador}"
+                       class="btn btn-cancelar"
+                       style="text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;">
+                        Cancelar
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-guardar"
+                            id="btn-submit">
+                        Guardar Registro
+                    </button>
+                </div>
+
+            </form>
         </div>
 
-        <form id="crud-form" th:action="@{/colaborador/guardar}" th:object="${colaborador}" method="post">
+        <div class="panel-card panel-tabla">
 
-            <input type="hidden" th:field="*{idColaborador}" id="idColaborador">
-
-            <div class="grupo-input">
-                <label for="dni">DNI</label>
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" th:field="*{dni}" id="dni" minlength="8" maxlength="8" pattern="\d{8}" required placeholder="8 dígitos" style="flex: 1;">
-                    <button type="button" id="btn-validar-dni" class="btn btn-guardar" style="flex: none; padding: 0 15px; font-size: 13px;">Validar</button>
-                </div>
+            <div class="contenedor-filtros-busqueda" style="display:flex;gap:5px;margin-bottom:2px;">
+                <button type="button" id="btn-filtro-dni" class="btn btn-guardar">Buscar por DNI</button>
+                <button type="button" id="btn-filtro-apellido" class="btn btn-cancelar">Buscar por Nombre/Apellido</button>
             </div>
 
-            <div class="fila-inputs">
-                <div class="grupo-input">
-                    <label for="apellidoPaterno">Apellido Paterno</label>
-                    <input type="text" th:field="*{apellidoPaterno}" id="apellidoPaterno" required>
-                </div>
-                <div class="grupo-input">
-                    <label for="apellidoMaterno">Apellido Materno</label>
-                    <input type="text" th:field="*{apellidoMaterno}" id="apellidoMaterno" required>
-                </div>
+            <div class="barra-busqueda">
+                <input type="text" id="search-input" placeholder="Buscar por DNI...">
             </div>
 
-            <div class="grupo-input">
-                <label for="nombres">Nombres</label>
-                <input type="text" th:field="*{nombres}" id="nombres" required>
+            <div class="tabla-scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>DNI</th>
+                        <th>Colaborador</th>
+                        <th>Celular</th>
+                        <th>Cargo</th>
+                        <th>Sueldo</th>
+                        <th>F. Ingreso</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="c : ${colaboradores}">
+                        <td th:text="${c.dni}"></td>
+                        <td th:text="${c.apellidoPaterno}+' '+${c.apellidoMaterno}+', '+${c.nombres}"></td>
+                        <td th:text="${c.celular}"></td>
+
+                        <td th:text="${c.asignaciones != null and c.asignaciones.size()>0 and c.asignaciones[0].cargo!=null ? c.asignaciones[0].cargo.cargo : '-'}"></td>
+
+                        <td th:text="${c.asignaciones != null and c.asignaciones.size()>0 and c.asignaciones[0].cargo!=null ? 'S/. '+c.asignaciones[0].cargo.sueldo : 'S/. 0.00'}"></td>
+
+                        <td th:text="${c.asignaciones != null and c.asignaciones.size()>0 ? c.asignaciones[0].fechaIngreso : '-'}"></td>
+
+                        <td th:text="${c.asignaciones != null and c.asignaciones.size()>0 and c.asignaciones[0].estado!=null ? c.asignaciones[0].estado.estado : '-'}"></td>
+
+                        <td style="text-align:center">
+                            <a th:href="@{/colaborador/editar/{id}(id=${c.idColaborador})}"
+                               class="btn btn-guardar">
+                                Editar
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
             </div>
 
-            <div class="fila-inputs">
-                <div class="grupo-input">
-                    <label for="celular">Celular</label>
-                    <input type="text" th:field="*{celular}" id="celular" minlength="9" maxlength="9" pattern="9\d{8}" required placeholder="9 dígitos">
-                </div>
-                <div class="grupo-input">
-                    <label for="fechaIngreso">Fecha Ingreso</label>
-                    <input type="date" th:field="*{fechaIngreso}" id="fechaIngreso">
-                </div>
-            </div>
+        </div>
 
-            <div class="grupo-input">
-                <label for="direccion">Dirección</label>
-                <input type="text" th:field="*{direccion}" id="direccion" placeholder="Av. Confraternidad...">
-            </div>
-
-            <div class="grupo-input">
-                <label for="fk_idCargo">Cargo Laboral</label>
-                <select th:field="*{cargo.idCargo}" id="fk_idCargo" required>
-                    <option value="">-- Seleccione --</option>
-                    <option th:each="c : ${cargos}"
-                            th:value="${c.idCargo}"
-                            th:text="${c.cargo}">
-                    </option>
-                </select>
-            </div>
-
-            <div class="grupo-input">
-                <label for="fk_idestadoAsignacion">Estado de Asignación</label>
-                <select th:field="*{estado.idEstadoAsignacion}" id="fk_idestadoAsignacion" required>
-                    <option value="">-- Seleccione --</option>
-                    <option th:each="e : ${estados}"
-                            th:value="${e.idEstadoAsignacion}"
-                            th:text="${e.estado}">
-                    </option>
-                </select>
-            </div>
-
-            <div class="contenedor-botones">
-                <a th:href="@{/colaborador}" class="btn btn-cancelar" style="text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center;">Cancelar</a>
-                <button type="submit" class="btn btn-guardar" id="btn-submit">Guardar Registro</button>
-            </div>
-        </form>
     </div>
 
-    <div class="panel-card panel-tabla">
-        <div class="contenedor-filtros-busqueda" style="display: flex; gap: 5px; margin-bottom: 2px;">
-            <button type="button" id="btn-filtro-dni" class="btn btn-guardar" style="font-size: 12px; padding: 6px 12px; flex: none;">Buscar por DNI</button>
-            <button type="button" id="btn-filtro-apellido" class="btn btn-cancelar" style="font-size: 12px; padding: 6px 12px; flex: none;">Buscar por Nombre/Apellido</button>
-        </div>
+</th:block>
 
-        <div class="barra-busqueda">
-            <input type="text" id="search-input" placeholder="Buscar por DNI...">
-        </div>
+<th:block th:fragment="js">
+    <script th:src="@{/js/colaborador.js}"></script>
+</th:block>
 
-        <div class="tabla-scroll">
-            <table>
-                <thead>
-                <tr>
-                    <th>DNI</th>
-                    <th>Colaborador</th>
-                    <th>Celular</th>
-                    <th>Cargo</th>
-                    <th>Sueldo</th>
-                    <th>F. Ingreso</th>
-                    <th>Estado</th>
-                    <th style="text-align: center;">Acción</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="c : ${colaboradores}">
-                    <td th:text="${c.dni}"></td>
-                    <td th:text="${c.apellidoPaterno} + ' ' + ${c.apellidoMaterno} + ', ' + ${c.nombres}"></td>
-                    <td th:text="${c.celular}"></td>
-
-                    <td th:text="${c.asignaciones != null and c.asignaciones.size() > 0 and c.asignaciones[0].cargo != null ? c.asignaciones[0].cargo.cargo : '-'}"></td>
-                    <td th:text="${c.asignaciones != null and c.asignaciones.size() > 0 and c.asignaciones[0].cargo != null ? 'S/. ' + c.asignaciones[0].cargo.sueldo : 'S/. 0.00'}"></td>
-                    <td th:text="${c.asignaciones != null and c.asignaciones.size() > 0 ? c.asignaciones[0].fechaIngreso : '-'}"></td>
-                    <td th:text="${c.asignaciones != null and c.asignaciones.size() > 0 and c.asignaciones[0].estado != null ? c.asignaciones[0].estado.estado : '-'}"></td>
-
-                    <td style="text-align: center;">
-                        <div style="display: flex; gap: 8px; justify-content: center;">
-                            <a th:href="@{/colaborador/editar/{id}(id=${c.idColaborador})}" class="btn btn-guardar" style="text-decoration: none; padding: 4px 10px; font-size: 12px;">Editar</a>
-                        </div>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-<script th:src="@{/js/colaborador.js}"></script>
-</body>
 </html>

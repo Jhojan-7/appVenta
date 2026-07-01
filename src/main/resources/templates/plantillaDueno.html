@@ -32,9 +32,10 @@
                     <img th:src="@{/img/producto.png}" alt="detalle" class="menu-icon"> Detalle producto <img th:src="@{/img/flecha-nav.png}" class="caret-icon">
                 </a>
                 <ul class="submenu">
-                    <li><a th:href="@{/productos}">Estado</a></li>
+                    <li><a th:href="@{/estados}">Estado</a></li>
                     <li><a th:href="@{/categorias}">Categorías</a></li>
-                    <li><a th:href="@{/calidad}">Calidad</a></li>
+                    <li><a th:href="@{/calidad_productos}">Calidad</a></li>
+                    <li><a th:href="@{/compras}">Compras</a></li>
                 </ul>
             </li>
 
@@ -44,7 +45,7 @@
                 </a>
                 <ul class="submenu">
                     <li><a th:href="@{/clientes}">Clientes</a></li>
-                    <li><a th:href="@{/colaboradores}">Colaboradores</a></li>
+                    <li><a th:href="@{/colaborador}">Colaboradores</a></li>
                     <li><a th:href="@{/proveedores}">Proveedores</a></li>
                 </ul>
             </li>
@@ -59,10 +60,29 @@
                 </ul>
             </li>
 
-            <li>
-                <a th:href="@{/colaboradores}" th:classappend="${menuActivo == 'colaboradores' ? 'active' : ''}">
-                    <img th:src="@{/img/colaborador.png}" alt="Colaboradores" class="menu-icon"> Colaboradores
+            <li class="has-submenu">
+                <a href="#" class="submenu-toggle"
+                   th:classappend="${menuActivo == 'colaboradores' || menuActivo == 'cargos' ? 'active' : ''}">
+                    <img th:src="@{/img/colaborador.png}" alt="Colaboradores" class="menu-icon">
+                    Colaboradores
+                    <img th:src="@{/img/flecha-nav.png}" class="caret-icon" alt="Expandir">
                 </a>
+
+                <ul class="submenu">
+                    <li>
+                        <a th:href="@{/colaborador}"
+                           th:classappend="${menuActivo == 'colaboradores' ? 'active' : ''}">
+                            Colaboradores
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/cargos}"
+                           th:classappend="${menuActivo == 'cargos' ? 'active' : ''}">
+                            Cargos
+                        </a>
+                    </li>
+                </ul>
             </li>
 
             <li>
