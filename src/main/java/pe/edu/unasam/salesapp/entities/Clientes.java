@@ -41,4 +41,14 @@ public class Clientes {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "fk_id_tipo_documento", referencedColumnName = "id_tipo_documento")
     private TipoDocumento tipoDocumento;
+
+    public String getNombreCompleto() {
+        if (this.razonSocial != null && !this.razonSocial.trim().isEmpty()) {
+            return this.razonSocial;
+        }
+        String ap = this.apellidoPaterno != null ? this.apellidoPaterno : "";
+        String am = this.apellidoMaterno != null ? this.apellidoMaterno : "";
+        String nom = this.nombres != null ? this.nombres : "";
+        return (ap + " " + am + " " + nom).trim();
+    }
 }

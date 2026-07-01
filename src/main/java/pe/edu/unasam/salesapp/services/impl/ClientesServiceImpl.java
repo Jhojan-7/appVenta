@@ -43,16 +43,13 @@ public class ClientesServiceImpl implements ClientesService {
                     clienteExistente.setApellidoMaterno(cliente.getApellidoMaterno());
                     clienteExistente.setNombres(cliente.getNombres());
                     clienteExistente.setCelular(cliente.getCelular());
-                    if (cliente.getDireccion() == null || cliente.getDireccion().trim().isEmpty()) {
-                        clienteExistente.setDireccion("Sin especificar");
-                    } else {
-                        clienteExistente.setDireccion(cliente.getDireccion().trim());
-                    }
-                    if (cliente.getTipoDocumento() != null && cliente.getTipoDocumento().getIdTipoDocumento() != null) {
-                        TipoDocumento td = new TipoDocumento();
-                        td.setIdTipoDocumento(cliente.getTipoDocumento().getIdTipoDocumento());
-                        clienteExistente.setTipoDocumento(td);
-                    }
+
+                    // 1. Reutilizamos el método privado pasándole el clienteExistente
+                    //    y los nuevos datos que queremos normalizar.
+                    clienteExistente.setDireccion(cliente.getDireccion());
+                    clienteExistente.setTipoDocumento(cliente.getTipoDocumento());
+                    prepararYValidarCliente(clienteExistente);
+
                     return clientesRepository.save(clienteExistente);
                 }).orElseThrow(() -> new RuntimeException("Cliente no encontrado con ID: " + id));
     }
@@ -69,11 +66,8 @@ public class ClientesServiceImpl implements ClientesService {
 
     @Override
     public List<Clientes> buscarPorNombre(String nombre) {
-        return clientesRepository.findByNombresContainingIgnoreCaseOrApellidoPaternoContainingIgnoreCaseOrRazonSocialContainingIgnoreCase(
-                nombre, nombre, nombre
-        );
+        return clientesRepository.buscarPorCriterioGlobal(nombre);
     }
-
     @Override
     public Map<String, Long> obtenerEstadisticas() {
         long total = clientesRepository.count();
@@ -98,9 +92,20 @@ public class ClientesServiceImpl implements ClientesService {
         } else {
             cliente.setDireccion(cliente.getDireccion().trim());
         }
-        if (cliente.getTipoDocumento() != null && cliente.getTipoDocumento().getIdTipoDocumento() != null) {
+
+        // Identificar dinámicamente el tipo de documento basándose en la longitud
+        if (cliente.getNumeroDoc() != null) {
+            int longitud = cliente.getNumeroDoc().trim().length();
             TipoDocumento td = new TipoDocumento();
-            td.setIdTipoDocumento(cliente.getTipoDocumento().getIdTipoDocumento());
+            if (longitud == 11) {
+                td.setIdTipoDocumento(2); // Empresa
+                cliente.setNombres("");
+                cliente.setApellidoPaterno("");
+                cliente.setApellidoMaterno("");
+            } else {
+                td.setIdTipoDocumento(1); // Persona Natural
+                cliente.setRazonSocial("");
+            }
             cliente.setTipoDocumento(td);
         }
     }

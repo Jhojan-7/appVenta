@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "tipo_documentos") // Coincide exactamente con tu imagen
+@Table(name = "tipo_documentos")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -17,6 +17,6 @@ public class TipoDocumento {
     @Column(name = "id_tipo_documento")
     private Integer idTipoDocumento;
 
-    @Column(name = "descripcion", nullable = false, length = 20) // Coincide exactamente con tu imagen
+    @Column(name = "descripcion", nullable = false, length = 20)
     private String descripcion;
 }
