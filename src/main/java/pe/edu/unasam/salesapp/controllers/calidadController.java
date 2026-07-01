@@ -21,7 +21,6 @@ public class calidadController {
     private final CalidadService calidadService;
     private final ProductoRepository productoRepository;
 
-
     @GetMapping
     public String listar(Model model) {
         poblarModel(model, new Calidad(), null);
@@ -63,7 +62,6 @@ public class calidadController {
 
 
     /* ── helpers ── */
-
     private void poblarModel(Model model, Calidad calidad, Integer idEditando) {
         List<Calidad> calidades = calidadService.listarTodas();
 
@@ -84,7 +82,6 @@ public class calidadController {
         model.addAttribute("total_niveles", calidades.size());
         model.addAttribute("con_productos", conteo.values().stream().mapToLong(Long::longValue).sum());
     }
-
     private void mostrarToast(RedirectAttributes ra, String msg, String tipo) {
         ra.addFlashAttribute("toast_msg", msg);
         ra.addFlashAttribute("toast_type", tipo);

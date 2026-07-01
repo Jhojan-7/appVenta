@@ -24,25 +24,21 @@ public class ProductoController {
     private final CalidadRepository calidadRepository;
     private final EstadoRepository estadoProductoRepository;
 
-
     @GetMapping
     public String listar(Model model) {
         poblarModel(model, new Producto(), null);
         return "productos";
     }
-
     @GetMapping("/editar/{id}")
     public String cargarEditar(@PathVariable String id, Model model) {
         Producto producto = productoService.buscarPorId(id).orElseGet(Producto::new);
         poblarModel(model, producto, id);
         return "productos";
     }
-
     @GetMapping("/cancelar")
     public String cancelar() {
         return "redirect:/productos";
     }
-
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute Producto producto, RedirectAttributes ra) {
         if (producto.getNombreProducto() == null || producto.getNombreProducto().isBlank()
@@ -58,7 +54,6 @@ public class ProductoController {
         mostrarToast(ra, "Producto guardado con código: " + producto.getIdProducto(), "success");
         return "redirect:/productos";
     }
-
     @PostMapping("/modificar/{id}")
     public String modificar(@PathVariable String id,
                             @ModelAttribute Producto producto,
@@ -68,10 +63,7 @@ public class ProductoController {
         mostrarToast(ra, "Producto actualizado correctamente", "success");
         return "redirect:/productos";
     }
-
-
     /* ── helpers ── */
-
     private void poblarModel(Model model, Producto producto, String idEditando) {
         List<Producto> productos = productoService.listarTodos();
 
@@ -107,12 +99,10 @@ public class ProductoController {
 
         model.addAttribute("valorInventario", String.format("%.2f", valorInventario));
     }
-
     private String generarCodigo() {
         int siguiente = productoService.listarTodos().size() + 1;
         return String.format("P%04d", siguiente);
     }
-
     private void mostrarToast(RedirectAttributes ra, String msg, String tipo) {
         ra.addFlashAttribute("toastMsg", msg);
         ra.addFlashAttribute("toastType", tipo);

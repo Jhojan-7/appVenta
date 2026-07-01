@@ -17,52 +17,51 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/estados")
 public class EstadoController {
-
     private final EstadoService estadoService;
     private final ProductoRepository productoRepository;
-
     @GetMapping
     public String listar(Model model) {
         poblarModel(model, new Estado(), null);
         return "EstadoProducto";
     }
-
     @GetMapping("/editar/{id}")
     public String cargarEditar(@PathVariable Integer id, Model model) {
         Estado estado = estadoService.buscarPorId(id).orElseGet(Estado::new);
         poblarModel(model, estado, id);
         return "EstadoProducto";
     }
-
     @GetMapping("/cancelar")
     public String cancelar() {
         return "redirect:/estados";
     }
-
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Estado estado, RedirectAttributes ra) {
-        if (estado.getEstado() == null || estado.getEstado().isBlank()) {
+    public String guardar(@RequestParam(required = false) Integer idEstadoProducto,
+                          @RequestParam String estado,
+                          RedirectAttributes ra) {
+        if (estado == null || estado.isBlank()) {
             mostrarToast(ra, "El estado no puede estar vacío", "error");
             return "redirect:/estados";
         }
-        estadoService.guardar(estado);
+        Estado e = new Estado();
+        if (idEstadoProducto != null) e.setIdEstadoProducto(idEstadoProducto);
+        e.setEstado(estado);
+        estadoService.guardar(e);
         mostrarToast(ra, "Estado guardado correctamente", "success");
         return "redirect:/estados";
     }
 
     @PostMapping("/modificar/{id}")
     public String modificar(@PathVariable Integer id,
-                            @ModelAttribute Estado estado,
+                            @RequestParam String estado,
                             RedirectAttributes ra) {
-        estado.setIdEstadoProducto(id);
-        estadoService.guardar(estado);
+        Estado e = new Estado();
+        e.setIdEstadoProducto(id);
+        e.setEstado(estado);
+        estadoService.guardar(e);
         mostrarToast(ra, "Estado actualizado correctamente", "success");
         return "redirect:/estados";
     }
-
-
     /* ── helpers ── */
-
     private void poblarModel(Model model, Estado estado, Integer idEditando) {
         List<Estado> estados = estadoService.listarTodos();
 
@@ -84,7 +83,6 @@ public class EstadoController {
         model.addAttribute("total_estados", estados.size());
         model.addAttribute("con_productos", conteoPorEstado.values().stream().mapToLong(Long::longValue).sum());
     }
-
     private void mostrarToast(RedirectAttributes ra, String msg, String tipo) {
         ra.addFlashAttribute("toast_msg", msg);
         ra.addFlashAttribute("toast_type", tipo);

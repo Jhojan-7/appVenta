@@ -24,25 +24,21 @@ public class CompraController {
     private final ProductoRepository productoRepository;
     // private final ProveedorRepository proveedorRepository; // pendiente compañero
 
-
     @GetMapping
     public String listar(Model model) {
         poblarModel(model, new Compra(), null);
         return "compras";
     }
-
     @GetMapping("/editar/{id}")
     public String cargarEditar(@PathVariable Integer id, Model model) {
         Compra compra = compraService.buscarPorId(id).orElseGet(Compra::new);
         poblarModel(model, compra, id);
         return "compras";
     }
-
     @GetMapping("/cancelar")
     public String cancelar() {
         return "redirect:/compras";
     }
-
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute Compra compra, RedirectAttributes ra) {
         if (compra.getFecha() == null || compra.getMontoTotal() == null) {
@@ -53,7 +49,6 @@ public class CompraController {
         mostrarToast(ra, "Compra registrada correctamente", "success");
         return "redirect:/compras";
     }
-
     @PostMapping("/modificar/{id}")
     public String modificar(@PathVariable Integer id,
                             @ModelAttribute Compra compra,
@@ -63,7 +58,6 @@ public class CompraController {
         mostrarToast(ra, "Compra actualizada correctamente", "success");
         return "redirect:/compras";
     }
-
     @PostMapping("/detalle/guardar")
     public String guardarDetalle(@ModelAttribute DetalleCompra detalle,
                                  @RequestParam Integer fkIdCompra,
@@ -73,10 +67,7 @@ public class CompraController {
         mostrarToast(ra, "Producto agregado al detalle", "success");
         return "redirect:/compras/editar/" + fkIdCompra;
     }
-
-
     /* ── helpers ── */
-
     private void poblarModel(Model model, Compra compra, Integer idEditando) {
         List<Compra> compras = compraService.listarTodas();
 
@@ -96,7 +87,6 @@ public class CompraController {
         model.addAttribute("igvTotalGeneral",     compraService.sumarIgv());
         /** model.addAttribute("cantidadProveedores", compraService.contarProveedores());*/
     }
-
     private void mostrarToast(RedirectAttributes ra, String msg, String tipo) {
         ra.addFlashAttribute("toastMsg", msg);
         ra.addFlashAttribute("toastType", tipo);

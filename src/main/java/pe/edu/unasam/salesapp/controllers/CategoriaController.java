@@ -21,28 +21,21 @@ public class CategoriaController {
 
     private final CategoriaService categoriaService;
     private final ProductoRepository productoRepository;
-
-
     @GetMapping
     public String listar(Model model) {
         poblarModel(model, new Categoria(), null);
         return "categorias";
     }
-
     @GetMapping("/editar/{id}")
     public String cargarEditar(@PathVariable Integer id, Model model) {
         Categoria categoria = categoriaService.buscarPorId(id).orElseGet(Categoria::new);
         poblarModel(model, categoria, id);
         return "categorias";
     }
-
     @GetMapping("/cancelar")
     public String cancelar() {
         return "redirect:/categorias";
     }
-
-
-
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute Categoria categoria, RedirectAttributes ra) {
         if (categoria.getNombre() == null || categoria.getNombre().isBlank()) {
@@ -53,7 +46,6 @@ public class CategoriaController {
         mostrarToast(ra, "Categoría guardada correctamente", "success");
         return "redirect:/categorias";
     }
-
     @PostMapping("/modificar/{id}")
     public String modificar(@PathVariable Integer id,
                             @ModelAttribute Categoria categoria,
@@ -65,7 +57,6 @@ public class CategoriaController {
     }
 
     /* ── helpers ── */
-
     private void poblarModel(Model model, Categoria categoria, Integer idEditando) {
         List<Categoria> categorias = categoriaService.listarTodas();
 
@@ -86,7 +77,6 @@ public class CategoriaController {
         model.addAttribute("total_categorias", categorias.size());
         model.addAttribute("con_productos", conteo.values().stream().mapToLong(Long::longValue).sum());
     }
-
     private void mostrarToast(RedirectAttributes ra, String msg, String tipo) {
         ra.addFlashAttribute("toast_msg", msg);
         ra.addFlashAttribute("toast_type", tipo);
