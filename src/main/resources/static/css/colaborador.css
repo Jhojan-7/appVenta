@@ -23,6 +23,7 @@ body {
     display: flex;                /* Activa el diseño flexible */
     flex-direction: column;       /* Organiza el header arriba y el contenido abajo */
     height: 100vh;                /* Fuerza a la página a ocupar toda la altura del monitor */
+    overflow: hidden;             /* Evita scrolls raros en toda la ventana del navegador */
 }
 
 /* --- Barra superior de navegación/título --- */
@@ -33,6 +34,7 @@ header {
     display: flex;                /* Alinea el título y subtítulo en extremos opuestos */
     justify-content: space-between;
     align-items: center;          /* Centra verticalmente los textos */
+    flex: none;                   /* Evita que el header se encoja o colapse */
 }
 
 header h2 {
@@ -49,10 +51,12 @@ header h2 {
 /* --- Contenedor principal que divide el formulario de la tabla --- */
 .dashboard-container {
     display: flex;                /* Coloca los paneles uno al lado del otro */
-    flex: 1;                      /* Hace que ocupe todo el espacio vertical disponible */
+    height: calc(100vh - 85px);   /* Resta la altura del header para un encuadre perfecto */
     padding: 20px;
     gap: 20px;                    /* Separación de 20px entre el formulario y la tabla */
     overflow: hidden;             /* Oculta scrolls globales indeseados en la pantalla */
+    box-sizing: border-box;
+    width: 100%;
 }
 
 /* --- Estilo base para los dos paneles blancos independientes --- */
@@ -63,21 +67,27 @@ header h2 {
     box-shadow: 0 2px 4px rgba(0,0,0,0.04); /* Sombra sutil para dar efecto de elevación */
     display: flex;
     flex-direction: column;
-    width: 500px;
+    width: 400px;                 /* MODIFICADO: Ancho fijo ideal para que el formulario se vea estilizado */
+    height: 100%;                 /* Forzado a llenar la altura del contenedor */
+    box-sizing: border-box;
 }
 
 /* --- Ajustes específicos para la caja del formulario --- */
 #crud-form {
-    width: 470px;                 /* Ancho fijo para que no se deforme el formulario */
+    width: 100%;                  /* MODIFICADO: Se adapta al 100% del panel card de 350px */
     overflow-y: auto;             /* Si los campos no entran, activa scroll solo en el formulario */
     padding-right: 5px;
+    flex: 1;
 }
 
 /* --- Ajustes específicos para el panel donde reside la tabla --- */
 .panel-tabla {
-    flex: 1;                      /* Se estira automáticamente para ocupar todo el resto de la pantalla */
+    flex-grow: 1;                      /* Se estira automáticamente para ocupar todo el resto de la pantalla */
     gap: 15px;                    /* Separa la barra de búsqueda de la tabla */
-    overflow: hidden;
+    height: 100%;                 /* Forzado a no superar el alto de la pantalla */
+    overflow: hidden;             /* Protege que los scrolls desconfiguren el layout */
+    box-sizing: border-box;
+    width: 100%;
 }
 
 /* --- Títulos internos de los paneles --- */
