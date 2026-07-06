@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillaDueno :: layout('Panel de Ventas', 'ventas', ~{::cssLocal}, ~{::contenidoLocal}, ~{::jsLocal})}">
+<head>
+    <th:block th:fragment="cssLocal">
+        <link rel="stylesheet" th:href="@{/css/ventas.css}">
+    </th:block>
+</head>
+<body>
+
+<div th:fragment="contenidoLocal">
+
+    <section id="view-ventas" class="content-section">
+
+        <div class="pos-header">
+            <h1>🛒 Punto de Venta (POS)</h1>
+            <div class="sales-actions-top">
+                <button class="btn btn-warning" onclick="pauseCurrentSale()">
+                    ⏸️ Pausar Venta
+                </button>
+                <button class="btn btn-info" id="btn-ventas-pausadas" onclick="togglePausedSalesModal()">
+                    ⏳ Ventas en Espera (<span id="paused-count">0</span>)
+                </button>
+            </div>
+        </div>
+
+        <div class="pos-grid">
+
+            <div class="pos-left">
+
+                <div class="card search-box">
+                    <span class="icono-buscador">🔍</span>
+                    <input type="text" id="search-product" placeholder="Buscar producto por nombre o código de barra..." oninput="buscarProductos(this.value)">
+                </div>
+
+                <div class="card cart-card">
+                    <h3>Detalle de Venta Actual</h3>
+                    <div class="table-responsive">
+                        <table class="table" id="cart-table">
+                            <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th style="text-align: right;">Precio</th>
+                                <th style="text-align: center;">Cantidad</th>
+                                <th style="text-align: right;">Subtotal</th>
+                                <th style="text-align: center;">Acción</th>
+                            </tr>
+                            </thead>
+                            <tbody id="carrito-body">
+                            </tbody>
+                        </table>
+                        <div id="carrito-vacio" style="text-align: center; color: #94a3b8; padding: 20px;">
+                            No hay productos en el carrito
+                        </div>
+                    </div>
+                </div>
+
+                <div class="products-grid-container" style="display: none;">
+                    <div class="table-responsive card">
+                        <table class="table">
+                            <tbody id="tabla-productos-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pos-right">
+                <div class="card checkout-card">
+                    <h3>Resumen de Transacción</h3>
+
+                    <div class="form-group">
+                        <label>📄 Tipo de Comprobante</label>
+                        <select id="tipo-comprobante" class="form-control" name="idTipoComprobante">
+                            <option value="">Seleccionar</option>
+                            <option th:each="c : ${comprobantes}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="client-section">
+                        <label>👤 Cliente</label>
+                        <div class="input-group">
+                            <input type="text" id="buscar-cliente" class="form-control" placeholder="Buscar por DNI/RUC..." oninput="buscarCliente(this.value)">
+                            <button class="btn btn-secondary">🔍</button>
+                        </div>
+                        <input type="hidden" id="cliente-id" name="idCliente">
+                        <div id="resultados-clientes" style="position: absolute; background: white; width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; display: none; z-index: 10;"></div>
+                        <div id="cliente-seleccionado" class="client-info-box">Sin cliente seleccionado</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>💳 Método de Pago</label>
+                        <select id="metodo-pago" class="form-control" name="idMetodoPago">
+                            <option value="">Seleccionar</option>
+                            <option th:each="m : ${metodosPago}" th:value="${m.id}" th:text="${m.nombre}"></option>
+                        </select>
+                    </div>
+
+                    <hr>
+
+                    <div class="totals-panel">
+                        <div class="total-row"><span>Sub Total:</span> <span id="txt-subtotal">S/. 0.00</span></div>
+                        <div class="total-row"><span>IGV (18%):</span> <span id="txt-igv">S/. 0.00</span></div>
+                        <div class="total-row total-main"><span>Total a Pagar:</span> <span id="txt-total">S/. 0.00</span></div>
+                    </div>
+
+                    <hr>
+
+                    <div class="form-group">
+                        <label>Monto Recibido</label>
+                        <input type="number" id="monto-recibido" class="form-control current-amount" value="0" step="0.10" oninput="calcularVuelto()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Vuelto / Cambio</label>
+                        <div id="txt-vuelto" class="form-control change-amount">S/. 0.00</div>
+                    </div>
+
+                    <button class="btn btn-success" onclick="procesarCobro()">
+                        🚀 PROCESAR TRANSACCIÓN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="modal-paused-sales" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="margin: 0; color: #1e293b;">Ventas en Espera (Pausa)</h3>
+                <button class="close-modal" onclick="togglePausedSalesModal()">&times;</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Código Ref.</th>
+                        <th style="text-align: center;">Items</th>
+                        <th style="text-align: right;">Total</th>
+                        <th style="text-align: center;">Acción</th>
+                    </tr>
+                    </thead>
+                    <tbody id="paused-sales-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-client-alert" class="modal-overlay">
+        <div class="modal-box" style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">⚠️</div>
+            <h3 style="color: #1e293b; margin-bottom: 10px;">El Cliente no existe</h3>
+            <p style="color: #64748b; font-size: 14px;">Para facturación o boletas nominativas, el documento debe estar registrado. La venta actual se pausará automáticamente para evitar perder los datos cargados.</p>
+            <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+                <button class="btn btn-secondary" onclick="closeClientAlertModal()">Permanecer aquí</button>
+                <button class="btn btn-info" onclick="redirectRegisterClient()">Pausar e Ir a Registrar Cliente</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+<th:block th:fragment="jsLocal">
+    <script th:src="@{/js/ventas.js}"></script>
+    <script>
+        function togglePausedSalesModal() {
+            const modal = document.getElementById('modal-paused-sales');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+        }
+        function closeClientAlertModal() {
+            document.getElementById('modal-client-alert').style.display = 'none';
+        }
+        function redirectRegisterClient() {
+            // Lógica para pausar e ir a clientes
+        }
+    </script>
+</th:block>
+
+</body>
+</html>

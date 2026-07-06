@@ -28,14 +28,20 @@
             </li>
 
             <li>
+                <a th:href="@{/control}" th:classappend="${menuActivo == 'caja' ? 'active' : ''}">
+                    <img th:src="@{/img/transaccion.png}" alt="Caja" class="menu-icon"> Mi Caja
+                </a>
+            </li>
+
+            <li>
                 <a th:href="@{/ventas}" th:classappend="${menuActivo == 'ventas' ? 'active' : ''}">
                     <img th:src="@{/img/transaccion.png}" alt="Ventas" class="menu-icon"> Punto de Venta
                 </a>
             </li>
 
             <li>
-                <a th:href="@{/caja}" th:classappend="${menuActivo == 'caja' ? 'active' : ''}">
-                    <img th:src="@{/img/transaccion.png}" alt="Caja" class="menu-icon"> Mi Caja
+                <a th:href="@{/movimiento}" th:classappend="${menuActivo == 'caja' ? 'active' : ''}">
+                    <img th:src="@{/img/transaccion.png}" alt="Caja" class="menu-icon"> Movimientos
                 </a>
             </li>
 
