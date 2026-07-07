@@ -1,5 +1,7 @@
 package pe.edu.unasam.salesapp.services;
 
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import pe.edu.unasam.salesapp.entities.Producto;
 
 import java.util.List;
@@ -12,4 +14,11 @@ public interface ProductoService {
     Optional<Producto> buscarPorId(String id);
 
     Producto guardar(Producto producto);
+
+    List<Producto> buscarPorNombreOCodigo(String term);
+
+
+
+
+
 }
