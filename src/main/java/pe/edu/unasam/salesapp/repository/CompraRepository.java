@@ -5,19 +5,23 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import pe.edu.unasam.salesapp.entities.Compra;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Repository
 public interface CompraRepository extends JpaRepository<Compra, Integer> {
 
-    /** List<Compra> findByProveedor_IdProveedor(Integer idProveedor);*/
+    List<Compra> findByProveedor_IdProveedor(Integer idProveedor);
 
     @Query("SELECT COALESCE(SUM(c.montoTotal), 0) FROM Compra c")
-    Double sumMontoTotal();
+    BigDecimal sumMontoTotal();
 
     @Query("SELECT COALESCE(SUM(c.igv), 0) FROM Compra c")
-    Double sumIgv();
+    BigDecimal sumIgv();
 
-    /** @Query("SELECT COUNT(DISTINCT c.proveedor.idProveedor) FROM Compra c")
-    Long countProveedoresDistintos();*/
+    @Query("SELECT COUNT(DISTINCT c.proveedor.idProveedor) FROM Compra c")
+    Long countProveedoresDistintos();
+
+    // Opcional: compras recientes
+    List<Compra> findTop10ByOrderByFechaDesc();
 }
