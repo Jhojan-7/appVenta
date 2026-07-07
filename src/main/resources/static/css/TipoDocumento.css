@@ -85,31 +85,32 @@ body {
     margin-top: 4px;
 }
 
-/* Estadísticas */
 .filaEstadisticas {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 16px;
-    margin-bottom: 28px;
+    display: flex !important;
+    flex-wrap: wrap !important; /* Si no entran horizontalmente, bajan solas de forma limpia */
+    gap: 20px !important;
+    margin-bottom: 28px !important;
+    width: 100% !important;
 }
 
 .tarjetaEstadistica {
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radioLg);
-    padding: 20px 24px; /* Más relleno */
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    box-shadow: var(--sombraSm);
-    transition: box-shadow var(--transicion);
+    background: var(--superficie) !important; /* Recupera el fondo blanco */
+    border: 1px solid var(--borde) !important; /* ¡Recupera el borde visible! */
+    border-radius: var(--radioLg) !important;
+    padding: 20px 24px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 16px !important;
+    box-shadow: var(--sombraSm) !important; /* Recupera la sombra */
 
-    width: max-content;
-    min-width: 280px;
+    /* Control de tamaño perfecto */
+    flex: 1 1 280px !important; /* Crece equitativamente, pero mínimo mide 280px */
+    max-width: 360px !important; /* Evita que en pantallas gigantes se estiren de forma fea */
+    box-sizing: border-box !important;
 }
 
 .tarjetaEstadistica:hover {
-    box-shadow: var(--sombraMd);
+    box-shadow: var(--sombraMd) !important;
 }
 
 .iconoEstadistica {
@@ -132,10 +133,15 @@ body {
     font-weight: 700;
 }
 .etiquetaEstadistica {
-    font-size: 0.95rem;
-    color: var(--textoAtenuado);
+    font-size: 0.95rem !important;
+    color: var(--textoAtenuado) !important;
+    white-space: nowrap !important; /* Evita que el texto salte de línea de forma fea */
 }
-
+.cuerpoEstadistica {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+}
 /* Paneles y secciones */
 .panel {
     background: var(--superficie);
