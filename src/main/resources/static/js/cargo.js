@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const cargo = document.getElementById('cargo');
     const sueldo = document.getElementById('sueldo');
     const formTitle = document.getElementById('form-title');
+    const btnCancelar = document.getElementById('btn-cancelar');
 
     /* =========================================================
        1. CONTROL DE EDICIÓN VISUAL
@@ -34,7 +35,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (sueldo) sueldo.addEventListener('input', soloDecimales);
 
     /* =========================================================
-       3. CONTROL FINAL DEL ENVÍO (SUBMIT FORM)
+       3. BOTÓN CANCELAR / RESETEAR EL FORMULARIO
+       ========================================================= */
+    if (btnCancelar) {
+        btnCancelar.addEventListener('click', () => {
+            window.location.href = "/cargos";
+        });
+    }
+
+    /* =========================================================
+       4. CONTROL FINAL DEL ENVÍO (SUBMIT FORM)
        ========================================================= */
     const form = document.getElementById('crud-form');
     if (form) {
@@ -59,11 +69,3 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
-
-/* =========================================================
-   4. FUNCIÓN PARA CANCELAR / RESETEAR EL FORMULARIO
-   ========================================================= */
-function resetearFormulario() {
-    // Redirige al listado limpio, removiendo cualquier estado de edición
-    window.location.href = "/cargos";
-}

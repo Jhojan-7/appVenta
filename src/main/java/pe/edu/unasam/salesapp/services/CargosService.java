@@ -5,5 +5,4 @@ public interface CargosService {
     List<Cargos> listarTodos();
     Cargos buscarPorId(Integer id);
     Cargos guardar(Cargos cargos);
-    Cargos eliminar(Integer id);
 }

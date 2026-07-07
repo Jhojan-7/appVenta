@@ -51,18 +51,4 @@ public class CargosServiceImpl implements CargosService {
 
         return cargosRepository.save(cargosToSave);
     }
-
-    @Override
-    @Transactional
-    public Cargos eliminar(Integer id) {
-        // 1. Buscamos el cargo y lo guardamos en una variable local
-        Cargos existente = cargosRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("No se puede eliminar: Cargo no encontrado"));
-
-        // 2. Lo eliminamos de la base de datos
-        cargosRepository.delete(existente);
-
-        // 3. Retornamos el objeto que acabamos de borrar para cumplir con tu interfaz
-        return existente;
-    }
 }
