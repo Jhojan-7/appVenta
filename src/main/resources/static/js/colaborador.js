@@ -9,18 +9,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const apellidoMaterno = document.getElementById('apellidoMaterno');
     const nombres = document.getElementById('nombres');
     const btnValidarDni = document.getElementById('btn-validar-dni');
+    const fechaIngreso = document.getElementById('fechaIngreso');
 
-    // Si idColaborador tiene un valor válido y diferente de "0", es una actualización
     if (idColaborador && idColaborador.value && idColaborador.value !== "0") {
         const camposAInhabilitar = [dni, apellidoPaterno, apellidoMaterno, nombres];
 
         camposAInhabilitar.forEach(input => {
-            if (input) {
-                input.readOnly = true; // Aplica el atributo readonly nativo
-            }
+            if (input) input.readOnly = true;
         });
 
-        // Deshabilitar el botón "Validar" adjunto al DNI en modo edición
         if (btnValidarDni) {
             btnValidarDni.disabled = true;
             btnValidarDni.style.cursor = "not-allowed";
@@ -29,78 +26,106 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =========================================================
-       2. FILTROS DE BÚSQUEDA EN TIEMPO REAL (DNI / NOMBRE)
+       2. CARGAR FECHA DE INGRESO (SOLUCIÓN PARA ASIGNACIONES)
+       ========================================================= */
+    if (fechaIngreso && idColaborador && idColaborador.value && idColaborador.value !== "0") {
+
+        let fechaValue = /*[[${colaborador.fechaIngreso}]]*/ null;
+        if (!fechaValue) {
+            fechaValue = /*[[${fechaEditar}]]*/ null;
+        }
+
+        if (fechaValue) {
+            let fechaStr = fechaValue.toString();
+
+            if (fechaStr.includes('T')) {
+                fechaStr = fechaStr.split('T')[0];
+            } else if (fechaStr.length > 10) {
+                fechaStr = fechaStr.substring(0, 10);
+            }
+
+            fechaIngreso.value = fechaStr;
+        }
+    }
+
+    /* =========================================================
+       3. LÓGICA DE VALIDACIÓN DE DNI
+       ========================================================= */
+    if (btnValidarDni) {
+        btnValidarDni.addEventListener('click', () => {
+            const valorDni = dni.value;
+            if (valorDni.length !== 8) {
+                alert("El DNI debe tener exactamente 8 dígitos.");
+                return;
+            }
+
+            fetch(`/colaboradores/verificarDni?dni=${valorDni}`)
+                .then(response => response.json())
+                .then(existe => {
+                    if (existe) {
+                        alert("Este DNI ya existe. Si desea editarlo, búsquelo en la tabla y presione Editar.");
+                    } else {
+                        alert("DNI disponible para registro.");
+                    }
+                });
+        });
+    }
+
+    /* =========================================================
+       4. FILTROS DE BÚSQUEDA
        ========================================================= */
     const btnFiltroDni = document.getElementById('btn-filtro-dni');
     const btnFiltroApellido = document.getElementById('btn-filtro-apellido');
     const searchInput = document.getElementById('search-input');
     const filasTabla = document.querySelectorAll('table tbody tr');
 
-    let criterioBusqueda = 'dni'; // Por defecto iniciamos buscando por DNI
+    let criterioBusqueda = 'dni';
 
     if (btnFiltroDni && btnFiltroApellido && searchInput) {
-
-        // Acción al presionar "Buscar por DNI"
         btnFiltroDni.addEventListener('click', () => {
             criterioBusqueda = 'dni';
-            btnFiltroDni.className = "btn btn-guardar";       // Azul (Activo)
-            btnFiltroApellido.className = "btn btn-cancelar"; // Gris (Inactivo)
+            btnFiltroDni.className = "btn btn-guardar";
+            btnFiltroApellido.className = "btn btn-cancelar";
             searchInput.placeholder = "Buscar por DNI...";
             searchInput.value = "";
             restaurarTabla();
-            searchInput.focus();
         });
 
-        // Acción al presionar "Buscar por Apellido/Nombre"
         btnFiltroApellido.addEventListener('click', () => {
             criterioBusqueda = 'nombre';
-            btnFiltroApellido.className = "btn btn-guardar";  // Azul (Activo)
-            btnFiltroDni.className = "btn btn-cancelar";      // Gris (Inactivo)
+            btnFiltroApellido.className = "btn btn-guardar";
+            btnFiltroDni.className = "btn btn-cancelar";
             searchInput.placeholder = "Buscar por Apellidos o Nombres...";
             searchInput.value = "";
             restaurarTabla();
-            searchInput.focus();
         });
 
-        // Evento de escucha del Input de Búsqueda
         searchInput.addEventListener('input', (e) => {
             const textoBusqueda = e.target.value.toLowerCase().trim();
-
             filasTabla.forEach(fila => {
-                // Celda 0 = DNI | Celda 1 = Apellidos y Nombres completo
                 const celdaDni = fila.cells[0].textContent.toLowerCase();
                 const celdaNombreCompleto = fila.cells[1].textContent.toLowerCase();
 
                 if (criterioBusqueda === 'dni') {
-                    if (celdaDni.includes(textoBusqueda)) {
-                        fila.style.display = "";
-                    } else {
-                        fila.style.display = "none";
-                    }
-                } else if (criterioBusqueda === 'nombre') {
-                    if (celdaNombreCompleto.includes(textoBusqueda)) {
-                        fila.style.display = "";
-                    } else {
-                        fila.style.display = "none";
-                    }
+                    fila.style.display = celdaDni.includes(textoBusqueda) ? "" : "none";
+                } else {
+                    fila.style.display = celdaNombreCompleto.includes(textoBusqueda) ? "" : "none";
                 }
             });
         });
     }
 
-    // Función auxiliar para volver a mostrar todas las filas de la tabla
     function restaurarTabla() {
         filasTabla.forEach(fila => fila.style.display = "");
     }
 
     /* =========================================================
-       3. RESTRICCIONES DE CARACTERES EN TIEMPO REAL
+       5. RESTRICCIONES DE CARACTERES Y ENVÍO
        ========================================================= */
     const soloNumeros = (e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); };
     const soloLetras = (e) => { e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ ]/g, ''); };
 
     const celular = document.getElementById('celular');
-
     if (dni) dni.addEventListener('input', soloNumeros);
     if (celular) celular.addEventListener('input', soloNumeros);
 
@@ -109,28 +134,20 @@ document.addEventListener("DOMContentLoaded", () => {
         if (input) input.addEventListener('input', soloLetras);
     });
 
-    /* =========================================================
-       4. CONTROL FINAL DEL ENVÍO (SUBMIT FORM)
-       ========================================================= */
     const form = document.getElementById('crud-form');
     if (form) {
         form.addEventListener('submit', (e) => {
-            // Validaciones extras de tamaño antes del submit
             if (dni && dni.value.length !== 8) {
                 alert("El DNI debe tener exactamente 8 dígitos.");
-                dni.focus();
                 e.preventDefault();
                 return;
             }
             if (celular && celular.value.length !== 9) {
-                alert("El número de celular debe tener exactamente 9 dígitos.");
-                celular.focus();
+                alert("El celular debe tener 9 dígitos.");
                 e.preventDefault();
                 return;
             }
-
-            const ok = confirm("¿Deseas guardar este registro?");
-            if (!ok) e.preventDefault();
+            if (!confirm("¿Deseas guardar este registro?")) e.preventDefault();
         });
     }
 });

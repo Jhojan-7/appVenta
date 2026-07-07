@@ -22,8 +22,7 @@ body {
     color: var(--color-texto);
     display: flex;                /* Activa el diseño flexible */
     flex-direction: column;       /* Organiza el header arriba y el contenido abajo */
-    height: 100vh;                /* Fuerza a la página a ocupar toda la altura del monitor */
-    overflow: hidden;             /* Evita scrolls raros en toda la ventana del navegador */
+    min-height: 100vh;            /* Ocupa al menos toda la altura del monitor, pero permite crecer */
 }
 
 /* --- Barra superior de navegación/título --- */
@@ -48,18 +47,17 @@ header h2 {
     font-weight: 500;
 }
 
-/* --- Contenedor principal que divide el formulario de la tabla --- */
+/* --- Contenedor principal genérico: apila paneles en columna --- */
 .dashboard-container {
-    display: flex;                /* Coloca los paneles uno al lado del otro */
-    height: calc(100vh - 85px);   /* Resta la altura del header para un encuadre perfecto */
+    display: flex;
+    flex-direction: column;
     padding: 20px;
-    gap: 20px;                    /* Separación de 20px entre el formulario y la tabla */
-    overflow: hidden;             /* Oculta scrolls globales indeseados en la pantalla */
+    gap: 20px;
     box-sizing: border-box;
     width: 100%;
 }
 
-/* --- Estilo base para los dos paneles blancos independientes --- */
+/* No define alturas ni anchos fijos a propósito, para poder usarse en distintos contextos */
 .panel-card {
     background: var(--color-tarjeta);
     padding: 20px;
@@ -67,27 +65,27 @@ header h2 {
     box-shadow: 0 2px 4px rgba(0,0,0,0.04); /* Sombra sutil para dar efecto de elevación */
     display: flex;
     flex-direction: column;
-    width: 400px;                 /* MODIFICADO: Ancho fijo ideal para que el formulario se vea estilizado */
-    height: 100%;                 /* Forzado a llenar la altura del contenedor */
+    width: 100%;                  /* MODIFICADO: ocupa todo el ancho disponible al estar apilado */
     box-sizing: border-box;
+}
+
+.panel-ancho-fijo {
+    max-width: 550px;             /* Ancho consistente para que los inputs no se vean demasiado largos */
+}
+
+.form-panel {
+    /* Reservado para futuros ajustes propios del panel de formulario */
 }
 
 /* --- Ajustes específicos para la caja del formulario --- */
 #crud-form {
-    width: 100%;                  /* MODIFICADO: Se adapta al 100% del panel card de 350px */
-    overflow-y: auto;             /* Si los campos no entran, activa scroll solo en el formulario */
+    width: 100%;
     padding-right: 5px;
-    flex: 1;
 }
 
-/* --- Ajustes específicos para el panel donde reside la tabla --- */
-.panel-tabla {
-    flex-grow: 1;                      /* Se estira automáticamente para ocupar todo el resto de la pantalla */
+.tabla-panel {
     gap: 15px;                    /* Separa la barra de búsqueda de la tabla */
-    height: 100%;                 /* Forzado a no superar el alto de la pantalla */
-    overflow: hidden;             /* Protege que los scrolls desconfiguren el layout */
-    box-sizing: border-box;
-    width: 100%;
+    max-height: 65vh;             /* Da una altura razonable y activa scroll interno en la tabla */
 }
 
 /* --- Títulos internos de los paneles --- */
@@ -106,11 +104,10 @@ header h2 {
     margin-bottom: 12px;          /* Separación con el siguiente campo */
 }
 
-/* --- Estructura en cuadrícula para agrupar dos inputs por fila --- */
 .fila-inputs {
     display: grid;
-    grid-template-columns: 1fr 1fr; /* Divide el espacio en dos columnas exactamente iguales */
-    gap: 10px;                    /* Distancia de separación entre ambos inputs */
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); /* Se reparte el 100% del ancho disponible */
+    gap: 10px;                    /* Distancia de separación entre inputs */
 }
 
 /* --- Estilo de los textos de indicación de los campos --- */
@@ -147,7 +144,9 @@ input[readonly] {
 .contenedor-botones {
     display: flex;
     gap: 10px;
-    margin-top: 15px;
+    margin-top: 20px;          /* Eliminamos el 'auto' que centraba horizontalmente */
+    justify-content: flex-start; /* Alinea los botones al inicio (izquierda) */
+    max-width: 100%;           /* Ocupa el ancho disponible o ajusta según necesites */
 }
 
 /* --- Estilo base y común para todos los botones --- */
@@ -158,7 +157,6 @@ input[readonly] {
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;              /* Cambia el cursor a la mano de clic */
-    flex: 1;                      /* Hace que ambos botones tengan el mismo ancho repartido */
     transition: background 0.2s;
 }
 
@@ -190,6 +188,7 @@ input[readonly] {
 .tabla-scroll {
     flex: 1;
     overflow-y: auto;             /* Activa la barra de scroll vertical si hay muchos empleados */
+    overflow-x: auto;             /* Activa scroll horizontal si las columnas no entran en el ancho angosto */
     border: 1px solid var(--color-borde);
     border-radius: 6px;
 }
@@ -197,6 +196,7 @@ input[readonly] {
 /* --- Diseño estructural de la grilla de datos --- */
 table {
     width: 100%;
+    min-width: 620px;             /* Evita que las 8 columnas se aplasten dentro del panel angosto */
     border-collapse: collapse;    /* Une los bordes de las celdas para que no se vean dobles */
     font-size: 14px;
 }
