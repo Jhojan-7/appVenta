@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillaDueno :: layout(
+          titulo='Métodos de Pago',
+          menuActivo='metodoPagos',
+          cssDinamico=~{::#css-extra},
+          contenidoDinamico=~{::#contenido-extra},
+          jsDinamico=~{::#js-extra}
+      )}">
+<head>
+    <th:block id="css-extra">
+        <link rel="stylesheet" th:href="@{/css/metodoPagos.css}">
+    </th:block>
+</head>
+<body>
+
+<th:block id="contenido-extra">
+    <div class="dashboard-wrapper">
+
+        <div class="header-panel">
+            <div class="brand-icon">💳</div>
+            <div class="brand-text">
+                <h2>Métodos de Pago</h2>
+                <p>Gestiona las formas de pago aceptadas en el negocio (Efectivo, Yape, etc.)</p>
+            </div>
+        </div>
+
+        <div class="cards-container">
+            <div class="stat-card">
+                <span class="card-icon-bg">💳</span>
+                <div>
+                    <strong style="display:block; font-size:18px;" th:text="${totalMetodos}">0</strong>
+                    <span style="font-size:12px; color:#64748b;">Canales habilitados</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="card-icon-bg">📊</span>
+                <div>
+                    <strong style="display:block; font-size:18px;" th:text="${totalVentas}">0</strong>
+                    <span style="font-size:12px; color:#64748b;">Ventas registradas</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content-card">
+            <div class="card-body">
+                <div class="section-label">DATOS DEL MÉTODO DE PAGO</div>
+
+                <form id="formMetodoPago">
+                    <input type="hidden" id="idMetodoPago">
+
+                    <div class="form-group">
+                        <label for="descripcion">Descripción / Canal</label>
+                        <input type="text" id="descripcion" class="form-control" placeholder="Ej: Yape / Tarjeta" required>
+                    </div>
+
+                    <div class="actions-row">
+                        <button type="button" id="btnNuevo" class="btn btn-blue">Nuevo</button>
+                        <button type="submit" id="btnGuardar" class="btn btn-green">Guardar</button>
+                        <button type="button" id="btnCancelar" class="btn btn-cancel">Cancelar</button>
+                    </div>
+                </form>
+
+                <div class="search-flex">
+                    <input type="text" id="buscarMetodo" class="search-bar" placeholder="Filtrar método de pago...">
+                    <span style="font-size: 13px; color: #64748b;" th:text="${totalMetodos} + ' registro(s)'">0 registro(s)</span>
+                </div>
+
+                <table class="custom-table" id="tablaDatos">
+                    <thead>
+                    <tr>
+                        <th style="width: 10%">#</th>
+                        <th style="width: 60%">Descripción</th>
+                        <th style="width: 30%">Transacciones Vinculadas</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="mp, item : ${metodos}" th:data-id="${mp.idMetodoPago}">
+                        <td th:text="${item.count}">1</td>
+                        <td th:text="${mp.nombre}">Efectivo</td>
+                        <td th:text="${mp.cantidadVentas}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="tip-footer">
+                Doble clic sobre cualquiera de las filas para cargar sus datos y editarlos.
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<th:block id="js-extra">
+    <script th:src="@{/js/metodoPagos.js}"></script>
+</th:block>
+
+</body>
+</html>

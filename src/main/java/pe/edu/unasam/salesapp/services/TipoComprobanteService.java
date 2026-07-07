@@ -5,4 +5,6 @@ import java.util.List;
 
 public interface TipoComprobanteService {
     List<TipoComprobante> listarTodos();
+    TipoComprobante guardar(TipoComprobante tipoComprobante);
+    TipoComprobante buscarPorId(Integer id);
 }

@@ -5,4 +5,6 @@ import java.util.List;
 
 public interface MetodoPagoService {
     List<MetodoPago> listarTodos();
+    MetodoPago guardar(MetodoPago metodoPago);
+    MetodoPago buscarPorId(Integer id);
 }

@@ -17,4 +17,8 @@ public class MetodoPago {
 
     @Column(name = "descripcion", nullable = false, length = 60)
     private String nombre; // Ejemplo: "Efectivo", "Yape / Plin", "Tarjeta de Crédito"
+
+    // Campo transitorio para contar cuántas transacciones se hicieron con este método
+    @Transient
+    private Long cantidadVentas = 0L;
 }
