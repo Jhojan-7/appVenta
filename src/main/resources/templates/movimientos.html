@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{plantillaDueno :: layout('Movimientos de Caja', 'movimiento', ~{::cssLocal}, ~{::contenidoLocal}, ~{::jsLocal})}">
+<head>
+    <th:block th:fragment="cssLocal">
+        <link rel="stylesheet" th:href="@{/css/movimientos.css}">
+    </th:block>
+</head>
+<body>
+
+<div th:fragment="contenidoLocal">
+
+    <section id="view-movimientos" class="content-section">
+
+        <div class="movimientos-header">
+            <h1>💸 Movimientos de Caja</h1>
+        </div>
+
+        <div class="grid-layout-2">
+
+            <div class="card">
+                <h3>Registrar Entrada / Salida Excepcional</h3>
+                <span class="text-muted">Utilice este formulario para registrar retiros del administrador o inyecciones de efectivo.</span>
+
+                <form id="form-movimiento" onsubmit="saveCashMovement(event)">
+
+                    <div class="form-group">
+                        <label>Tipo de Movimiento</label>
+                        <select id="mov-tipo" class="form-control" name="tipoMovimiento" required>
+                            <option value="INGRESO">🟢 INGRESO (Inyección de caja)</option>
+                            <option value="EGRESO">🔴 EGRESO (Retiro administrativo)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Monto (S/.)</label>
+                        <input type="number" id="mov-monto" class="form-control" name="monto" step="0.01" min="0.1" placeholder="Ej: 50.00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Motivo / Descripción</label>
+                        <textarea id="mov-descripcion" class="form-control" name="descripcion" rows="4" placeholder="Escriba la justificación explícita... (Ej: Pago a proveedor de agua)" required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        💾 Guardar Movimiento
+                    </button>
+
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Historial de Movimientos del Turno</h3>
+                <div class="table-responsive">
+                    <table class="table" id="table-movimientos">
+                        <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th style="text-align: center;">Tipo</th>
+                            <th style="text-align: right;">Monto</th>
+                            <th>Descripción</th>
+                        </tr>
+                        </thead>
+                        <tbody id="historial-movimientos-body">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="movimientos-vacio" style="text-align: center; color: #94a3b8; padding: 30px 0;">
+                    No hay movimientos registrados en el turno actual.
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+<th:block th:fragment="jsLocal">
+    <script th:src="@{/js/movimientos.js}"></script>
+    <script>
+        // Función placeholder para evitar error de submit hasta que crees movimientos.js
+        function saveCashMovement(event) {
+            event.preventDefault();
+            alert("Lógica de guardado en construcción...");
+        }
+    </script>
+</th:block>
+
+</body>
+</html>

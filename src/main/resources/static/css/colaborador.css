@@ -1,0 +1,228 @@
+/* --- Variables para reutilizar los mismos colores en todo el diseño --- */
+:root {
+    --color-fondo: #f4f6f9;       /* Gris claro para el fondo de la pantalla */
+    --color-tarjeta: #ffffff;     /* Blanco para los paneles del formulario y tabla */
+    --color-primario: #0d6efd;    /* Azul para botones principales y títulos */
+    --color-borde: #dee2e6;       /* Gris suave para las líneas divisorias */
+    --color-texto: #334155;       /* Gris oscuro para los textos principales */
+    --color-mutado: #64748b;      /* Gris medio para etiquetas secundarias o labels */
+}
+
+/* --- Reinicio básico para quitar márgenes por defecto y definir la tipografía --- */
+* {
+    box-sizing: border-box;       /* Incluye el padding y bordes dentro del tamaño del elemento */
+    margin: 0;                    /* Elimina espacios externos residuales */
+    padding: 0;                   /* Elimina espacios internos residuales */
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* --- Configuración de la pantalla completa --- */
+body {
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    display: flex;                /* Activa el diseño flexible */
+    flex-direction: column;       /* Organiza el header arriba y el contenido abajo */
+    height: 100vh;                /* Fuerza a la página a ocupar toda la altura del monitor */
+    overflow: hidden;             /* Evita scrolls raros en toda la ventana del navegador */
+}
+
+/* --- Barra superior de navegación/título --- */
+header {
+    background: var(--color-tarjeta);
+    padding: 15px 30px;
+    border-bottom: 1px solid var(--color-borde);
+    display: flex;                /* Alinea el título y subtítulo en extremos opuestos */
+    justify-content: space-between;
+    align-items: center;          /* Centra verticalmente los textos */
+    flex: none;                   /* Evita que el header se encoja o colapse */
+}
+
+header h2 {
+    font-size: 1.3rem;
+    color: #1e293b;
+}
+
+.subtitulo {
+    font-size: 0.85rem;
+    color: var(--color-mutado);
+    font-weight: 500;
+}
+
+/* --- Contenedor principal que divide el formulario de la tabla --- */
+.dashboard-container {
+    display: flex;                /* Coloca los paneles uno al lado del otro */
+    height: calc(100vh - 85px);   /* Resta la altura del header para un encuadre perfecto */
+    padding: 20px;
+    gap: 20px;                    /* Separación de 20px entre el formulario y la tabla */
+    overflow: hidden;             /* Oculta scrolls globales indeseados en la pantalla */
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* --- Estilo base para los dos paneles blancos independientes --- */
+.panel-card {
+    background: var(--color-tarjeta);
+    padding: 20px;
+    border-radius: 8px;           /* Curvatura suave en las esquinas */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04); /* Sombra sutil para dar efecto de elevación */
+    display: flex;
+    flex-direction: column;
+    width: 400px;                 /* MODIFICADO: Ancho fijo ideal para que el formulario se vea estilizado */
+    height: 100%;                 /* Forzado a llenar la altura del contenedor */
+    box-sizing: border-box;
+}
+
+/* --- Ajustes específicos para la caja del formulario --- */
+#crud-form {
+    width: 100%;                  /* MODIFICADO: Se adapta al 100% del panel card de 350px */
+    overflow-y: auto;             /* Si los campos no entran, activa scroll solo en el formulario */
+    padding-right: 5px;
+    flex: 1;
+}
+
+/* --- Ajustes específicos para el panel donde reside la tabla --- */
+.panel-tabla {
+    flex-grow: 1;                      /* Se estira automáticamente para ocupar todo el resto de la pantalla */
+    gap: 15px;                    /* Separa la barra de búsqueda de la tabla */
+    height: 100%;                 /* Forzado a no superar el alto de la pantalla */
+    overflow: hidden;             /* Protege que los scrolls desconfiguren el layout */
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* --- Títulos internos de los paneles --- */
+.panel-card h3 {
+    color: var(--color-primario);
+    margin-bottom: 15px;
+    border-bottom: 2px solid var(--color-fondo);
+    padding-bottom: 5px;
+    font-size: 1.1rem;
+}
+
+/* --- Contenedor para ordenar cada etiqueta encima de su input --- */
+.grupo-input {
+    display: flex;
+    flex-direction: column;       /* Coloca el label arriba y el input abajo */
+    margin-bottom: 12px;          /* Separación con el siguiente campo */
+}
+
+/* --- Estructura en cuadrícula para agrupar dos inputs por fila --- */
+.fila-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Divide el espacio en dos columnas exactamente iguales */
+    gap: 10px;                    /* Distancia de separación entre ambos inputs */
+}
+
+/* --- Estilo de los textos de indicación de los campos --- */
+label {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--color-mutado);
+}
+
+/* --- Diseño unificado para cajas de texto, fechas y selectores --- */
+input, select {
+    padding: 8px 10px;
+    border: 1px solid var(--color-borde);
+    border-radius: 5px;
+    font-size: 14px;
+    outline: none;                /* Quita el borde negro por defecto del navegador */
+    transition: border-color 0.2s; /* Animación suave al hacer clic en el campo */
+}
+
+/* --- Cambia el color del borde cuando el usuario está escribiendo --- */
+input:focus, select:focus {
+    border-color: var(--color-primario);
+}
+
+/* --- Estilo para cuando bloqueamos el DNI en modo edición --- */
+input[readonly] {
+    background-color: #e2e8f0;    /* Fondo gris de campo deshabilitado */
+    color: var(--color-mutado);
+    cursor: not-allowed;          /* Cambia el cursor por un símbolo de bloqueo */
+}
+
+/* --- Caja inferior para alinear los botones --- */
+.contenedor-botones {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+/* --- Estilo base y común para todos los botones --- */
+.btn {
+    padding: 9px;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;              /* Cambia el cursor a la mano de clic */
+    flex: 1;                      /* Hace que ambos botones tengan el mismo ancho repartido */
+    transition: background 0.2s;
+}
+
+/* --- Botón guardar (Azul) --- */
+.btn-guardar {
+    background: var(--color-primario);
+    color: white;
+}
+.btn-guardar:hover {
+    background: #0b5ed7;          /* Oscurece el azul cuando pasas el mouse por encima */
+}
+
+/* --- Botón cancelar / editar (Gris) --- */
+.btn-cancelar {
+    background: #e2e8f0;
+    color: var(--color-texto);
+}
+.btn-cancelar:hover {
+    background: #cbd5e1;          /* Oscurece el gris cuando pasas el mouse por encima */
+}
+
+/* --- Barra de búsqueda de la tabla --- */
+.barra-busqueda input {
+    width: 100%;                  /* Ocupa todo el ancho del panel derecho */
+    padding: 10px;
+}
+
+/* --- Caja contenedora con scroll exclusivo para las filas de la tabla --- */
+.tabla-scroll {
+    flex: 1;
+    overflow-y: auto;             /* Activa la barra de scroll vertical si hay muchos empleados */
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+}
+
+/* --- Diseño estructural de la grilla de datos --- */
+table {
+    width: 100%;
+    border-collapse: collapse;    /* Une los bordes de las celdas para que no se vean dobles */
+    font-size: 14px;
+}
+
+/* --- Espaciado y alineación interna de celdas y cabeceras --- */
+th, td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--color-borde);
+    text-align: left;
+}
+
+/* --- Mantiene los títulos de la tabla fijos arriba durante el scroll --- */
+th {
+    background: #f8f9fa;
+    position: sticky;             /* Se congela en la parte superior */
+    top: 0;                       /* Punto de anclaje superior */
+    color: var(--color-mutado);
+    font-weight: 600;
+    z-index: 2;                   /* Se coloca por encima de las letras de las filas al hacer scroll */
+}
+
+td b {
+    color: #0f172a;               /* Resalta el DNI en un tono más oscuro */
+}
+
+/* --- Efecto visual que ilumina la fila donde el mouse está posicionado --- */
+tr:hover {
+    background: #f8fafc;
+}

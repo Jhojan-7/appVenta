@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{ ${session.usuarioLogueado != null and session.usuarioLogueado.rol == 'Cajero' ? 'plantillaCajero' : 'plantillaDueno'} :: layout(
+          titulo='Gestión de Clientes',
+          menuActivo='clientes',
+          cssDinamico=~{::link},
+          contenidoDinamico=~{::#contenido-principal},
+          jsDinamico=~{::script}
+      )}">
+<head>
+    <title>Gestión de Clientes</title>
+    <link rel="stylesheet" th:href="@{/css/clientes.css}">
+</head>
+<body>
+
+<div id="contenido-principal" class="pc">
+
+    <div class="pc-stats">
+        <div class="stat"><p>Total Clientes</p><p th:text="${stats['total']}">0</p></div>
+        <div class="stat"><p>Personas Naturales</p><p th:text="${stats['naturales']}">0</p></div>
+        <div class="stat"><p>Empresas</p><p th:text="${stats['empresas']}">0</p></div>
+    </div>
+
+    <div class="sections">
+
+        <div class="sec">
+            <div class="sec-title" th:text="${modoEdicion} ? 'Modificar cliente' : 'Registrar cliente'">Registrar cliente</div>
+
+            <div th:if="${mensajeError}" class="alert aw" style="display: flex;" th:text="${mensajeError}"></div>
+            <div th:if="${mensajeExito}" class="alert as" style="display: flex;" th:text="${mensajeExito}"></div>
+
+            <div th:if="${!modoEdicion}">
+                <div class="step-lbl"><span class="sbadge">1</span> Validar DNI / RUC</div>
+                <form th:action="@{/clientes/validar}" th:object="${clienteForm}" method="POST" class="irow">
+                    <div class="fg">
+                        <label for="r-dni">DNI (8 díg.) o RUC (11 díg.)</label>
+                        <input type="text" th:field="*{numeroDoc}" id="r-dni" placeholder="Ej: 12345678" maxlength="11" required>
+                    </div>
+                    <button type="submit" class="btn btn-p btn-sm">Validar</button>
+                </form>
+                <hr class="divider">
+            </div>
+
+            <div th:if="${documentoValidado || modoEdicion}">
+                <div class="step-lbl"><span class="sbadge" th:text="${modoEdicion} ? 'M' : '2'">2</span> Datos del cliente</div>
+
+                <form th:action="@{/clientes/guardar}" th:object="${clienteForm}" method="POST">
+                    <input type="hidden" th:field="*{idCliente}">
+                    <input type="hidden" th:field="*{numeroDoc}">
+                    <input type="hidden" name="modoEdicion" th:value="${modoEdicion}">
+
+                    <div class="fg">
+                        <label for="r-doc-info">Documento en proceso:</label>
+                        <input type="text" id="r-doc-info" th:value="*{numeroDoc}" disabled style="background-color: var(--color-bg-shading)">
+                    </div>
+
+                    <div class="frow" id="row-apellidos">
+                        <div class="fg">
+                            <label for="r-ap">Ap. paterno</label>
+                            <input type="text" th:field="*{apellidoPaterno}" id="r-ap" placeholder="García">
+                        </div>
+                        <div class="fg">
+                            <label for="r-am">Ap. materno</label>
+                            <input type="text" th:field="*{apellidoMaterno}" id="r-am" placeholder="López">
+                        </div>
+                    </div>
+
+                    <div class="fg" id="row-nombres">
+                        <label for="r-nom">Nombres</label>
+                        <input type="text" th:field="*{nombres}" id="r-nom" placeholder="Ej: Juan">
+                    </div>
+
+                    <div class="fg is-hidden" id="row-razonsocial">
+                        <label for="r-rs">Razón Social</label>
+                        <input type="text" th:field="*{razonSocial}" id="r-rs" placeholder="Ej: Empresa SAC">
+                    </div>
+
+                    <div class="frow">
+                        <div class="fg">
+                            <label for="r-cel">Celular</label>
+                            <input type="text" th:field="*{celular}" id="r-cel" placeholder="Ej: 912345678" maxlength="9" pattern="9[0-9]{8}" title="Debe iniciar con 9 y tener 9 dígitos">
+                        </div>
+                        <div class="fg">
+                            <label for="r-dir">Dirección</label>
+                            <input type="text" th:field="*{direccion}" id="r-dir" placeholder="Av. Lima 123">
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="submit" class="btn btn-p btn-sm" th:text="${modoEdicion} ? 'Actualizar' : 'Guardar'"></button>
+                        <a th:href="@{/clientes}" class="btn btn-sm">Cancelar / Limpiar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">Buscar cliente</div>
+
+            <form th:action="@{/clientes}" method="GET">
+                <div class="irow">
+                    <div class="fg">
+                        <label for="b-global">Búsqueda Inteligente</label>
+                        <input type="text" name="criterio" id="b-global" th:value="${criterioBuscado}" placeholder="DNI, RUC, Nombre, Apellido o Celular...">
+                    </div>
+                    <button type="submit" class="btn btn-p btn-sm">Buscar</button>
+                </div>
+                <div class="btn-row" style="margin-bottom: 15px;">
+                    <a th:href="@{/clientes}" class="btn btn-sm">Limpiar búsqueda</a>
+                </div>
+            </form>
+
+            <div th:if="${clientes != null and #lists.isEmpty(clientes) and criterioBuscado != null}" class="alert aw" style="display: flex;">Sin resultados.</div>
+
+            <div class="table-container" th:if="${clientes != null and !#lists.isEmpty(clientes)}">
+
+                <table class="tbl">
+                    <thead>
+                    <tr>
+                        <th>DNI/RUC</th>
+                        <th>Cliente / Empresa</th>
+                        <th>Celular</th>
+                        <th>Dirección</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="cliente : ${clientes}">
+                        <td th:text="${cliente.numeroDoc}"></td>
+                        <td th:text="${cliente.nombreCompleto}"></td>
+                        <td th:text="${cliente.celular != null and cliente.celular != ''} ? ${cliente.celular} : '---'"></td>
+                        <td th:text="${cliente.direccion != null and cliente.direccion != ''} ? ${cliente.direccion} : '---'"></td>
+                        <td>
+                            <a th:href="@{/clientes(editId=${cliente.idCliente}, criterio=${criterioBuscado})}" class="btn btn-sm" style="background-color: #1e40af; color: #ffffff;">
+                                Editar
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script th:src="@{/js/clientes.js}"></script>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+/* ==========================================================================
+   MÓDULO DE CONTROL DE CAJA Y TURNOS - ESTILOS CORREGIDOS (ESCRITORIO Y MÓVIL)
+   ========================================================================== */
+.caja-header {
+    margin-bottom: 25px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.caja-header h1 {
+    font-size: 22px;
+    color: #1e293b;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* --- SOLUCIÓN DE GRILLA Y ESPACIADO --- */
+.layout-caja {
+    display: grid;
+    /* Reducimos a 320px para garantizar que entren lado a lado en laptops */
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 30px; /* Aumentamos el hueco entre las dos tarjetas para que respiren */
+    align-items: start;
+}
+
+.tarjeta-caja {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+    padding: 30px; /* Espaciado interno amplio y limpio */
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.tarjeta-caja h3 {
+    margin-top: 0;
+    color: #1e293b;
+    font-size: 18px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+    margin-bottom: 25px;
+}
+
+/* Formularios */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.form-control {
+    width: 100%;
+    /* Reducimos el relleno para que no se vea tan tosco */
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    outline: none;
+    font-size: 14.5px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    border-color: #4f46e5;
+}
+
+/* Textos Especiales */
+.text-danger { color: #dc2626 !important; }
+.text-warning { color: #d97706 !important; }
+.text-primary { color: #4f46e5 !important; }
+.font-weight-bold { font-weight: bold; }
+
+/* Resumen en Vivo */
+.session-info-live {
+    background: #f8fafc;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    border: 1px solid #e2e8f0;
+}
+
+.session-info-live p {
+    margin: 10px 0;
+    font-size: 14px;
+    color: #334155;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+hr {
+    border: 0;
+    border-top: 1px dashed #cbd5e1;
+    margin: 25px 0;
+}
+
+/* --- SOLUCIÓN DEL BOTÓN GIGANTE --- */
+.btn {
+    /* Altura más estética y profesional */
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    width: 100%;
+    font-size: 14.5px;
+    /* Lo separa claramente del último input */
+    margin-top: 25px;
+}
+
+.btn-success { background-color: #10b981; color: white; }
+.btn-success:hover { background-color: #059669; }
+.btn-danger { background-color: #ef4444; color: white; }
+.btn-danger:hover { background-color: #dc2626; }

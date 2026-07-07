@@ -12,7 +12,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     private SecurityInterceptor seguridadInterceptor;
 
     @Override
-    public void addInterceptors(InterceptorRegistry registry) {/*
+    public void addInterceptors(InterceptorRegistry registry) {
          registry.addInterceptor(seguridadInterceptor)
                 .addPathPatterns("/**") // El guardián vigilará TODAS las rutas por defecto
                 .excludePathPatterns(
@@ -22,6 +22,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/css/**",
                         "/js/**",
                         "/img/**" // Excluimos los recursos estáticos para que la página cargue su diseño
-                );*/
+                );
     }
 }

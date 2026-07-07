@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{plantillaDueno :: layout(
+      th:replace="~{ ${session.usuarioLogueado != null and session.usuarioLogueado.rol == 'Cajero' ? 'plantillaCajero' : 'plantillaDueno'} :: layout(
           titulo='Productos',
           menuActivo='productos',
           cssDinamico=~{::#css-extra},
