@@ -1,178 +1,336 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{plantillaDueno :: layout('Panel de Ventas', 'ventas', ~{::cssLocal}, ~{::contenidoLocal}, ~{::jsLocal})}">
+      th:replace="~{plantillaDueno :: layout('Módulo de Ventas', 'ventas', ~{::cssLocal}, ~{::contenidoLocal}, ~{::jsLocal})}">
 <head>
     <th:block th:fragment="cssLocal">
-        <link rel="stylesheet" th:href="@{/css/ventas.css}">
+        <style>
+            .ventas-container {
+                display: grid;
+                grid-template-columns: 1.6fr 1.4fr;
+                gap: 20px;
+                margin-top: 10px;
+            }
+            .card {
+                background: #ffffff;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+                margin-bottom: 20px;
+            }
+            .search-box { position: relative; width: 100%; }
+            .search-results {
+                position: absolute; background: white; border: 1px solid #cbd5e1;
+                width: 100%; max-height: 250px; overflow-y: auto; z-index: 100;
+                border-radius: 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: none;
+            }
+            .search-results .result-item {
+                padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #f1f5f9;
+                display: flex; justify-content: space-between; align-items: center;
+            }
+            .search-results .result-item:hover { background: #f8fafc; }
+            .form-group-vertical { display: flex; flex-direction: column; gap: 15px; }
+            .form-item { display: flex; flex-direction: column; }
+            .form-item label { font-weight: 600; margin-bottom: 6px; color: #334155; }
+            .form-control { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+
+            /* Contenedor responsivo para tablas */
+            .table-responsive { width: 100%; overflow-x: auto; }
+            .table-ventas { width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 500px; }
+            .table-ventas th { background: #f8fafc; padding: 12px 10px; text-align: left; color: #64748b; border-bottom: 2px solid #e2e8f0; }
+            .table-ventas td { padding: 12px 10px; border-bottom: 1px solid #edf2f7; }
+
+            .btn-submit { width: 100%; padding: 14px; background: #10b981; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+            .btn-submit:hover { background: #059669; }
+            .resumen-vertical { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+            .resumen-fila { display: flex; justify-content: space-between; align-items: center; }
+
+            /* MEDIA QUERIES PARA DISEÑO RESPONSIVO */
+            @media (max-width: 992px) {
+                .ventas-container {
+                    grid-template-columns: 1fr; /* Cambia a una sola columna */
+                }
+            }
+        </style>
     </th:block>
 </head>
 <body>
 
-<div th:fragment="contenidoLocal">
+<th:block th:fragment="contenidoLocal">
+    <div th:if="${mensajeExito}" style="padding: 15px; background: #d1fae5; color: #065f46; border-radius: 6px; margin-bottom: 15px; font-weight: bold;">
+        <span th:text="${mensajeExito}"></span>
+        <span th:if="${vueltoAEntregar != null}" th:text="' | Vuelto: S/. ' + ${vueltoAEntregar}"></span>
+    </div>
+    <div th:if="${mensajeError}" style="padding: 15px; background: #fee2e2; color: #991b1b; border-radius: 6px; margin-bottom: 15px; font-weight: bold;" th:text="${mensajeError}"></div>
 
-    <section id="view-ventas" class="content-section">
+    <form id="form-venta-monolitica" th:action="@{/ventas/registrar}" th:object="${venta}" method="POST">
 
-        <div class="pos-header">
-            <h1>🛒 Punto de Venta (POS)</h1>
-            <div class="sales-actions-top">
-                <button class="btn btn-warning" onclick="pauseCurrentSale()">
-                    ⏸️ Pausar Venta
-                </button>
-                <button class="btn btn-info" id="btn-ventas-pausadas" onclick="togglePausedSalesModal()">
-                    ⏳ Ventas en Espera (<span id="paused-count">0</span>)
-                </button>
-            </div>
-        </div>
+        <input type="hidden" id="hid-cliente-id" /> <div id="contenedor-detalles-ocultos"></div>
 
-        <div class="pos-grid">
+        <div class="ventas-container">
 
-            <div class="pos-left">
+            <div class="left-panel">
+                <div class="card">
+                    <h3 style="margin-bottom: 15px; color: #1e293b;">
+                        <img th:src="@{/img/factura.png}" style="width:20px; vertical-align:middle; margin-right:5px;"> Datos de la Transacción
+                    </h3>
 
-                <div class="card search-box">
-                    <span class="icono-buscador">🔍</span>
-                    <input type="text" id="search-product" placeholder="Buscar producto por nombre o código de barra..." oninput="buscarProductos(this.value)">
+                    <div class="form-group-vertical">
+                        <div class="form-item">
+                            <label>Tipo de Comprobante</label>
+                            <select name="tipoComprobante.idTipoComprobante" id="sel-tipo-comprobante" class="form-control" onchange="evaluarTipoComprobante()">
+                                <option th:each="tc : ${tiposComprobante}" th:value="${tc.idTipoComprobante}" th:data-nombre="${tc.nombre}" th:text="${tc.nombre}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-item">
+                            <label>Método de Pago</label>
+                            <select name="metodoPago.idMetodoPago" id="sel-metodo-pago" class="form-control">
+                                <option th:each="mp : ${metodosPago}" th:value="${mp.idMetodoPago}" th:text="${mp.nombre}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-item">
+                            <label>Buscar Cliente (DNI / RUC + Enter)</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="text" id="txt-documento-cliente" class="form-control" placeholder="Ingrese documento del cliente..." value="00000000">
+                                <button type="button" class="form-control" style="width: auto; background: #3b82f6; color: white; border: none; cursor: pointer; padding: 0 15px;" onclick="ejecutarBusquedaCliente()">🔍</button>
+                            </div>
+                            <small id="lbl-nombre-cliente" style="display: block; margin-top: 5px; color: #10b981; font-weight: bold;">Cliente Genérico (Anónimo)</small>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="card cart-card">
-                    <h3>Detalle de Venta Actual</h3>
+                <div class="card" style="min-height: 300px;">
+                    <h3 style="color: #1e293b; margin-bottom: 10px;">🛒 Canasta de Ítems</h3>
                     <div class="table-responsive">
-                        <table class="table" id="cart-table">
+                        <table class="table-ventas" id="tabla-carrito">
                             <thead>
                             <tr>
-                                <th>Producto</th>
-                                <th style="text-align: right;">Precio</th>
-                                <th style="text-align: center;">Cantidad</th>
-                                <th style="text-align: right;">Subtotal</th>
-                                <th style="text-align: center;">Acción</th>
+                                <th>Código</th>
+                                <th>Descripción</th>
+                                <th>Precio</th>
+                                <th style="text-align: center; width: 100px;">Cantidad</th>
+                                <th>Subtotal</th>
+                                <th style="text-align: center;">Quitar</th>
                             </tr>
                             </thead>
-                            <tbody id="carrito-body">
+                            <tbody>
                             </tbody>
                         </table>
-                        <div id="carrito-vacio" style="text-align: center; color: #94a3b8; padding: 20px;">
-                            No hay productos en el carrito
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="card">
+                    <h3 style="margin-bottom: 15px; color: #1e293b;">🔍 Búsqueda de Productos</h3>
+                    <div class="form-group-vertical">
+                        <div class="form-item">
+                            <label>Escriba Código o Nombre</label>
+                            <div class="search-box">
+                                <input type="text" id="txt-buscar-producto" class="form-control" placeholder="Ingrese palabras clave..." onkeyup="asincronizarBuscadorProductos(this.value)">
+                                <div class="search-results" id="productos-results"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="products-grid-container" style="display: none;">
-                    <div class="table-responsive card">
-                        <table class="table">
-                            <tbody id="tabla-productos-body"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+                <div class="card" style="background: #1e293b; color: white;">
+                    <h3 style="color: white; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 10px;">Resumen Económico</h3>
 
-            <div class="pos-right">
-                <div class="card checkout-card">
-                    <h3>Resumen de Transacción</h3>
-
-                    <div class="form-group">
-                        <label>📄 Tipo de Comprobante</label>
-                        <select id="tipo-comprobante" class="form-control" name="idTipoComprobante">
-                            <option value="">Seleccionar</option>
-                            <option th:each="c : ${comprobantes}" th:value="${c.id}" th:text="${c.nombre}"></option>
-                        </select>
-                    </div>
-
-                    <div class="form-group" id="client-section">
-                        <label>👤 Cliente</label>
-                        <div class="input-group">
-                            <input type="text" id="buscar-cliente" class="form-control" placeholder="Buscar por DNI/RUC..." oninput="buscarCliente(this.value)">
-                            <button class="btn btn-secondary">🔍</button>
+                    <div class="resumen-vertical">
+                        <div class="resumen-fila" style="color: #94a3b8;">
+                            <span>Subtotal (Base):</span>
+                            <span id="lbl-subtotal">S/. 0.00</span>
+                            <input type="hidden" name="subTotal" id="hid-subtotal" />
                         </div>
-                        <input type="hidden" id="cliente-id" name="idCliente">
-                        <div id="resultados-clientes" style="position: absolute; background: white; width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; display: none; z-index: 10;"></div>
-                        <div id="cliente-seleccionado" class="client-info-box">Sin cliente seleccionado</div>
+
+                        <div class="resumen-fila" style="color: #94a3b8;">
+                            <span>I.G.V. (18% Incluido):</span>
+                            <span id="lbl-igv">S/. 0.00</span>
+                            <input type="hidden" name="igvTotal" id="hid-igv" />
+                        </div>
+
+                        <div class="resumen-fila" style="font-size: 22px; font-weight: bold; color: #10b981; border-top: 1px solid #334155; padding-top: 15px; margin-top: 5px;">
+                            <span>TOTAL A PAGAR:</span>
+                            <span id="lbl-total">S/. 0.00</span>
+                            <input type="hidden" name="montoTotal" id="hid-total" />
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label>💳 Método de Pago</label>
-                        <select id="metodo-pago" class="form-control" name="idMetodoPago">
-                            <option value="">Seleccionar</option>
-                            <option th:each="m : ${metodosPago}" th:value="${m.id}" th:text="${m.nombre}"></option>
-                        </select>
+                    <div class="form-item" style="margin-bottom: 15px;">
+                        <label style="color: #94a3b8; font-weight: 600; margin-bottom: 6px;">Monto Recibido (S/.)</label>
+                        <input type="number" step="0.01" name="montoRecibido" id="num-monto-recibido" class="form-control" style="font-size: 18px; font-weight: bold; text-align: right; background: #ffffff; color: #0f172a;" placeholder="0.00" oninput="calcularVueltoTiempoReal()" required>
                     </div>
 
-                    <hr>
-
-                    <div class="totals-panel">
-                        <div class="total-row"><span>Sub Total:</span> <span id="txt-subtotal">S/. 0.00</span></div>
-                        <div class="total-row"><span>IGV (18%):</span> <span id="txt-igv">S/. 0.00</span></div>
-                        <div class="total-row total-main"><span>Total a Pagar:</span> <span id="txt-total">S/. 0.00</span></div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 25px; font-size: 16px;">
+                        <span>Vuelto:</span>
+                        <span id="lbl-vuelto" style="font-weight: bold; color: #f59e0b;">S/. 0.00</span>
+                        <input type="hidden" name="vuelto" id="hid-vuelto" />
                     </div>
 
-                    <hr>
-
-                    <div class="form-group">
-                        <label>Monto Recibido</label>
-                        <input type="number" id="monto-recibido" class="form-control current-amount" value="0" step="0.10" oninput="calcularVuelto()">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Vuelto / Cambio</label>
-                        <div id="txt-vuelto" class="form-control change-amount">S/. 0.00</div>
-                    </div>
-
-                    <button class="btn btn-success" onclick="procesarCobro()">
-                        🚀 PROCESAR TRANSACCIÓN
-                    </button>
+                    <button type="submit" class="btn-submit" onclick="prepararDetallesAntesDeEnviar(event)">PROCESAR Y EMITIR VENTA</button>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <div id="modal-paused-sales" class="modal-overlay">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3 style="margin: 0; color: #1e293b;">Ventas en Espera (Pausa)</h3>
-                <button class="close-modal" onclick="togglePausedSalesModal()">&times;</button>
-            </div>
-            <div class="table-responsive">
-                <table class="table">
-                    <thead>
-                    <tr>
-                        <th>Código Ref.</th>
-                        <th style="text-align: center;">Items</th>
-                        <th style="text-align: right;">Total</th>
-                        <th style="text-align: center;">Acción</th>
-                    </tr>
-                    </thead>
-                    <tbody id="paused-sales-list"></tbody>
-                </table>
-            </div>
         </div>
-    </div>
+    </form>
+</th:block>
 
-    <div id="modal-client-alert" class="modal-overlay">
-        <div class="modal-box" style="text-align: center;">
-            <div style="font-size: 3rem; margin-bottom: 15px;">⚠️</div>
-            <h3 style="color: #1e293b; margin-bottom: 10px;">El Cliente no existe</h3>
-            <p style="color: #64748b; font-size: 14px;">Para facturación o boletas nominativas, el documento debe estar registrado. La venta actual se pausará automáticamente para evitar perder los datos cargados.</p>
-            <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
-                <button class="btn btn-secondary" onclick="closeClientAlertModal()">Permanecer aquí</button>
-                <button class="btn btn-info" onclick="redirectRegisterClient()">Pausar e Ir a Registrar Cliente</button>
-            </div>
-        </div>
-    </div>
-
-</div>
 <th:block th:fragment="jsLocal">
-    <script th:src="@{/js/ventas.js}"></script>
-    <script>
-        function togglePausedSalesModal() {
-            const modal = document.getElementById('modal-paused-sales');
-            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+    <script th:inline="javascript">
+        let carrito = [];
+        let idClienteEncontrado = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("txt-documento-cliente").addEventListener("keypress", function(e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    ejecutarBusquedaCliente();
+                }
+            });
+            document.addEventListener("click", (e) => {
+                if (!e.target.closest(".search-box")) document.getElementById("productos-results").style.display = "none";
+            });
+        });
+
+        async function asincronizarBuscadorProductos(term) {
+            const lista = document.getElementById("productos-results");
+            if (term.trim().length < 2) { lista.style.display = "none"; return; }
+            try {
+                const response = await fetch(`/ventas/api/productos/buscar?term=${encodeURIComponent(term)}`);
+                const productos = await response.json();
+                lista.innerHTML = "";
+                if (productos.length === 0) {
+                    lista.innerHTML = "<div style='padding:10px; color:#64748b;'>Sin resultados...</div>";
+                    lista.style.display = "block"; return;
+                }
+                productos.forEach(p => {
+                    const div = document.createElement("div");
+                    div.className = "result-item";
+                    div.innerHTML = `<div><strong>${p.nombreProducto}</strong><br><small style='color:#64748b;'>Cod: ${p.idProducto} | Stock: ${p.stockActual}</small></div><span style='font-weight:bold;'>S/. ${p.precioVenta.toFixed(2)}</span>`;
+                    div.onclick = () => { insertarAlCarrito(p); lista.style.display = "none"; document.getElementById("txt-buscar-producto").value = ""; };
+                    lista.appendChild(div);
+                });
+                lista.style.display = "block";
+            } catch (err) { console.error(err); }
         }
-        function closeClientAlertModal() {
-            document.getElementById('modal-client-alert').style.display = 'none';
+
+        async function ejecutarBusquedaCliente() {
+            const doc = document.getElementById("txt-documento-cliente").value.trim();
+            const lbl = document.getElementById("lbl-nombre-cliente");
+            const hidCliente = document.getElementById("hid-cliente-id");
+
+            if (doc === "00000000" || doc === "") {
+                idClienteEncontrado = null;
+                hidCliente.value = "";
+                hidCliente.removeAttribute("name"); // SOLUCIÓN: Evita el error de mapeo en Spring
+                lbl.innerText = "Cliente Genérico (Anónimo)"; lbl.style.color = "#10b981"; return;
+            }
+            try {
+                const response = await fetch(`/ventas/api/clientes/buscar/${doc}`);
+                if (!response.ok) {
+                    lbl.innerText = "Cliente no registrado."; lbl.style.color = "#ef4444";
+                    idClienteEncontrado = null;
+                    hidCliente.value = "";
+                    hidCliente.removeAttribute("name");
+                    return;
+                }
+                const cliente = await response.json();
+                idClienteEncontrado = cliente.idCliente;
+                hidCliente.setAttribute("name", "cliente.idCliente"); // SOLUCIÓN: Agrega el nombre solo si hay cliente
+                hidCliente.value = cliente.idCliente;
+                lbl.innerText = `Cliente: ${cliente.nombres} ${cliente.apellidos}`; lbl.style.color = "#3b82f6";
+            } catch (err) { console.error(err); }
         }
-        function redirectRegisterClient() {
-            // Lógica para pausar e ir a clientes
+
+        function insertarAlCarrito(producto) {
+            const existente = carrito.find(item => item.idProducto === producto.idProducto);
+            if (existente) {
+                if (existente.cantidad >= producto.stockActual) { alert("Stock insuficiente."); return; }
+                existente.cantidad++;
+            } else {
+                if (producto.stockActual <= 0) { alert("Sin stock."); return; }
+                carrito.push({ idProducto: producto.idProducto, nombre: producto.nombreProducto, precio: producto.precioVenta, stock: producto.stockActual, cantidad: 1 });
+            }
+            repintarTablaCarrito();
+        }
+
+        function cambiarCantidad(index, valor) {
+            const cant = parseInt(valor); const item = carrito[index];
+            if (isNaN(cant) || cant <= 0) { quitarDelCarrito(index); return; }
+            if (cant > item.stock) { alert("Supera el stock."); item.cantidad = item.stock; }
+            else { item.cantidad = cant; }
+            repintarTablaCarrito();
+        }
+
+        function quitarDelCarrito(index) { carrito.splice(index, 1); repintarTablaCarrito(); }
+
+        function repintarTablaCarrito() {
+            const tbody = document.querySelector("#tabla-carrito tbody");
+            tbody.innerHTML = ""; let total = 0;
+            carrito.forEach((item, idx) => {
+                const sub = item.precio * item.cantidad; total += sub;
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${item.idProducto}</td><td><strong>${item.nombre}</strong></td><td>S/. ${item.precio.toFixed(2)}</td>
+                    <td style='text-align:center;'><input type='number' value='${item.cantidad}' onchange='cambiarCantidad(${idx}, this.value)' class='form-control' style='width:70px; text-align:center; padding:4px;'></td>
+                    <td style='font-weight:bold;'>S/. ${sub.toFixed(2)}</td><td style='text-align:center;'><button type='button' onclick='quitarDelCarrito(${idx})' style='background:none;border:none;cursor:pointer;'>❌</button></td>`;
+                tbody.appendChild(tr);
+            });
+            const subtotalBase = total / 1.18; const igv = total - subtotalBase;
+            document.getElementById("lbl-subtotal").innerText = `S/. ${subtotalBase.toFixed(2)}`;
+            document.getElementById("hid-subtotal").value = subtotalBase.toFixed(2);
+            document.getElementById("lbl-igv").innerText = `S/. ${igv.toFixed(2)}`;
+            document.getElementById("hid-igv").value = igv.toFixed(2);
+            document.getElementById("lbl-total").innerText = `S/. ${total.toFixed(2)}`;
+            document.getElementById("hid-total").value = total.toFixed(2);
+            calcularVueltoTiempoReal();
+        }
+
+        function calcularVueltoTiempoReal() {
+            const total = parseFloat(document.getElementById("hid-total").value) || 0;
+            const recibido = parseFloat(document.getElementById("num-monto-recibido").value) || 0;
+            const vuelto = recibido - total;
+            const lbl = document.getElementById("lbl-vuelto");
+            const hidVuelto = document.getElementById("hid-vuelto");
+
+            if (vuelto < 0) { lbl.innerText = "Recibido Insuficiente"; lbl.style.color = "#ef4444"; hidVuelto.value = "0.00"; }
+            else { lbl.innerText = `S/. ${vuelto.toFixed(2)}`; lbl.style.color = "#f59e0b"; hidVuelto.value = vuelto.toFixed(2); }
+        }
+
+        function evaluarTipoComprobante() {
+            const sel = document.getElementById("sel-tipo-comprobante");
+            const nombreComp = sel.options[sel.selectedIndex].getAttribute("data-nombre");
+            if (nombreComp !== "BOLETA_SIMPLE" && document.getElementById("txt-documento-cliente").value === "00000000") {
+                document.getElementById("txt-documento-cliente").value = "";
+                document.getElementById("lbl-nombre-cliente").innerText = "Requerido para este comprobante";
+                document.getElementById("lbl-nombre-cliente").style.color = "#ef4444";
+            }
+        }
+
+        function prepararDetallesAntesDeEnviar(event) {
+            if (carrito.length === 0) {
+                event.preventDefault(); alert("La canasta de ítems está vacía."); return;
+            }
+            const total = parseFloat(document.getElementById("hid-total").value) || 0;
+            const recibido = parseFloat(document.getElementById("num-monto-recibido").value) || 0;
+            if (recibido < total) {
+                event.preventDefault(); alert("El monto recibido no cubre el total."); return;
+            }
+
+            const contenedor = document.getElementById("contenedor-detalles-ocultos");
+            contenedor.innerHTML = "";
+
+            carrito.forEach((item, index) => {
+                contenedor.innerHTML += `
+                    <input type="hidden" name="detalles[${index}].producto.idProducto" value="${item.idProducto}" />
+                    <input type="hidden" name="detalles[${index}].cantidad" value="${item.cantidad}" />
+                    <input type="hidden" name="detalles[${index}].precioUnitario" value="${item.precio}" />
+                    <input type="hidden" name="detalles[${index}].subtotal" value="${(item.precio * item.cantidad).toFixed(2)}" />
+                `;
+            });
         }
     </script>
 </th:block>
-
 </body>
 </html>

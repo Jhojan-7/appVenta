@@ -3,6 +3,7 @@ package pe.edu.unasam.salesapp.services.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
+import org.springframework.transaction.annotation.Transactional;
 import pe.edu.unasam.salesapp.entities.Producto;
 import pe.edu.unasam.salesapp.repository.CalidadRepository;
 import pe.edu.unasam.salesapp.repository.CategoriaRepository;
@@ -97,5 +98,19 @@ public class ProductoServiceImpl implements ProductoService {
     private String generarCodigo() {
         int siguiente = productoRepository.findAll().size() + 1;
         return String.format("P%04d", siguiente);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Producto> buscarPorNombreOCodigo(String term) {
+        // Ejecuta la consulta personalizada JPQL evitando errores por nombres largos de Hibernate
+        return productoRepository.buscarPorCodigoONombre(term);
+    }
+
+
+    @Override
+    public Producto guardar(Producto producto) {
+        return productoRepository.save(producto);
     }
 }
