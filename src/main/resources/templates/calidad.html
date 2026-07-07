@@ -23,7 +23,6 @@
                 <p>Define los niveles de gama para los productos</p>
             </div>
         </header>
-
         <section class="filaEstadisticas" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
             <div class="tarjetaEstadistica">
                 <div class="iconoEstadistica morado">⭐</div>
@@ -40,9 +39,7 @@
                 </div>
             </div>
         </section>
-
         <section class="panel">
-
             <div class="seccionPanel">
                 <div class="tituloSeccion">Datos del registro</div>
                 <form id="formCalidad"
@@ -62,7 +59,6 @@
                     </div>
                 </form>
             </div>
-
             <div class="seccionPanel">
                 <div class="barraAcciones">
                     <a class="btn btn-primary" th:href="@{/calidad_productos}">
@@ -80,7 +76,6 @@
                     </a>
                 </div>
             </div>
-
             <div class="seccionPanel">
                 <div class="barraBusqueda">
                     <div class="envueltoBusqueda">
@@ -91,7 +86,6 @@
                     </span>
                 </div>
             </div>
-
             <div class="seccionPanel" style="padding:0">
                 <div class="envueltoTabla">
                     <table id="tablaPrincipal">
@@ -142,7 +136,6 @@
                     </table>
                 </div>
             </div>
-
             <div class="seccionPanel">
                 <footer class="pista">
                     Doble clic sobre una fila para cargar y editar.
@@ -151,7 +144,6 @@
         </section>
     </div>
 </th:block>
-
 <th:block id="js-extra">
     <script th:src="@{/js/principal.js}"></script>
     <script th:src="@{/js/calidad.js}"></script>

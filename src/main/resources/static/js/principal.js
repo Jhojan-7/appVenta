@@ -1,5 +1,5 @@
 /* ==========================================================
-   app.js
+   principal.js
    Utilidades compartidas para todos los módulos del sistema.
    ========================================================== */
 

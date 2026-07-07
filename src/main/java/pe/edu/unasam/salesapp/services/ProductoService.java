@@ -1,15 +1,15 @@
 package pe.edu.unasam.salesapp.services;
 
+import org.springframework.ui.Model;
 import pe.edu.unasam.salesapp.entities.Producto;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface ProductoService {
-
     List<Producto> listarTodos();
-
     Optional<Producto> buscarPorId(String id);
-
-    Producto guardar(Producto producto);
+    void poblarModelFormulario(Model model, Producto producto, String idEditando);
+    ResultadoOperacion registrar(Producto producto);
+    ResultadoOperacion actualizar(String id, Producto producto);
 }
