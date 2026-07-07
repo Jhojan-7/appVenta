@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tipo de Comprobante</title>
+</head>
+<body>
+
+<div th:replace="~{plantillaDueno :: layout('Tipo de Comprobante', 'tipoComprobante', ~{::link}, ~{::section}, ~{::script})}">
+
+    <link rel="stylesheet" th:href="@{/css/tipoComprobantes.css}">
+
+    <section>
+        <div class="dashboard-wrapper">
+
+            <div class="header-panel">
+                <div class="brand-icon">📄</div>
+                <div class="brand-text">
+                    <h2>Tipo de Comprobante</h2>
+                    <p>Define los niveles de gama para los productos</p>
+                </div>
+            </div>
+
+            <div class="cards-container">
+                <div class="stat-card">
+                    <span class="card-icon-bg">⭐</span>
+                    <div>
+                        <strong style="display:block; font-size:18px;" th:text="${totalTipos}">0</strong>
+                        <span style="font-size:12px; color:#64748b;">Total niveles</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="card-icon-bg">📦</span>
+                    <div>
+                        <strong style="display:block; font-size:18px;" th:text="${totalVentas}">0</strong>
+                        <span style="font-size:12px; color:#64748b;">Con productos</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content-card">
+                <div class="card-body">
+                    <div class="section-label">DATOS DEL REGISTRO</div>
+
+                    <form id="formComprobante">
+                        <input type="hidden" id="idTipoComprobante">
+
+                        <div class="form-group">
+                            <label for="descripcion">Descripción</label>
+                            <input type="text" id="descripcion" class="form-control" placeholder="Ej: Gama Alta" required>
+                        </div>
+
+                        <div class="actions-row">
+                            <button type="button" id="btnNuevo" class="btn btn-blue">Nuevo</button>
+                            <button type="submit" id="btnGuardar" class="btn btn-green">Guardar</button>
+                            <button type="button" id="btnCancelar" class="btn btn-cancel">Cancelar</button>
+                        </div>
+                    </form>
+
+                    <div class="search-flex">
+                        <input type="text" id="buscarComprobante" class="search-bar" placeholder="Buscar nivel de calidad...">
+                        <span style="font-size: 13px; color: #64748b;" th:text="${totalTipos} + ' registro(s)'">0 registro(s)</span>
+                    </div>
+
+                    <table class="custom-table" id="tablaDatos">
+                        <thead>
+                        <tr>
+                            <th style="width: 8%">#</th>
+                            <th style="width: 62%">Descripción</th>
+                            <th style="width: 30%">Productos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="tc, item : ${comprobantes}" th:data-id="${tc.idTipoComprobante}">
+                            <td th:text="${item.count}">1</td>
+                            <td th:text="${tc.descripcion}">Boleta</td>
+                            <td th:text="${tc.cantidadVentas}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tip-footer">
+                    Doble clic sobre una fila para cargar y editar.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script th:src="@{/js/tipoComprobantes.js}"></script>
+
+</div>
+
+</body>
+</html>
