@@ -36,6 +36,7 @@
 }
 
 .prov-search-form {
+    width: 100%;
     max-width: 360px;
 }
 
@@ -45,5 +46,8 @@
     }
     .prov-table-wrapper {
         overflow-x: auto;
+    }
+    .prov-search-form {
+        max-width: 100%;
     }
 }
