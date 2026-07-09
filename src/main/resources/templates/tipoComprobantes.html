@@ -17,7 +17,7 @@
                 <div class="brand-icon">📄</div>
                 <div class="brand-text">
                     <h2>Tipo de Comprobante</h2>
-                    <p>Define los niveles de gama para los productos</p>
+                    <p>Define los tipos de comprobantes</p>
                 </div>
             </div>
 
@@ -46,8 +46,8 @@
                         <input type="hidden" id="idTipoComprobante">
 
                         <div class="form-group">
-                            <label for="descripcion">Descripción</label>
-                            <input type="text" id="descripcion" class="form-control" placeholder="Ej: Gama Alta" required>
+                            <label for="nombre">Descripción</label>
+                            <input type="text" id="nombre" class="form-control" placeholder="Ej: Boleta" required>
                         </div>
 
                         <div class="actions-row">
@@ -58,7 +58,7 @@
                     </form>
 
                     <div class="search-flex">
-                        <input type="text" id="buscarComprobante" class="search-bar" placeholder="Buscar nivel de calidad...">
+                        <input type="text" id="buscarComprobante" class="search-bar" placeholder="Buscar comprobantes...">
                         <span style="font-size: 13px; color: #64748b;" th:text="${totalTipos} + ' registro(s)'">0 registro(s)</span>
                     </div>
 

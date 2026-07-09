@@ -77,7 +77,7 @@
                     <tbody>
                     <tr th:each="mp, item : ${metodos}" th:data-id="${mp.idMetodoPago}">
                         <td th:text="${item.count}">1</td>
-                        <td th:text="${mp.nombre}">Efectivo</td>
+                        <td th:text="${mp.descripcion}">Efectivo</td>
                         <td th:text="${mp.cantidadVentas}">0</td>
                     </tr>
                     </tbody>

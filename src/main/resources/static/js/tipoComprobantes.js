@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("formComprobante");
     const idInput = document.getElementById("idTipoComprobante");
-    const descInput = document.getElementById("descripcion");
+    const descInput = document.getElementById("nombre");
     const btnNuevo = document.getElementById("btnNuevo");
     const btnCancelar = document.getElementById("btnCancelar");
     const buscarInput = document.getElementById("buscarComprobante");
@@ -20,15 +20,15 @@ document.addEventListener("DOMContentLoaded", () => {
     form.addEventListener("submit", (e) => {
         e.preventDefault();
 
-        const descripcion = descInput.value.trim();
-        if (!descripcion) {
+        const nombre = descInput.value.trim();
+        if (!nombre) {
             alert("La descripción no puede estar vacía.");
             return;
         }
 
         const payload = {
             idTipoComprobante: idInput.value ? parseInt(idInput.value) : null,
-            descripcion: descripcion
+            nombre: nombre
         };
 
         fetch("/tipo-comprobantes/guardar", {
@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
             })
             .then(data => {
                 idInput.value = data.idTipoComprobante;
-                descInput.value = data.descripcion;
+                descInput.value = data.nombre;
                 descInput.focus();
             })
             .catch(err => console.error("No se pudo cargar la entidad:", err));

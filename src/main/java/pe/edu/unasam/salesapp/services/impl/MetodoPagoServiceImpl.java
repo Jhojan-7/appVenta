@@ -26,8 +26,7 @@ public class MetodoPagoServiceImpl implements MetodoPagoService {
         for (Object[] result : results) {
             MetodoPago mp = new MetodoPago();
             mp.setIdMetodoPago((Integer) result[0]);
-            mp.setNombre((String) result[1]);
-
+            mp.setDescripcion((String) result[1]);
             Number count = (Number) result[2];
             mp.setCantidadVentas(count != null ? count.longValue() : 0L);
 

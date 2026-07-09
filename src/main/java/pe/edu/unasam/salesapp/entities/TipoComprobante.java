@@ -17,10 +17,10 @@ public class TipoComprobante {
     @Column(name = "id_tipo_comprobante")
     private Integer idTipoComprobante;
 
-    @Column(name = "descripcion", nullable = false, length = 60)
-    private String nombre; // Ejemplo: "Boleta Simple (Anónima)", "Boleta Nominativa", "Factura"
     @NotBlank(message = "La descripción es obligatoria")
     @Size(max = 60, message = "La descripción no puede superar los 60 caracteres")
+    @Column(name = "descripcion", nullable = false, length = 60)
+    private String nombre; // Ejemplo: "Boleta Simple (Anónima)", "Boleta Nominativa", "Factura"
 
     // Campo auxiliar para mostrar las ventas calculadas en la vista (no se persiste)
     @Transient
