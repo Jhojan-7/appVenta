@@ -17,6 +17,44 @@
                 box-shadow: 0 2px 4px rgba(0,0,0,0.08);
                 margin-bottom: 20px;
             }
+
+
+
+            /* Estilos específicos para la tarjeta de Procesar Venta */
+            .cardProcesar {
+                background: #1e293b;
+                color: white;
+                padding: 25px;
+                border-radius: 10px;
+                box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+                margin-bottom: 20px;
+            }
+
+            /* Estilos específicos para el botón principal */
+            .btn-procesar {
+                width: 100%;
+                padding: 16px;
+                background: #10b981;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                font-size: 16px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: background 0.2s, transform 0.1s;
+                letter-spacing: 0.5px;
+            }
+
+            .btn-procesar:hover {
+                background: #059669;
+            }
+
+            .btn-procesar:active {
+                transform: scale(0.98);
+            }
+
+
+
             .search-box { position: relative; width: 100%; }
             .search-results {
                 position: absolute; background: white; border: 1px solid #cbd5e1;
@@ -135,7 +173,7 @@
                     </div>
                 </div>
 
-                <div class="card" style="background: #1e293b; color: white;">
+                <div class="cardProcesar" style="background: #1e293b; color: white;">
                     <h3 style="color: white; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 10px;">Resumen Económico</h3>
 
                     <div class="resumen-vertical">
@@ -169,7 +207,7 @@
                         <input type="hidden" name="vuelto" id="hid-vuelto" />
                     </div>
 
-                    <button type="submit" class="btn-submit" onclick="prepararDetallesAntesDeEnviar(event)">PROCESAR Y EMITIR VENTA</button>
+                    <button type="submit" class="btn-procesar" onclick="prepararDetallesAntesDeEnviar(event)">PROCESAR Y EMITIR VENTA</button>
                 </div>
             </div>
 

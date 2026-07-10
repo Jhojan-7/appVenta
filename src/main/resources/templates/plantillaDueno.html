@@ -57,9 +57,9 @@
                     <img th:src="@{/img/transaccion.png}" alt="Transacciones" class="menu-icon"> Transacciones <img th:src="@{/img/flecha-nav.png}" class="caret-icon">
                 </a>
                 <ul class="submenu">
-                    <li><a th:href="@{/ventas}">Ventas</a></li>
-                    <li><a th:href="@{/transacciones/movimientos}">Movimiento de Caja</a></li>
                     <li><a th:href="@{/transacciones/control-caja}">Control de Turno</a></li>
+                    <li><a th:href="@{/transacciones/movimientos}">Movimiento de Caja</a></li>
+                    <li><a th:href="@{/ventas}">Ventas</a></li>
                     <li><a th:href="@{/compras}">Compras</a></li>
                 </ul>
             </li>
@@ -143,6 +143,16 @@
 
 <script th:src="@{/js/dashboardDueno.js}"></script>
 <th:block th:replace="${jsDinamico}"></th:block>
+
+<script>
+    // Inicia un reloj que envía un "latido" silencioso cada 3 segundos
+    setInterval(() => {
+        // Al quitar el "method: POST", se envía como GET y Spring Security lo deja pasar
+        fetch('/api/sistema/ping').catch(error => {
+            // Ignoramos errores si el servidor ya se apagó
+        });
+    }, 3000);
+</script>
 
 </body>
 </html>
