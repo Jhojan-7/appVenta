@@ -6,9 +6,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.unasam.salesapp.entities.MovimientoCaja;
 import pe.edu.unasam.salesapp.entities.TurnoCaja;
-import pe.edu.unasam.salesapp.services.CajaService;
-import pe.edu.unasam.salesapp.services.MovimientoCajaService;
-import pe.edu.unasam.salesapp.services.TurnoCajaService;
+import pe.edu.unasam.salesapp.entities.Venta;
+import pe.edu.unasam.salesapp.services.*;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -26,6 +25,8 @@ public class CajaController {
 
     @Autowired
     private MovimientoCajaService movimientoCajaService;
+    @Autowired private TipoComprobanteService tipoComprobanteService;
+    @Autowired private MetodoPagoService metodoPagoService;
 
     // 1. RUTA PARA EL PANEL DE VENTAS (ventas.html)
     @GetMapping("/ventas")
@@ -37,10 +38,17 @@ public class CajaController {
             return "redirect:/transacciones/control-caja?error=Debe+aperturar+caja+antes+de+vender";
         }
 
+        if (!model.containsAttribute("venta")) {
+            model.addAttribute("venta", new Venta());
+        }
+        model.addAttribute("tiposComprobante", tipoComprobanteService.listarTodos());
+        model.addAttribute("metodosPago", metodoPagoService.listarTodos());
         model.addAttribute("turnoActivo", turnoOpt.get());
         // Aquí inyectarías tus productos cargados de la BD en el futuro
         return "ventas"; // Renderiza src/main/resources/templates/ventas.html
     }
+
+
 
     // 2. RUTA PARA MOVIMIENTOS EXTRAORDINARIOS (movimientos.html)
     @GetMapping("/movimientos")
