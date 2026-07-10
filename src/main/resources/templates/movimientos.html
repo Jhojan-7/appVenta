@@ -11,7 +11,7 @@
 <div th:fragment="contenidoLocal">
     <div class="main-content" style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; padding: 0;">
 
-        <div class="card">
+        <div class="card-movimiento">
             <h3>Registrar Flujo Extraordinario</h3>
             <form th:action="@{/transacciones/movimientos/guardar}" th:object="${nuevoMovimiento}" method="POST" style="margin-top: 15px;">
                 <div class="form-group" style="margin-bottom: 15px;">
@@ -35,7 +35,7 @@
             </form>
         </div>
 
-        <div class="card">
+        <div class="card-movimiento">
             <h3>Historial de Movimientos de la Sesión</h3>
             <div class="table-responsive" style="margin-top: 15px; overflow-x: auto;">
                 <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">

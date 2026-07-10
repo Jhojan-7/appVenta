@@ -7,14 +7,12 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.edu.unasam.salesapp.entities.Producto;
+import pe.edu.unasam.salesapp.entities.TurnoCaja;
 import pe.edu.unasam.salesapp.entities.Venta;
-import pe.edu.unasam.salesapp.services.ClientesService;
-import pe.edu.unasam.salesapp.services.MetodoPagoService;
-import pe.edu.unasam.salesapp.services.ProductoService;
-import pe.edu.unasam.salesapp.services.TipoComprobanteService;
-import pe.edu.unasam.salesapp.services.VentaService;
+import pe.edu.unasam.salesapp.services.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/ventas")
@@ -25,15 +23,37 @@ public class VentaController {
     @Autowired private ProductoService productoService;
     @Autowired private ClientesService clientesService;
     @Autowired private VentaService ventaService;
+    @Autowired
+    private TurnoCajaService turnoCajaService;
 
     @GetMapping
+
+
     public String mostrarModuloVentas(Model model) {
+
+        Optional<TurnoCaja> turnoOpt = turnoCajaService.obtenerTurnoActivo();
+
+        // Regla de negocio: Si no hay caja abierta, lo mandamos al control de turnos obligatoriamente
+        if (turnoOpt.isEmpty()) {
+            return "redirect:/transacciones/control-caja?error=Debe+aperturar+caja+antes+de+vender";
+        }
+
+
         if (!model.containsAttribute("venta")) {
             model.addAttribute("venta", new Venta());
         }
         model.addAttribute("tiposComprobante", tipoComprobanteService.listarTodos());
         model.addAttribute("metodosPago", metodoPagoService.listarTodos());
+        model.addAttribute("turnoActivo", turnoOpt.get());
+        
         return "ventas";
+
+
+
+
+
+
+
     }
 
     @GetMapping("/api/productos/buscar")

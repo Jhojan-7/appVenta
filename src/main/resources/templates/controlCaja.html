@@ -10,6 +10,7 @@
 
 <div th:fragment="contenidoLocal">
     <section id="view-gestion-caja" class="content-section">
+
         <div class="caja-header" style="margin-bottom: 20px;">
             <h1>🏦 Gestión de Turnos y Arqueo de Caja</h1>
         </div>
@@ -20,7 +21,7 @@
 
         <div class="grid-layout-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
 
-            <div class="card" id="box-open-card" th:if="${cajaBloqueada}">
+            <div class="card-control" id="box-open-card" th:if="${cajaBloqueada}">
                 <h3>Aperturar Turno de Caja</h3>
                 <form th:action="@{/transacciones/caja/aperturar}" method="POST" style="margin-top: 15px;">
                     <div class="form-group" style="margin-bottom: 15px;">
@@ -44,7 +45,7 @@
                 </form>
             </div>
 
-            <div class="card" id="box-close-card" th:if="${!cajaBloqueada && turnoActivo != null}">
+            <div class="card-control" id="box-close-card" th:if="${!cajaBloqueada && turnoActivo != null}">
                 <h3>Cierre de Caja y Arqueo de Ley</h3>
 
                 <div class="session-info-live" style="background: #f8fafc; padding:15px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:15px;">
