@@ -52,7 +52,6 @@ function dibujarGraficoBarrasSVG(svgId, ventasData) {
     svg.innerHTML = html;
 }
 
-
 /**
  * Exporta los datos actuales a PDF respetando los filtros seleccionados
  */

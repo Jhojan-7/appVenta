@@ -15,6 +15,10 @@
 
 <div id="contenido-principal" class="pc">
 
+    <div th:if="${retornarVentas}" class="alert" style="background-color: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; display: flex; font-weight: bold; margin-bottom: 15px;">
+        🛒 Modo Venta Activo: Registre el documento del cliente para continuar con el cobro. Sus productos están guardados.
+    </div>
+
     <div class="pc-stats">
         <div class="stat"><p>Total Clientes</p><p th:text="${stats['total']}">0</p></div>
         <div class="stat"><p>Personas Naturales</p><p th:text="${stats['naturales']}">0</p></div>
@@ -32,6 +36,9 @@
             <div th:if="${!modoEdicion}">
                 <div class="step-lbl"><span class="sbadge">1</span> Validar DNI / RUC</div>
                 <form th:action="@{/clientes/validar}" th:object="${clienteForm}" method="POST" class="irow">
+
+                    <input type="hidden" name="retornarVentas" th:value="${retornarVentas}">
+
                     <div class="fg">
                         <label for="r-dni">DNI (8 díg.) o RUC (11 díg.)</label>
                         <input type="text" th:field="*{numeroDoc}" id="r-dni" placeholder="Ej: 12345678" maxlength="11" required>
@@ -48,6 +55,8 @@
                     <input type="hidden" th:field="*{idCliente}">
                     <input type="hidden" th:field="*{numeroDoc}">
                     <input type="hidden" name="modoEdicion" th:value="${modoEdicion}">
+
+                    <input type="hidden" name="retornarVentas" th:value="${retornarVentas}">
 
                     <div class="fg">
                         <label for="r-doc-info">Documento en proceso:</label>
@@ -88,7 +97,10 @@
 
                     <div class="btn-row">
                         <button type="submit" class="btn btn-p btn-sm" th:text="${modoEdicion} ? 'Actualizar' : 'Guardar'"></button>
-                        <a th:href="@{/clientes}" class="btn btn-sm">Cancelar / Limpiar</a>
+
+                        <a th:href="${retornarVentas != null and retornarVentas} ? @{/ventas} : @{/clientes}"
+                           class="btn btn-sm"
+                           th:text="${retornarVentas != null and retornarVentas} ? 'Cancelar y volver a Ventas' : 'Cancelar / Limpiar'"></a>
                     </div>
                 </form>
             </div>

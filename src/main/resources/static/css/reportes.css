@@ -87,6 +87,17 @@
     align-items: center;
 }
 
+/* --- Títulos de Sección (Agregado para separar bloques) --- */
+.section-title {
+    font-size: 18px;
+    color: #2c3e50;
+    margin-top: 10px;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 8px;
+    font-weight: bold;
+}
+
 /* --- Tarjetas KPI (Indicadores Clave) --- */
 .kpi-container {
     display: grid;
@@ -101,7 +112,6 @@
     border-radius: 8px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
     border-top: 4px solid #ccc;
-    /* El color se sobreescribe en el HTML */
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -129,11 +139,9 @@
 .charts-container {
     display: grid;
     grid-template-columns: 2fr 1fr;
-    /* El de barras es más ancho que el circular */
     gap: 20px;
     margin-bottom: 30px;
     min-width: 0;
-    /* Previene desbordamiento en Flex/Grid */
 }
 
 .chart-box {
@@ -221,7 +229,6 @@
     background-color: #fbfcff;
 }
 
-/* Estilo para la barra de scroll de la tabla */
 .table-scroll-wrapper::-webkit-scrollbar {
     width: 8px;
 }
@@ -250,10 +257,8 @@
 
 .btn-export:active {
     transform: scale(0.96);
-    /* Pequeño efecto al hacer clic */
 }
 
-/* Botón PDF (Rojo) */
 .btn-pdf {
     background-color: #e74c3c;
 }
@@ -262,7 +267,6 @@
     background-color: #c0392b;
 }
 
-/* Botón Excel (Verde) */
 .btn-excel {
     background-color: #2ecc71;
 }

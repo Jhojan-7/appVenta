@@ -6,7 +6,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.unasam.salesapp.entities.MovimientoCaja;
 import pe.edu.unasam.salesapp.entities.TurnoCaja;
-import pe.edu.unasam.salesapp.entities.Venta;
 import pe.edu.unasam.salesapp.services.*;
 
 import java.math.BigDecimal;
@@ -25,32 +24,8 @@ public class CajaController {
 
     @Autowired
     private MovimientoCajaService movimientoCajaService;
-    @Autowired private TipoComprobanteService tipoComprobanteService;
-    @Autowired private MetodoPagoService metodoPagoService;
 
-    // 1. RUTA PARA EL PANEL DE VENTAS (ventas.html)
-    @GetMapping("/ventas")
-    public String mostrarPanelVentas(Model model) {
-        Optional<TurnoCaja> turnoOpt = turnoCajaService.obtenerTurnoActivo();
-
-        // Regla de negocio: Si no hay caja abierta, lo mandamos al control de turnos obligatoriamente
-        if (turnoOpt.isEmpty()) {
-            return "redirect:/transacciones/control-caja?error=Debe+aperturar+caja+antes+de+vender";
-        }
-
-        if (!model.containsAttribute("venta")) {
-            model.addAttribute("venta", new Venta());
-        }
-        model.addAttribute("tiposComprobante", tipoComprobanteService.listarTodos());
-        model.addAttribute("metodosPago", metodoPagoService.listarTodos());
-        model.addAttribute("turnoActivo", turnoOpt.get());
-        // Aquí inyectarías tus productos cargados de la BD en el futuro
-        return "ventas"; // Renderiza src/main/resources/templates/ventas.html
-    }
-
-
-
-    // 2. RUTA PARA MOVIMIENTOS EXTRAORDINARIOS (movimientos.html)
+    // 1. RUTA PARA MOVIMIENTOS EXTRAORDINARIOS (movimientos.html)
     @GetMapping("/movimientos")
     public String mostrarMovimientosCaja(Model model) {
         Optional<TurnoCaja> turnoOpt = turnoCajaService.obtenerTurnoActivo();
@@ -58,19 +33,21 @@ public class CajaController {
         if (turnoOpt.isPresent()) {
             TurnoCaja turnoActivo = turnoOpt.get();
             model.addAttribute("turnoActivo", turnoActivo);
+
+            // NUEVO: Enviamos el saldo actual para que JavaScript lo conozca
+            model.addAttribute("saldoActual", turnoActivo.getMontoFinalSistema());
+
             model.addAttribute("listaMovimientos",
                     movimientoCajaService.listarMovimientosPorTurno(turnoActivo.getIdTurnosCaja()));
         } else {
-            model.addAttribute("listaMovimientos", new ArrayList<>());
             return "redirect:/transacciones/control-caja?error=Requiere+turno+activo";
         }
 
-        // Mandamos el objeto vacío para el formulario th:object
         model.addAttribute("nuevoMovimiento", new MovimientoCaja());
-        return "movimientos"; // Renderiza src/main/resources/templates/movimientos.html
+        return "movimientos";
     }
 
-    // 3. RUTA PARA CONTROL DE TURNO, APERTURA Y ARQUEO (controlCaja.html)
+    // 2. RUTA PARA CONTROL DE TURNO, APERTURA Y ARQUEO (controlCaja.html)
     @GetMapping("/control-caja")
     public String mostrarControlCaja(@RequestParam(value = "error", required = false) String error, Model model) {
         Optional<TurnoCaja> turnoOpt = turnoCajaService.obtenerTurnoActivo();
@@ -93,27 +70,32 @@ public class CajaController {
 
     // --- ACCIONES FORMULARIOS (POST) ---
 
-    // Cambia esto en los métodos POST de tu CajaController:
     @PostMapping("/caja/aperturar")
     public String abrirCaja(@RequestParam("idCaja") Integer idCaja,
-                            @RequestParam("montoInicial") BigDecimal montoInicial) { // Cambiado a BigDecimal
-        turnoCajaService.aperturarTurno(idCaja, montoInicial, 1);
-        return "redirect:/transacciones/ventas";
+                            @RequestParam("montoInicial") BigDecimal montoInicial) {
+        turnoCajaService.aperturarTurno(idCaja, montoInicial, 2);
+        // REDIRECCIÓN CORREGIDA: Apunta a tu VentaController principal
+        return "redirect:/ventas";
     }
 
     @PostMapping("/caja/cerrar")
-    public String cerrarCaja(@RequestParam("montoFisico") BigDecimal montoFisico) { // Cambiado a BigDecimal
+    public String cerrarCaja(@RequestParam("montoFisico") BigDecimal montoFisico) {
         turnoCajaService.cerrarTurno(montoFisico, null);
         return "redirect:/transacciones/control-caja";
     }
 
+    // NUEVO POSTMAPPING PARA GUARDAR CON TRY-CATCH
     @PostMapping("/movimientos/guardar")
-    public String guardarMovimiento(@ModelAttribute("nuevoMovimiento") MovimientoCaja movimiento) {
-        movimientoCajaService.registrarMovimiento(movimiento);
+    public String guardarMovimiento(@ModelAttribute("nuevoMovimiento") MovimientoCaja movimiento,
+                                    org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        try {
+            movimientoCajaService.registrarMovimiento(movimiento);
+            redirectAttributes.addFlashAttribute("mensajeExito", "Movimiento de caja registrado correctamente.");
+        } catch (RuntimeException e) {
+            // Si el servicio detecta saldo insuficiente, atrapamos el error aquí:
+            redirectAttributes.addFlashAttribute("mensajeError", e.getMessage());
+        }
         return "redirect:/transacciones/movimientos";
     }
-
-
-
 
 }

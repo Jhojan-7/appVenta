@@ -8,25 +8,25 @@
 </head>
 <body>
 
-<div th:fragment="contenidoLocal">
+<th:block th:fragment="contenidoLocal">
     <section id="view-gestion-caja" class="content-section">
 
-        <div class="caja-header" style="margin-bottom: 20px;">
+        <div class="caja-header">
             <h1>🏦 Gestión de Turnos y Arqueo de Caja</h1>
         </div>
 
-        <div th:if="${mensajeError}" class="alert alert-danger" style="background-color: #fee2e2; color: #dc2626; padding: 12px; border-radius: 6px; margin-bottom: 20px;">
+        <div th:if="${mensajeError}" class="alert alert-danger mensaje-error-caja">
             ⚠️ <span th:text="${mensajeError}">Error</span>
         </div>
 
-        <div class="grid-layout-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+        <div class="grid-layout-2">
 
             <div class="card-control" id="box-open-card" th:if="${cajaBloqueada}">
                 <h3>Aperturar Turno de Caja</h3>
-                <form th:action="@{/transacciones/caja/aperturar}" method="POST" style="margin-top: 15px;">
-                    <div class="form-group" style="margin-bottom: 15px;">
+                <form th:action="@{/transacciones/caja/aperturar}" method="POST" class="form-caja">
+                    <div class="form-group">
                         <label>Seleccionar Caja Física</label>
-                        <select name="idCaja" class="form-control" style="width:100%; padding:8px;" required>
+                        <select name="idCaja" class="form-control" required>
                             <option th:each="caja : ${listaCajas}"
                                     th:value="${caja.idCaja}"
                                     th:text="${caja.nombre + ' - N° ' + caja.numero}">
@@ -34,12 +34,12 @@
                         </select>
                     </div>
 
-                    <div class="form-group" style="margin-bottom: 15px;">
+                    <div class="form-group">
                         <label>Monto Inicial de Apertura (Base) S/.</label>
-                        <input type="number" name="montoInicial" class="form-control" value="100.00" step="0.01" style="width:100%; padding:8px;" required>
+                        <input type="number" name="montoInicial" class="form-control" value="100.00" step="0.01" required>
                     </div>
 
-                    <button type="submit" class="btn btn-success" style="width:100%; padding:10px; font-weight:bold; cursor:pointer;">
+                    <button type="submit" class="btn btn-success btn-full">
                         🔓 Aperturar Caja y Habilitar Sistema
                     </button>
                 </form>
@@ -48,30 +48,30 @@
             <div class="card-control" id="box-close-card" th:if="${!cajaBloqueada && turnoActivo != null}">
                 <h3>Cierre de Caja y Arqueo de Ley</h3>
 
-                <div class="session-info-live" style="background: #f8fafc; padding:15px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:15px;">
+                <div class="session-info-live">
                     <p><strong>Caja Física:</strong> <span th:text="${turnoActivo?.caja?.nombre != null ? turnoActivo.caja.nombre : 'No asignada'}">Caja Principal</span></p>
                     <p><strong>Hora Apertura:</strong> <span th:text="${turnoActivo?.fechaApertura != null ? #temporals.format(turnoActivo.fechaApertura, 'dd/MM/yyyy HH:mm') : '---'}">14:30 PM</span></p>
                     <p><strong>Monto Inicial (Base):</strong> <span th:text="${turnoActivo?.montoInicial != null ? 'S/. ' + turnoActivo.montoInicial : 'S/. 0.00'}">S/. 100.00</span></p>
-                    <hr style="margin: 10px 0; border-top: 1px solid #cbd5e1;">
-                    <p style="font-size: 16px;">
+                    <hr class="separador-info">
+                    <p class="total-ventas">
                         <strong>Ventas Acumuladas en Sistema:</strong>
-                        <span class="text-primary font-weight-bold" th:text="${turnoActivo?.montoFinalSistema != null ? 'S/. ' + turnoActivo.montoFinalSistema : 'S/. 0.00'}" style="color:#3b82f6; font-weight:bold;">S/. 0.00</span>
+                        <span class="monto-destacado" th:text="${turnoActivo?.montoFinalSistema != null ? 'S/. ' + turnoActivo.montoFinalSistema : 'S/. 0.00'}">S/. 0.00</span>
                     </p>
                 </div>
 
                 <form th:action="@{/transacciones/caja/cerrar}" method="POST">
-                    <div class="form-group" style="margin-bottom:15px;">
-                        <label class="text-danger" style="color:#ef4444; font-weight:600;">Monto Físico Real Encontrado (Efectivo en gaveta) S/.</label>
+                    <div class="form-group">
+                        <label class="label-danger">Monto Físico Real Encontrado (Efectivo en gaveta) S/.</label>
                         <input type="number" id="cierre-monto-fisico" name="montoFisico" class="form-control" step="0.01" required
                                th:oninput="'calculateArqueoDifference(' + ${turnoActivo.montoFinalSistema} + ')'" placeholder="Ingrese el conteo manual...">
                     </div>
 
-                    <div class="form-group" style="margin-bottom:15px;">
+                    <div class="form-group">
                         <label>Diferencia de Arqueo (Descuadre)</label>
-                        <input type="text" id="cierre-diferencia" class="form-control font-weight-bold" value="S/. 0.00" readonly style="background: #f1f5f9; font-weight:bold;">
+                        <input type="text" id="cierre-diferencia" class="form-control input-readonly" value="S/. 0.00" readonly>
                     </div>
 
-                    <button type="submit" class="btn btn-danger" style="width:100%; padding:10px; font-weight:bold; cursor:pointer;">
+                    <button type="submit" class="btn btn-danger btn-full">
                         🔒 Procesar Arqueo y Cerrar Caja
                     </button>
                 </form>
@@ -79,30 +79,10 @@
 
         </div>
     </section>
-</div>
+</th:block>
 
 <th:block th:fragment="jsLocal">
-    <script>
-        function calculateArqueoDifference(montoEsperado) {
-            const fisicoInput = document.getElementById('cierre-monto-fisico');
-            const diferenciaInput = document.getElementById('cierre-diferencia');
-
-            if (!fisicoInput || !diferenciaInput) return;
-
-            const fisico = parseFloat(fisicoInput.value) || 0;
-            const diferencia = fisico - parseFloat(montoEsperado);
-
-            diferenciaInput.value = "S/. " + diferencia.toFixed(2);
-
-            if (diferencia < 0) {
-                diferenciaInput.style.color = '#dc2626'; // Rojo si falta
-            } else if (diferencia > 0) {
-                diferenciaInput.style.color = '#f59e0b'; // Ámbar si sobra
-            } else {
-                diferenciaInput.style.color = '#10b981'; // Verde si está exacto
-            }
-        }
-    </script>
+    <script th:src="@{/js/control-caja.js}"></script>
 </th:block>
 
 </body>

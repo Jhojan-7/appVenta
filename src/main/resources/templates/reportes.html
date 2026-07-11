@@ -22,7 +22,6 @@
         </div>
 
         <div style="display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap;">
-
             <div class="filter-group">
                 <form th:action="@{/reportes}" method="get" id="formReporte" style="display: flex; gap: 10px;">
                     <select id="filtroPeriodo" name="periodo" class="filter-select" onchange="mostrarFechasPersonalizadas()">
@@ -47,15 +46,19 @@
                 <button type="button" class="btn-export btn-pdf" onclick="exportarPDF()">Exportar PDF</button>
                 <button type="button" class="btn-export btn-excel" onclick="exportarExcel()">Exportar Excel</button>
             </div>
-
         </div>
     </div>
 
+    <!-- Alerta Global de Inventario -->
     <div class="alert-banner" th:if="${mostrarAlerta}">
         <strong>Alerta de bajo stock: </strong>
         <span th:text="${cantidadAlertas} + ' producto(s) requiere(n) atención'"></span>
     </div>
 
+    <!-- ========================================== -->
+    <!-- 1. RESUMEN GENERAL (KPIs)                  -->
+    <!-- ========================================== -->
+    <h2 class="section-title">Resumen General</h2>
     <div class="kpi-container">
         <div class="kpi-card" style="border-top-color: #3498db;">
             <h3 style="font-size: 14px;">Ventas</h3>
@@ -79,7 +82,28 @@
         </div>
     </div>
 
-    <div class="charts-container">
+    <!-- ========================================== -->
+    <!-- 2. RENDIMIENTO POR TIENDA / CAJAS          -->
+    <!-- ========================================== -->
+    <h2 class="section-title">Rendimiento por Tienda / Cajas</h2>
+    <div class="kpi-container">
+        <!-- Genera una tarjeta por cada caja -->
+        <div class="kpi-card" style="border-top-color: #34495e;" th:each="caja : ${rendimientoCajas}">
+            <h3 style="font-size: 14px;" th:text="${caja[0]}">Caja Principal</h3>
+            <div class="value" style="color: #2c3e50;" th:text="'S/ ' + (${caja[2] != null ? caja[2] : '0.00'})">S/ 0.00</div>
+            <div class="subtitle" th:text="${caja[1]} + ' transacciones registradas'">0 transacciones</div>
+        </div>
+        <!-- Mensaje si no hay datos -->
+        <div class="kpi-card" th:if="${#lists.isEmpty(rendimientoCajas)}">
+            <h3 style="font-size: 14px;">Sin operaciones</h3>
+            <div class="subtitle">No se registraron transacciones en las cajas durante este periodo.</div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. GRÁFICOS VISUALES                       -->
+    <!-- ========================================== -->
+    <div class="charts-container" style="margin-top: 20px;">
         <div class="chart-box">
             <h3>Ventas por categoría</h3>
             <svg id="barChart" width="100%" height="250"></svg>
@@ -90,17 +114,118 @@
         </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- 4. RENDIMIENTO DETALLADO POR TURNOS        -->
+    <!-- ========================================== -->
+    <h2 class="section-title">Rendimiento Detallado por Turnos</h2>
     <div class="table-container">
         <div class="table-scroll-wrapper">
             <table class="table-modern">
                 <thead>
-                <tr><th>Producto</th><th>Categoría</th><th>Ventas (S/)</th><th>Stock</th><th>Estado</th></tr>
+                <tr>
+                    <th>ID Turno</th>
+                    <th>Cajero Asignado</th>
+                    <th>Apertura</th>
+                    <th>Cierre</th>
+                    <th>Monto Inicial</th>
+                    <th>Recaudado</th>
+                    <th>Descuadre</th>
+                    <th>Estado</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="turno : ${rendimientoTurnos}">
+                    <td th:text="'T-' + ${#numbers.formatInteger(turno.idTurno, 5)}"></td>
+                    <td th:text="${turno.cajero}" style="font-weight: 600;"></td>
+                    <td th:text="${#temporals.format(turno.fechaApertura, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${turno.fechaCierre != null ? #temporals.format(turno.fechaCierre, 'dd/MM/yyyy HH:mm') : '---'}"></td>
+                    <td th:text="'S/ ' + ${turno.montoInicial}"></td>
+                    <td style="font-weight: bold; color: #2c3e50;" th:text="'S/ ' + ${turno.montoFinalSistema}"></td>
+
+                    <!-- Lógica visual de colores para el descuadre -->
+                    <td>
+                        <span th:if="${turno.diferenciaArqueo < 0}" style="color: #e74c3c; font-weight: bold;" th:text="'S/ ' + ${turno.diferenciaArqueo}"></span>
+                        <span th:if="${turno.diferenciaArqueo > 0}" style="color: #2ecc71; font-weight: bold;" th:text="'+S/ ' + ${turno.diferenciaArqueo}"></span>
+                        <span th:if="${turno.diferenciaArqueo == 0}" style="color: #7f8c8d;" th:text="'S/ 0.00'"></span>
+                    </td>
+
+                    <td>
+                        <span th:class="'badge-' + (${turno.estado} == 'Abierto' ? 'success' : 'warning')" th:text="${turno.estado}"></span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rendimientoTurnos)}">
+                    <td colspan="8" style="text-align: center; color: #7f8c8d; padding: 20px;">No hay turnos registrados en este periodo de tiempo.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 5. MOVIMIENTOS DE CAJA (INGRESOS/EGRESOS)  -->
+    <!-- ========================================== -->
+    <h2 class="section-title">Movimientos de Caja (Ingresos y Egresos Adicionales)</h2>
+
+    <!-- Resumen rápido de movimientos -->
+    <div class="kpi-container" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 15px;">
+        <div class="kpi-card" style="border-top-color: #2ecc71;">
+            <h3 style="font-size: 14px;">Total Ingresos Extra</h3>
+            <div class="value" style="color: #2ecc71;" th:text="'S/ ' + ${totalIngresosExtra}">S/ 0.00</div>
+            <div class="subtitle" th:text="${textoPeriodo}"></div>
+        </div>
+        <div class="kpi-card" style="border-top-color: #e74c3c;">
+            <h3 style="font-size: 14px;">Total Egresos (Salidas)</h3>
+            <div class="value" style="color: #e74c3c;" th:text="'S/ ' + ${totalEgresos}">S/ 0.00</div>
+            <div class="subtitle" th:text="${textoPeriodo}"></div>
+        </div>
+    </div>
+
+    <!-- Tabla detallada de movimientos -->
+    <div class="table-container">
+        <div class="table-scroll-wrapper">
+            <table class="table-modern">
+                <thead>
+                <tr>
+                    <th>Fecha y Hora</th>
+                    <th>Tipo</th>
+                    <th>Monto</th>
+                    <th>Motivo / Descripción</th>
+                    <th>ID Turno</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="mov : ${listaMovimientos}">
+                    <td th:text="${#temporals.format(mov.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td>
+                        <span th:class="'badge-' + (${mov.tipoMovimiento} == 'INGRESO' ? 'success' : 'danger')" th:text="${mov.tipoMovimiento}"></span>
+                    </td>
+                    <td style="font-weight: bold; color: #2c3e50;" th:text="'S/ ' + ${mov.monto}"></td>
+                    <td th:text="${mov.motivoDescripcion}"></td>
+                    <td th:text="'T-' + ${#numbers.formatInteger(mov.turnoCaja.idTurnosCaja, 5)}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(listaMovimientos)}">
+                    <td colspan="5" style="text-align: center; color: #7f8c8d; padding: 20px;">No hay movimientos de caja registrados en este periodo.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 6. ROTACIÓN DE INVENTARIO                  -->
+    <!-- ========================================== -->
+    <h2 class="section-title">Rotación de Inventario (Productos Vendidos)</h2>
+    <div class="table-container">
+        <div class="table-scroll-wrapper">
+            <table class="table-modern">
+                <thead>
+                <tr><th>Producto</th><th>Categoría</th><th>Ventas Generadas</th><th>Stock Actual</th><th>Estado</th></tr>
                 </thead>
                 <tbody>
                 <tr th:each="prod : ${tablaProductos}">
                     <td th:text="${prod[0]}"></td>
                     <td th:text="${prod[1]}"></td>
-                    <td th:text="'S/ ' + ${prod[2]}"></td>
+                    <td style="font-weight: bold; color: #2c3e50;" th:text="'S/ ' + ${prod[2]}"></td>
                     <td th:text="${prod[3]}"></td>
                     <td>
                         <span th:class="'badge-' + (${prod[4]} == 'Agotado' ? 'danger' : (${prod[4]} == 'Bajo stock' ? 'warning' : 'success'))" th:text="${prod[4]}"></span>
@@ -110,6 +235,7 @@
             </table>
         </div>
     </div>
+
 </th:block>
 
 <th:block id="js-extra">
@@ -122,7 +248,9 @@
             /*]]>*/
 
             // Llamamos a la función que vive en reportes.js
-            dibujarGraficoBarrasSVG('barChart', ventasData);
+            if(typeof dibujarGraficoBarrasSVG === "function"){
+                dibujarGraficoBarrasSVG('barChart', ventasData);
+            }
         });
     </script>
 </th:block>

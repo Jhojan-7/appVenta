@@ -3,85 +3,28 @@
       th:replace="~{ ${session.usuarioLogueado != null and session.usuarioLogueado.rol == 'Cajero' ? 'plantillaCajero' : 'plantillaDueno'} :: layout('Punto de Venta', 'ventas', ~{::cssLocal}, ~{::contenidoLocal}, ~{::jsLocal}) }">
 <head>
     <th:block th:fragment="cssLocal">
-        <style>
-
-            .ventas-container {
-                display: grid;
-                grid-template-columns: 1.6fr 1.4fr;
-                gap: 20px;
-                margin-top: 10px;
-            }
-
-
-
-            .card-venta {
-                background: #ffffff;
-                padding: 20px;
-                border-radius: 8px;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-                margin-bottom: 20px;
-
-            }
-
-
-            .search-box {
-                position: relative;
-                width: 100%;
-            }
-
-            .search-results {
-                position: absolute; background: white; border: 1px solid #cbd5e1;
-                width: 100%; max-height: 250px; overflow-y: auto; z-index: 100;
-                border-radius: 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: none;
-            }
-            .search-results .result-item {
-                padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #f1f5f9;
-                display: flex; justify-content: space-between; align-items: center;
-            }
-            .search-results .result-item:hover { background: #f8fafc; }
-
-            .form-group-vertical {
-                display: flex;
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            .form-item { display: flex; flex-direction: column; }
-            .form-item label { font-weight: 600; margin-bottom: 6px; color: #334155; }
-            .form-control { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
-
-            /* Contenedor responsivo para tablas */
-            .table-responsive { width: 100%; overflow-x: auto; }
-            .table-ventas { width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 500px; }
-            .table-ventas th { background: #f8fafc; padding: 12px 10px; text-align: left; color: #64748b; border-bottom: 2px solid #e2e8f0; }
-            .table-ventas td { padding: 12px 10px; border-bottom: 1px solid #edf2f7; }
-
-            .btn-submit { width: 100%; padding: 14px; background: #10b981; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
-            .btn-submit:hover { background: #059669; }
-            .resumen-vertical { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
-            .resumen-fila { display: flex; justify-content: space-between; align-items: center; }
-
-            /* MEDIA QUERIES PARA DISEÑO RESPONSIVO */
-            @media (max-width: 992px) {
-                .ventas-container {
-                    grid-template-columns: 1fr; /* Cambia a una sola columna */
-                }
-            }
-        </style>
+        <link rel="stylesheet" th:href="@{/css/ventas.css}">
     </th:block>
 </head>
 <body>
 
 <th:block th:fragment="contenidoLocal">
-    <div th:if="${mensajeExito}" style="padding: 15px; background: #d1fae5; color: #065f46; border-radius: 6px; margin-bottom: 15px; font-weight: bold;">
+
+    <input type="hidden" id="hid-ultima-venta" th:if="${idVentaGenerada != null}" th:value="${idVentaGenerada}" />
+
+    <div th:if="${mensajeExito}"
+         style="padding: 15px; background: #d1fae5; color: #065f46; border-radius: 6px; margin-bottom: 15px; font-weight: bold;">
         <span th:text="${mensajeExito}"></span>
         <span th:if="${vueltoAEntregar != null}" th:text="' | Vuelto: S/. ' + ${vueltoAEntregar}"></span>
     </div>
-    <div th:if="${mensajeError}" style="padding: 15px; background: #fee2e2; color: #991b1b; border-radius: 6px; margin-bottom: 15px; font-weight: bold;" th:text="${mensajeError}"></div>
+    <div th:if="${mensajeError}"
+         style="padding: 15px; background: #fee2e2; color: #991b1b; border-radius: 6px; margin-bottom: 15px; font-weight: bold;"
+         th:text="${mensajeError}"></div>
 
     <form id="form-venta-monolitica" th:action="@{/ventas/registrar}" th:object="${venta}" method="POST">
 
-        <input type="hidden" id="hid-cliente-id" /> <div id="contenedor-detalles-ocultos"></div>
+        <input type="hidden" id="hid-cliente-id"/>
+        <div id="contenedor-detalles-ocultos"></div>
 
         <div class="ventas-container">
 
@@ -92,7 +35,8 @@
 
                     <div class="form-group-vertical">
                         <h3 style="margin-bottom: 15px; color: #1e293b;">
-                            <img th:src="@{/img/factura.png}" style="width:20px; vertical-align:middle; margin-right:5px;"> Datos de la Transacción
+                            <img th:src="@{/img/factura.png}"
+                                 style="width:20px; vertical-align:middle; margin-right:5px;"> Datos de la Transacción
                         </h3>
                     </div>
 
@@ -100,25 +44,34 @@
 
                         <div class="form-item">
                             <label>Tipo de Comprobante</label>
-                            <select name="tipoComprobante.idTipoComprobante" id="sel-tipo-comprobante" class="form-control" onchange="evaluarTipoComprobante()">
-                                <option th:each="tc : ${tiposComprobante}" th:value="${tc.idTipoComprobante}" th:data-nombre="${tc.nombre}" th:text="${tc.nombre}"></option>
+                            <select name="tipoComprobante.idTipoComprobante" id="sel-tipo-comprobante"
+                                    class="form-control" onchange="evaluarTipoComprobante()">
+                                <option th:each="tc : ${tiposComprobante}" th:value="${tc.idTipoComprobante}"
+                                        th:data-nombre="${tc.nombre}" th:text="${tc.nombre}"></option>
                             </select>
                         </div>
 
                         <div class="form-item">
                             <label>Método de Pago</label>
                             <select name="metodoPago.idMetodoPago" id="sel-metodo-pago" class="form-control">
-                                <option th:each="mp : ${metodosPago}" th:value="${mp.idMetodoPago}" th:text="${mp.nombre}"></option>
+                                <option th:each="mp : ${metodosPago}" th:value="${mp.idMetodoPago}"
+                                        th:text="${mp.nombre}"></option>
                             </select>
                         </div>
 
                         <div class="form-item">
                             <label>Buscar Cliente (DNI / RUC + Enter)</label>
                             <div style="display: flex; gap: 10px;">
-                                <input type="text" id="txt-documento-cliente" class="form-control" placeholder="Ingrese documento del cliente..." value="00000000">
-                                <button type="button" class="form-control" style="width: auto; background: #3b82f6; color: white; border: none; cursor: pointer; padding: 0 15px;" onclick="ejecutarBusquedaCliente()">🔍</button>
+                                <input type="text" id="txt-documento-cliente" class="form-control"
+                                       placeholder="Ingrese documento del cliente..." value="00000000">
+                                <button type="button" class="form-control"
+                                        style="width: auto; background: #3b82f6; color: white; border: none; cursor: pointer; padding: 0 15px;"
+                                        onclick="ejecutarBusquedaCliente()">🔍
+                                </button>
                             </div>
-                            <small id="lbl-nombre-cliente" style="display: block; margin-top: 5px; color: #10b981; font-weight: bold;">Cliente Genérico (Anónimo)</small>
+                            <small id="lbl-nombre-cliente"
+                                   style="display: block; margin-top: 5px; color: #10b981; font-weight: bold;">Cliente
+                                Genérico (Anónimo)</small>
                         </div>
 
                     </div>
@@ -152,7 +105,9 @@
                         <div class="form-item">
                             <label>Escriba Código o Nombre</label>
                             <div class="search-box">
-                                <input type="text" id="txt-buscar-producto" class="form-control" placeholder="Ingrese palabras clave..." onkeyup="asincronizarBuscadorProductos(this.value)">
+                                <input type="text" id="txt-buscar-producto" class="form-control"
+                                       placeholder="Ingrese palabras clave..."
+                                       onkeyup="asincronizarBuscadorProductos(this.value)">
                                 <div class="search-results" id="productos-results"></div>
                             </div>
                         </div>
@@ -160,195 +115,158 @@
                 </div>
 
                 <div class="card-venta" style="background: #1e293b; color: white;">
-                    <h3 style="color: white; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 10px;">Resumen Económico</h3>
+                    <h3 style="color: white; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 10px;">
+                        Resumen Económico</h3>
 
                     <div class="resumen-vertical">
                         <div class="resumen-fila" style="color: #94a3b8;">
                             <span>Subtotal (Operación Gravada):</span>
                             <span id="lbl-subtotal">S/. 0.00</span>
-                            <input type="hidden" name="subTotal" id="hid-subtotal" />
+                            <input type="hidden" name="subTotal" id="hid-subtotal"/>
                         </div>
 
                         <div class="resumen-fila" style="color: #94a3b8;">
                             <span>I.G.V. (18%):</span>
                             <span id="lbl-igv">S/. 0.00</span>
-                            <input type="hidden" name="igvTotal" id="hid-igv" />
+                            <input type="hidden" name="igvTotal" id="hid-igv"/>
                         </div>
 
-                        <div class="resumen-fila" style="font-size: 22px; font-weight: bold; color: #10b981; border-top: 1px solid #334155; padding-top: 15px; margin-top: 5px;">
+                        <div class="resumen-fila"
+                             style="font-size: 22px; font-weight: bold; color: #10b981; border-top: 1px solid #334155; padding-top: 15px; margin-top: 5px;">
                             <span>TOTAL A PAGAR:</span>
                             <span id="lbl-total">S/. 0.00</span>
-                            <input type="hidden" name="montoTotal" id="hid-total" />
+                            <input type="hidden" name="montoTotal" id="hid-total"/>
                         </div>
                     </div>
 
                     <div class="form-item" style="margin-bottom: 15px;">
-                        <label style="color: #94a3b8; font-weight: 600; margin-bottom: 6px;">Monto Recibido (S/.)</label>
-                        <input type="number" step="0.01" name="montoRecibido" id="num-monto-recibido" class="form-control" style="font-size: 18px; font-weight: bold; text-align: right; background: #ffffff; color: #0f172a;" placeholder="0.00" oninput="calcularVueltoTiempoReal()" required>
+                        <label style="color: #94a3b8; font-weight: 600; margin-bottom: 6px;">Monto Recibido
+                            (S/.)</label>
+                        <input type="number" step="0.01" name="montoRecibido" id="num-monto-recibido"
+                               class="form-control"
+                               style="font-size: 18px; font-weight: bold; text-align: right; background: #ffffff; color: #0f172a;"
+                               placeholder="0.00" oninput="calcularVueltoTiempoReal()" required>
                     </div>
 
                     <div style="display: flex; justify-content: space-between; margin-bottom: 25px; font-size: 16px;">
                         <span>Vuelto:</span>
                         <span id="lbl-vuelto" style="font-weight: bold; color: #f59e0b;">S/. 0.00</span>
-                        <input type="hidden" name="vuelto" id="hid-vuelto" />
+                        <input type="hidden" name="vuelto" id="hid-vuelto"/>
                     </div>
 
-                    <button type="submit" class="btn-submit" onclick="prepararDetallesAntesDeEnviar(event)">PROCESAR Y EMITIR VENTA</button>
+                    <button type="submit" class="btn-submit" onclick="prepararDetallesAntesDeEnviar(event)">PROCESAR Y
+                        EMITIR VENTA
+                    </button>
                 </div>
             </div>
 
         </div>
     </form>
+
+    <div class="historial-container" style="margin-top: 30px;">
+
+        <div class="card-venta">
+            <h3 style="color: #1e293b; margin-bottom: 15px;">📋 Historial de Ventas del Turno</h3>
+
+            <div class="filtros-historial" style="display: flex; gap: 15px; margin-bottom: 15px;">
+                <span class="form-control" style="width: auto; background-color: #f8fafc; color: #64748b; font-weight: bold; border-color: #e2e8f0; display: inline-flex; align-items: center; cursor: default; user-select: none;" title="El historial ya está filtrado por su turno actual">
+                    <span style="margin-right: 5px;">🕒</span> Turno Activo
+                </span>
+
+                <input type="text" id="filtro-texto" class="form-control" placeholder="Buscar Cliente o N° Venta..." onkeyup="filtrarHistorial()" style="flex: 1;">
+            </div>
+
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table-ventas table-hover" id="tabla-historial">
+                    <thead>
+                    <tr>
+                        <th>N° Venta</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Subtotal</th>
+                        <th>I.G.V.</th>
+                        <th>Total</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="v : ${ventasDelTurno}"
+                        th:data-fecha="${#temporals.format(v.fecha, 'yyyy-MM-dd')}"
+                        th:data-id="${v.idVenta}"
+                        th:data-busqueda="|v-${#numbers.formatInteger(v.idVenta, 6)} ${v.cliente != null ? v.cliente.numeroDoc + ' ' + v.cliente.nombreCompleto : '00000000 anonimo genérico'}|"
+                        ondblclick="cargarRecibo(this.getAttribute('data-id'))"
+                        style="cursor: pointer;" title="Doble clic para ver recibo">
+                        <td th:text="'V-' + ${#numbers.formatInteger(v.idVenta, 6)}">V-000000</td>
+                        <td th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+
+                        <td>
+                            <span th:if="${v.cliente != null}" th:text="${v.cliente.numeroDoc + ' - ' + v.cliente.nombreCompleto}"></span>
+                            <span th:if="${v.cliente == null}" style="color: #94a3b8; font-style: italic;" th:text="'00000000 - Anónimo'"></span>
+                        </td>
+
+                        <td th:text="'S/. ' + ${v.subTotal}">S/. 0.00</td>
+                        <td th:text="'S/. ' + ${v.igvTotal}">S/. 0.00</td>
+                        <td style="font-weight: bold; color: #10b981;" th:text="'S/. ' + ${v.montoTotal}">S/. 0.00</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(ventasDelTurno)}">
+                        <td colspan="6" style="text-align: center; padding: 20px; color: #94a3b8;">No hay ventas registradas en este turno aún.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-venta" style="display: flex; flex-direction: column; align-items: center; background: #f8fafc;">
+            <div class="ticket-recibo" id="vista-recibo">
+                <div class="ticket-header">
+                    <h2>MS CRISTIAN</h2>
+                    <p>Multiservicios Novedades</p>
+                    <p>---------------------------------</p>
+                    <p id="recibo-tipo-comprobante">COMPROBANTE</p>
+                    <p id="recibo-id">V-000000</p>
+                    <p id="recibo-fecha">--/--/---- --:--</p>
+                    <p>---------------------------------</p>
+                </div>
+                <div class="ticket-cliente">
+                    <p><strong>Cliente:</strong> <span id="recibo-cliente">-</span></p>
+                    <p><strong>Documento:</strong> <span id="recibo-documento">-</span></p>
+                </div>
+                <p>---------------------------------</p>
+                <table class="ticket-tabla" style="width: 100%; text-align: left;">
+                    <thead>
+                    <tr>
+                        <th>CANT</th>
+                        <th>DESCRIPCIÓN</th>
+                        <th style="text-align: right;">IMPORTE</th>
+                    </tr>
+                    </thead>
+                    <tbody id="recibo-detalles">
+                    <tr><td colspan="3" style="text-align: center; color: #94a3b8;">Seleccione una venta</td></tr>
+                    </tbody>
+                </table>
+                <p>---------------------------------</p>
+                <div class="ticket-totales">
+                    <div style="display: flex; justify-content: space-between;"><span>SUBTOTAL:</span> <span id="recibo-subtotal">S/. 0.00</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span>IGV (18%):</span> <span id="recibo-igv">S/. 0.00</span></div>
+                    <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1em; margin-top: 5px;"><span>TOTAL:</span> <span id="recibo-total">S/. 0.00</span></div>
+                </div>
+                <p>---------------------------------</p>
+                <div class="ticket-footer" style="text-align: left; margin-top: 10px;">
+                    <p><strong>Método de Pago:</strong> <span id="recibo-metodo">-</span></p>
+                    <p><strong>Recibido:</strong> <span id="recibo-recibido">S/. 0.00</span></p>
+                    <p><strong>Vuelto:</strong> <span id="recibo-vuelto">S/. 0.00</span></p>
+                </div>
+                <p style="text-align: center; margin-top: 20px;">¡Gracias por su compra!</p>
+            </div>
+
+            <button type="button" class="btn-imprimir" onclick="imprimirRecibo()" style="margin-top: 20px; width: 100%; max-width: 300px;">🖨️ Imprimir Comprobante</button>
+        </div>
+    </div>
+
 </th:block>
 
 <th:block th:fragment="jsLocal">
-    <script th:inline="javascript">
-        let carrito = [];
-        let idClienteEncontrado = null;
-
-        document.addEventListener("DOMContentLoaded", () => {
-            document.getElementById("txt-documento-cliente").addEventListener("keypress", function(e) {
-                if (e.key === "Enter") {
-                    e.preventDefault();
-                    ejecutarBusquedaCliente();
-                }
-            });
-            document.addEventListener("click", (e) => {
-                if (!e.target.closest(".search-box")) document.getElementById("productos-results").style.display = "none";
-            });
-        });
-
-        async function asincronizarBuscadorProductos(term) {
-            const lista = document.getElementById("productos-results");
-            if (term.trim().length < 2) { lista.style.display = "none"; return; }
-            try {
-                const response = await fetch(`/ventas/api/productos/buscar?term=${encodeURIComponent(term)}`);
-                const productos = await response.json();
-                lista.innerHTML = "";
-                if (productos.length === 0) {
-                    lista.innerHTML = "<div style='padding:10px; color:#64748b;'>Sin resultados...</div>";
-                    lista.style.display = "block"; return;
-                }
-                productos.forEach(p => {
-                    const div = document.createElement("div");
-                    div.className = "result-item";
-                    div.innerHTML = `<div><strong>${p.nombreProducto}</strong><br><small style='color:#64748b;'>Cod: ${p.idProducto} | Stock: ${p.stockActual}</small></div><span style='font-weight:bold;'>S/. ${p.precioVenta.toFixed(2)}</span>`;
-                    div.onclick = () => { insertarAlCarrito(p); lista.style.display = "none"; document.getElementById("txt-buscar-producto").value = ""; };
-                    lista.appendChild(div);
-                });
-                lista.style.display = "block";
-            } catch (err) { console.error(err); }
-        }
-
-        async function ejecutarBusquedaCliente() {
-            const doc = document.getElementById("txt-documento-cliente").value.trim();
-            const lbl = document.getElementById("lbl-nombre-cliente");
-            const hidCliente = document.getElementById("hid-cliente-id");
-
-            try {
-                const response = await fetch(`/ventas/api/clientes/buscar/${doc}`);
-                if (!response.ok) {
-                    lbl.innerText = "Cliente no registrado."; lbl.style.color = "#ef4444";
-                    idClienteEncontrado = null;
-                    hidCliente.value = "";
-                    hidCliente.removeAttribute("name");
-                    return;
-                }
-                const cliente = await response.json();
-                idClienteEncontrado = cliente.idCliente;
-                hidCliente.setAttribute("name", "cliente.idCliente"); // SOLUCIÓN: Agrega el nombre solo si hay cliente
-                hidCliente.value = cliente.idCliente;
-                lbl.innerText = `Cliente: ${cliente.nombres} ${cliente.apellidos}`; lbl.style.color = "#3b82f6";
-            } catch (err) { console.error(err); }
-        }
-
-        function insertarAlCarrito(producto) {
-            const existente = carrito.find(item => item.idProducto === producto.idProducto);
-            if (existente) {
-                if (existente.cantidad >= producto.stockActual) { alert("Stock insuficiente."); return; }
-                existente.cantidad++;
-            } else {
-                if (producto.stockActual <= 0) { alert("Sin stock."); return; }
-                carrito.push({ idProducto: producto.idProducto, nombre: producto.nombreProducto, precio: producto.precioVenta, stock: producto.stockActual, cantidad: 1 });
-            }
-            repintarTablaCarrito();
-        }
-
-        function cambiarCantidad(index, valor) {
-            const cant = parseInt(valor); const item = carrito[index];
-            if (isNaN(cant) || cant <= 0) { quitarDelCarrito(index); return; }
-            if (cant > item.stock) { alert("Supera el stock."); item.cantidad = item.stock; }
-            else { item.cantidad = cant; }
-            repintarTablaCarrito();
-        }
-
-        function quitarDelCarrito(index) { carrito.splice(index, 1); repintarTablaCarrito(); }
-
-        function repintarTablaCarrito() {
-            const tbody = document.querySelector("#tabla-carrito tbody");
-            tbody.innerHTML = ""; let total = 0;
-            carrito.forEach((item, idx) => {
-                const sub = item.precio * item.cantidad; total += sub;
-                const tr = document.createElement("tr");
-                tr.innerHTML = `<td>${item.idProducto}</td><td><strong>${item.nombre}</strong></td><td>S/. ${item.precio.toFixed(2)}</td>
-                    <td style='text-align:center;'><input type='number' value='${item.cantidad}' onchange='cambiarCantidad(${idx}, this.value)' class='form-control' style='width:70px; text-align:center; padding:4px;'></td>
-                    <td style='font-weight:bold;'>S/. ${sub.toFixed(2)}</td><td style='text-align:center;'><button type='button' onclick='quitarDelCarrito(${idx})' style='background:none;border:none;cursor:pointer;'>❌</button></td>`;
-                tbody.appendChild(tr);
-            });
-            const subtotalBase = total / 1.18; const igv = total - subtotalBase;
-            document.getElementById("lbl-subtotal").innerText = `S/. ${subtotalBase.toFixed(2)}`;
-            document.getElementById("hid-subtotal").value = subtotalBase.toFixed(2);
-            document.getElementById("lbl-igv").innerText = `S/. ${igv.toFixed(2)}`;
-            document.getElementById("hid-igv").value = igv.toFixed(2);
-            document.getElementById("lbl-total").innerText = `S/. ${total.toFixed(2)}`;
-            document.getElementById("hid-total").value = total.toFixed(2);
-            calcularVueltoTiempoReal();
-        }
-
-        function calcularVueltoTiempoReal() {
-            const total = parseFloat(document.getElementById("hid-total").value) || 0;
-            const recibido = parseFloat(document.getElementById("num-monto-recibido").value) || 0;
-            const vuelto = recibido - total;
-            const lbl = document.getElementById("lbl-vuelto");
-            const hidVuelto = document.getElementById("hid-vuelto");
-
-            if (vuelto < 0) { lbl.innerText = "Recibido Insuficiente"; lbl.style.color = "#ef4444"; hidVuelto.value = "0.00"; }
-            else { lbl.innerText = `S/. ${vuelto.toFixed(2)}`; lbl.style.color = "#f59e0b"; hidVuelto.value = vuelto.toFixed(2); }
-        }
-
-        function evaluarTipoComprobante() {
-            const sel = document.getElementById("sel-tipo-comprobante");
-            const nombreComp = sel.options[sel.selectedIndex].getAttribute("data-nombre");
-            if (nombreComp !== "BOLETA_SIMPLE" && document.getElementById("txt-documento-cliente").value === "00000000") {
-                document.getElementById("txt-documento-cliente").value = "";
-                document.getElementById("lbl-nombre-cliente").innerText = "Requerido para este comprobante";
-                document.getElementById("lbl-nombre-cliente").style.color = "#ef4444";
-            }
-        }
-
-        function prepararDetallesAntesDeEnviar(event) {
-            if (carrito.length === 0) {
-                event.preventDefault(); alert("La canasta de ítems está vacía."); return;
-            }
-            const total = parseFloat(document.getElementById("hid-total").value) || 0;
-            const recibido = parseFloat(document.getElementById("num-monto-recibido").value) || 0;
-            if (recibido < total) {
-                event.preventDefault(); alert("El monto recibido no cubre el total."); return;
-            }
-
-            const contenedor = document.getElementById("contenedor-detalles-ocultos");
-            contenedor.innerHTML = "";
-
-            carrito.forEach((item, index) => {
-                contenedor.innerHTML += `
-                    <input type="hidden" name="detalles[${index}].producto.idProducto" value="${item.idProducto}" />
-                    <input type="hidden" name="detalles[${index}].cantidad" value="${item.cantidad}" />
-                    <input type="hidden" name="detalles[${index}].precioUnitario" value="${item.precio}" />
-                    <input type="hidden" name="detalles[${index}].subtotal" value="${(item.precio * item.cantidad).toFixed(2)}" />
-                `;
-            });
-        }
-    </script>
+    <script th:src="@{/js/ventas.js}"></script>
 </th:block>
+
 </body>
 </html>

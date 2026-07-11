@@ -3,33 +3,48 @@
       th:replace="~{ ${session.usuarioLogueado != null and session.usuarioLogueado.rol == 'Cajero' ? 'plantillaCajero' : 'plantillaDueno'} :: layout('Movimientos de Caja', 'movimientos', ~{::cssLocal}, ~{::contenidoLocal}, ~{::jsLocal}) }">
 <head>
     <th:block th:fragment="cssLocal">
-        <link rel="stylesheet" th:href="@{/css/controlCaja.css}">
+        <link rel="stylesheet" th:href="@{/css/movimientos.css}">
     </th:block>
 </head>
 <body>
 
-<div th:fragment="contenidoLocal">
-    <div class="main-content" style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; padding: 0;">
+<th:block th:fragment="contenidoLocal">
+
+    <div th:if="${mensajeExito}" class="alert-box alert-success">
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${mensajeError}" class="alert-box alert-danger">
+        <span th:text="${mensajeError}"></span>
+    </div>
+
+    <input type="hidden" id="hid-saldo-actual" th:value="${saldoActual != null ? saldoActual : 0}">
+
+    <div class="movimientos-layout">
 
         <div class="card-movimiento">
             <h3>Registrar Flujo Extraordinario</h3>
-            <form th:action="@{/transacciones/movimientos/guardar}" th:object="${nuevoMovimiento}" method="POST" style="margin-top: 15px;">
-                <div class="form-group" style="margin-bottom: 15px;">
+
+            <form id="form-movimiento" th:action="@{/transacciones/movimientos/guardar}" th:object="${nuevoMovimiento}" method="POST" class="form-movimientos">
+
+                <div class="form-group-mov">
                     <label>Tipo de Movimiento</label>
-                    <select class="form-control" th:field="*{tipoMovimiento}" style="width: 100%; padding: 8px; border-radius: 6px;" required>
+                    <select id="mov-tipo" class="form-control-mov" th:field="*{tipoMovimiento}" required>
                         <option value="INGRESO">🟢 INGRESO (Inyección de caja)</option>
                         <option value="EGRESO">🔴 EGRESO (Retiro administrativo)</option>
                     </select>
                 </div>
-                <div class="form-group" style="margin-bottom: 15px;">
+
+                <div class="form-group-mov">
                     <label>Monto Extraordinario (S/.)</label>
-                    <input type="number" class="form-control" th:field="*{monto}" step="0.01" min="0.10" style="width: 100%; padding: 8px; border-radius: 6px;" required placeholder="0.00">
+                    <input type="number" id="mov-monto" class="form-control-mov" th:field="*{monto}" step="0.01" min="0.10" required placeholder="0.00">
                 </div>
-                <div class="form-group" style="margin-bottom: 15px;">
+
+                <div class="form-group-mov">
                     <label>Motivo / Descripción</label>
-                    <textarea class="form-control" th:field="*{motivoDescripcion}" rows="3" style="width: 100%; padding: 8px; border-radius: 6px;" required placeholder="Ej: Pago urgente de delivery local..."></textarea>
+                    <textarea class="form-control-mov" th:field="*{motivoDescripcion}" rows="3" required placeholder="Ej: Pago urgente de delivery local..."></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary" style="background-color: #3b82f6; color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; width: 100%;">
+
+                <button type="submit" class="btn-guardar-mov">
                     💾 Guardar en Base de Datos
                 </button>
             </form>
@@ -37,30 +52,32 @@
 
         <div class="card-movimiento">
             <h3>Historial de Movimientos de la Sesión</h3>
-            <div class="table-responsive" style="margin-top: 15px; overflow-x: auto;">
-                <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <div class="table-responsive-mov">
+                <table class="table-movimientos">
                     <thead>
-                    <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b;">
-                        <th style="padding: 10px;">Fecha/Hora</th>
-                        <th style="padding: 10px;">Tipo</th>
-                        <th style="padding: 10px;">Monto</th>
-                        <th style="padding: 10px;">Motivo / Descripción</th>
+                    <tr>
+                        <th>Fecha/Hora</th>
+                        <th>Tipo</th>
+                        <th>Monto</th>
+                        <th>Motivo / Descripción</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr th:if="${#lists.isEmpty(listaMovimientos)}">
-                        <td colspan="4" style="text-align: center; padding: 20px; color: #94a3b8;">No se han registrado flujos extraordinarios en este turno.</td>
+                        <td colspan="4" class="celda-vacia">No se han registrado flujos extraordinarios en este turno.</td>
                     </tr>
-                    <tr th:each="mov : ${listaMovimientos}" style="border-bottom: 1px solid #e2e8f0;">
-                        <td th:text="${#temporals.format(mov.fecha, 'dd/MM/yyyy HH:mm')}" style="padding: 10px;">00:00</td>
-                        <td style="padding: 10px;">
+                    <tr th:each="mov : ${listaMovimientos}">
+                        <td th:text="${#temporals.format(mov.fecha, 'dd/MM/yyyy HH:mm')}">00:00</td>
+
+                        <td>
                             <span th:text="${mov.tipoMovimiento}"
-                                  th:styleappend="${mov.tipoMovimiento == 'INGRESO' ? 'background-color: #d1fae5; color: #065f46;' : 'background-color: #fee2e2; color: #991b1b;'}"
-                                  style="padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">
+                                  class="badge-movimiento"
+                                  th:classappend="${mov.tipoMovimiento == 'INGRESO' ? 'badge-ingreso' : 'badge-egreso'}">
                             </span>
                         </td>
-                        <td th:text="'S/. ' + ${mov.monto}" style="padding: 10px; font-weight: bold;">S/. 0.00</td>
-                        <td th:text="${mov.motivoDescripcion}" style="padding: 10px; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Motivo</td>
+
+                        <td th:text="'S/. ' + ${mov.monto}" class="celda-monto">S/. 0.00</td>
+                        <td th:text="${mov.motivoDescripcion}" class="celda-motivo">Motivo</td>
                     </tr>
                     </tbody>
                 </table>
@@ -68,9 +85,10 @@
         </div>
 
     </div>
-</div>
+</th:block>
 
 <th:block th:fragment="jsLocal">
+    <script th:src="@{/js/movimientos.js}"></script>
 </th:block>
 
 </body>

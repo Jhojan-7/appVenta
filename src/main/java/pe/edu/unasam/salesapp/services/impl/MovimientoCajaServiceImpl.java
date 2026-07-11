@@ -17,7 +17,7 @@ import java.util.List;
 public class MovimientoCajaServiceImpl implements MovimientoCajaService {
 
     @Autowired
-    private MovimientoCajaRepository movimientoRepository;
+    private MovimientoCajaRepository movimientoRepository; // Nombre exacto de tu repositorio
 
     @Autowired
     private TurnoCajaRepository turnoCajaRepository;
@@ -37,12 +37,25 @@ public class MovimientoCajaServiceImpl implements MovimientoCajaService {
         movimiento.setTurnoCaja(turnoActivo);
         movimiento.setFecha(LocalDateTime.now());
 
-        // 2. CORRECCIÓN: Operaciones con BigDecimal en lugar de '+' o '-'
-        if ("INGRESO".equalsIgnoreCase(movimiento.getTipoMovimiento())) {
-            BigDecimal nuevoSaldo = turnoActivo.getMontoFinalSistema().add(movimiento.getMonto());
+        BigDecimal saldoActual = turnoActivo.getMontoFinalSistema();
+        if (saldoActual == null) {
+            saldoActual = BigDecimal.ZERO;
+        }
+
+        // 2. Lógica de validación y cálculo con BigDecimal
+        if ("EGRESO".equalsIgnoreCase(movimiento.getTipoMovimiento())) {
+
+            // BLINDAJE: Si el monto a retirar supera el saldo real de la caja
+            if (saldoActual.compareTo(movimiento.getMonto()) < 0) {
+                throw new RuntimeException("SALDO INSUFICIENTE: Intenta retirar S/ " + movimiento.getMonto() +
+                        ", pero la caja solo cuenta con S/ " + saldoActual);
+            }
+
+            BigDecimal nuevoSaldo = saldoActual.subtract(movimiento.getMonto());
             turnoActivo.setMontoFinalSistema(nuevoSaldo);
-        } else if ("EGRESO".equalsIgnoreCase(movimiento.getTipoMovimiento())) {
-            BigDecimal nuevoSaldo = turnoActivo.getMontoFinalSistema().subtract(movimiento.getMonto());
+
+        } else if ("INGRESO".equalsIgnoreCase(movimiento.getTipoMovimiento())) {
+            BigDecimal nuevoSaldo = saldoActual.add(movimiento.getMonto());
             turnoActivo.setMontoFinalSistema(nuevoSaldo);
         }
 

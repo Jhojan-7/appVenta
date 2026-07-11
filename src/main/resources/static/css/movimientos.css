@@ -1,194 +1,170 @@
-/* ==========================================================================
-   MÓDULO DE MOVIMIENTOS DE CAJA - DISEÑO UNIFICADO (SEGUNDA IMAGEN)
-   ========================================================================== */
+/* =========================================
+   ESTILOS DEL MÓDULO: MOVIMIENTOS DE CAJA
+   ========================================= */
 
-/* Cabecera del Módulo */
-.movimientos-header {
-    margin-bottom: 25px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid #e2e8f0;
+/* Contenedor Principal */
+.movimientos-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+    padding: 0;
 }
 
-.movimientos-header h1 {
-    font-size: 22px;
-    color: #1e293b;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 700;
-}
-
-/* Distribución en 2 Columnas Estilo Flexbox */
-.layout-movimientos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 25px;
-    align-items: start;
-}
-
-.col-formulario {
-    flex: 1 1 42%;
-    min-width: 340px;
-}
-
-.col-historial {
-    flex: 1 1 55%;
-    min-width: 380px;
-}
-
-/* Estilos de las Tarjetas (Cards) */
-.card {
-    background: #ffffff;
+/* Tarjetas (Cards) */
+.card-movimiento {
+    background-color: #ffffff;
     border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
     border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
-    padding: 24px;
-    box-sizing: border-box;
-    width: 100%;
 }
 
-.card h3 {
+.card-movimiento h3 {
     margin-top: 0;
+    margin-bottom: 15px;
     color: #1e293b;
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 6px;
 }
 
-.text-muted {
-    color: #64748b;
-    font-size: 14px;
-    line-height: 1.4;
-    margin-bottom: 20px;
-    display: block;
-}
-
-/* Estructura Vertical de los Campos del Formulario */
-.form-group {
-    margin-bottom: 18px;
-}
-
-.form-group label {
-    display: block; /* Obliga al label a posicionarse ARRIBA del input */
-    margin-bottom: 8px;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: #334155;
-    text-align: left;
-}
-
-.form-control {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    outline: none;
-    font-size: 14px;
-    color: #334155;
-    background-color: #fff;
-    box-sizing: border-box;
-    transition: border-color 0.2s;
-}
-
-.form-control:focus {
-    border-color: #3b82f6;
-}
-
-textarea.form-control {
-    resize: vertical;
-    min-height: 100px;
-}
-
-/* Contenedor y Botón de Guardar Compacto (No ocupa el 100%) */
-.btn-container {
-    display: flex;
-    justify-content: flex-start;
-    margin-top: 20px;
-}
-
-.btn-primary {
-    background-color: #3b82f6; /* Azul idéntico a tu segunda imagen */
-    color: #ffffff;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    width: auto; /* Mantiene el botón compacto */
-    transition: background-color 0.2s;
-}
-
-.btn-primary:hover {
-    background-color: #2563eb;
-}
-
-/* Tabla del Historial */
-.table-responsive {
-    width: 100%;
-    overflow-x: auto;
+/* Formularios */
+.form-movimientos {
     margin-top: 15px;
 }
 
-.table {
+.form-group-mov {
+    margin-bottom: 15px;
+}
+
+.form-group-mov label {
+    display: block;
+    margin-bottom: 6px;
+    color: #334155;
+    font-weight: 500;
+}
+
+.form-control-mov {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    box-sizing: border-box; /* Previene que el 100% se desborde */
+}
+
+.form-control-mov:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+/* Botón Guardar */
+.btn-guardar-mov {
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.btn-guardar-mov:hover {
+    background-color: #2563eb;
+}
+
+/* Tabla de Movimientos */
+.table-responsive-mov {
+    margin-top: 15px;
+    overflow-x: auto;
+}
+
+.table-movimientos {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
-    font-size: 14px;
 }
 
-.table th {
-    background-color: #f8fafc;
-    color: #1e293b;
-    font-weight: 600;
-    padding: 10px 14px;
+.table-movimientos thead tr {
+    border-bottom: 2px solid #e2e8f0;
+    color: #64748b;
+}
+
+.table-movimientos th,
+.table-movimientos td {
+    padding: 10px;
+}
+
+.table-movimientos tbody tr {
     border-bottom: 1px solid #e2e8f0;
 }
 
-.table td {
-    padding: 12px 14px;
-    border-bottom: 1px solid #f1f5f9;
-    color: #475569;
+.table-movimientos tbody tr:last-child {
+    border-bottom: none;
 }
 
-/* Alertas de Estado para las Filas */
-.badge {
+/* Celdas específicas */
+.celda-vacia {
+    text-align: center;
+    padding: 20px !important;
+    color: #94a3b8;
+}
+
+.celda-monto {
+    font-weight: bold;
+    color: #0f172a;
+}
+
+.celda-motivo {
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Etiquetas (Badges) dinámicas para INGRESO / EGRESO */
+.badge-movimiento {
     padding: 4px 8px;
     border-radius: 4px;
-    font-size: 12px;
+    font-size: 0.8rem;
     font-weight: bold;
-    white-space: nowrap;
+    display: inline-block;
 }
 
 .badge-ingreso {
-    background: #d1fae5;
-    color: #059669;
+    background-color: #d1fae5;
+    color: #065f46;
 }
 
 .badge-egreso {
-    background: #fee2e2;
-    color: #dc2626;
+    background-color: #fee2e2;
+    color: #991b1b;
 }
 
-/* Mensaje de historial vacío */
-.movimientos-vacio {
-    text-align: center;
-    color: #94a3b8;
-    padding: 40px 0;
-    font-size: 14px;
-}
-
-/* Responsivo para pantallas de Tablets o Celulares */
+/* Responsive (Pantallas pequeñas) */
 @media (max-width: 992px) {
-    .layout-movimientos {
-        flex-direction: column;
+    .movimientos-layout {
+        grid-template-columns: 1fr; /* Coloca el form arriba y la tabla abajo */
     }
-    .col-formulario, .col-historial {
-        flex: 1 1 100%;
-        width: 100%;
-    }
+}
+
+/* =========================================
+   NUEVO: ESTILOS PARA ALERTAS (Éxito y Error)
+   ========================================= */
+.alert-box {
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.alert-success {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.alert-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
 }

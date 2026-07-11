@@ -24,6 +24,8 @@ public class ClientesController {
     public String listarYFormulario(
             @RequestParam(required = false) String criterio,
             @RequestParam(required = false) Integer editId,
+            @RequestParam(required = false) Boolean retornarVentas,
+            @RequestParam(required = false) String doc,
             Model model) {
 
         // 1. CONTROL DE ESTADÍSTICAS SEGURO
@@ -56,7 +58,6 @@ public class ClientesController {
         model.addAttribute("criterioBuscado", criterio);
 
         // 3. CONTROL DEL FORMULARIO
-        // 3. CONTROL DEL FORMULARIO
         model.addAttribute("documentoValidado",
                 model.containsAttribute("documentoValidado")
                         ? model.getAttribute("documentoValidado")
@@ -74,12 +75,22 @@ public class ClientesController {
             }
         } else {
             if (!model.containsAttribute("clienteForm")) {
-                model.addAttribute("clienteForm", new Clientes());
+                Clientes nuevoCliente = new Clientes();
+
+                // Si la URL trae el documento desde ventas, lo auto-completamos
+                if (doc != null && !doc.trim().isEmpty()) {
+                    nuevoCliente.setNumeroDoc(doc.trim());
+                }
+
+                model.addAttribute("clienteForm", nuevoCliente);
             }
             if (!model.containsAttribute("modoEdicion")) {
                 model.addAttribute("modoEdicion", false);
             }
         }
+
+        // Pasamos la variable al HTML para encender el aviso azul
+        model.addAttribute("retornarVentas", retornarVentas != null && retornarVentas);
 
         return "clientes";
     }
@@ -87,6 +98,7 @@ public class ClientesController {
     @PostMapping("/validar")
     public String validarDocumento(
             @ModelAttribute("clienteForm") Clientes cliente,
+            @RequestParam(required = false) Boolean retornarVentas,
             RedirectAttributes redirectAttributes) {
 
         String doc = (cliente.getNumeroDoc() != null) ? cliente.getNumeroDoc().trim() : "";
@@ -94,12 +106,14 @@ public class ClientesController {
         if (doc.length() != 8 && doc.length() != 11) {
             redirectAttributes.addFlashAttribute("mensajeError", "Documento inválido. Debe tener 8 dígitos (DNI) o 11 (RUC).");
             redirectAttributes.addFlashAttribute("clienteForm", cliente);
+            if (retornarVentas != null && retornarVentas) redirectAttributes.addAttribute("retornarVentas", true);
             return "redirect:/clientes";
         }
 
         if (doc.length() == 11 && !doc.startsWith("10") && !doc.startsWith("20")) {
             redirectAttributes.addFlashAttribute("mensajeError", "RUC inválido. Debe iniciar con 10 o 20.");
             redirectAttributes.addFlashAttribute("clienteForm", cliente);
+            if (retornarVentas != null && retornarVentas) redirectAttributes.addAttribute("retornarVentas", true);
             return "redirect:/clientes";
         }
 
@@ -118,6 +132,11 @@ public class ClientesController {
             redirectAttributes.addFlashAttribute("clienteForm", cliente);
         }
 
+        // Preserva el estado en la URL de redirección si estamos en flujo de ventas
+        if (retornarVentas != null && retornarVentas) {
+            redirectAttributes.addAttribute("retornarVentas", true);
+        }
+
         return "redirect:/clientes";
     }
 
@@ -125,6 +144,7 @@ public class ClientesController {
     public String guardarOActualizar(
             @ModelAttribute("clienteForm") Clientes cliente,
             @RequestParam(required = false) Boolean modoEdicion,
+            @RequestParam(required = false) Boolean retornarVentas,
             RedirectAttributes redirectAttributes) {
 
         try {
@@ -133,11 +153,23 @@ public class ClientesController {
                 redirectAttributes.addFlashAttribute("mensajeExito", "Cliente actualizado correctamente.");
             } else {
                 clientesService.guardar(cliente);
-                redirectAttributes.addFlashAttribute("mensajeExito", "Cliente registrado correctamente.");
+
+                // --- REDIRECCIÓN MÁGICA A VENTAS ---
+                if (retornarVentas != null && retornarVentas) {
+                    redirectAttributes.addFlashAttribute("mensajeExito", "Cliente registrado exitosamente. Continúe con su venta.");
+                    return "redirect:/ventas";
+                } else {
+                    redirectAttributes.addFlashAttribute("mensajeExito", "Cliente registrado correctamente.");
+                }
             }
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("mensajeError", "Error al guardar: " + e.getMessage());
             redirectAttributes.addFlashAttribute("clienteForm", cliente);
+
+            // Mantener el flag en caso de error de guardado
+            if (retornarVentas != null && retornarVentas) {
+                redirectAttributes.addAttribute("retornarVentas", true);
+            }
         }
         return "redirect:/clientes";
     }
