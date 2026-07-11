@@ -16,8 +16,9 @@
 <th:block id="contenido-extra">
     <div class="contenedorPagina">
 
-        <header class="encabezadoPagina">
-            <div class="iconoEnvuelto" style="background:#0e7490">
+        <header class="cabecera">
+            <div class="imgcabeza">
+                <img src="" alt="">
             </div>
             <div>
                 <h1>Productos</h1>
@@ -25,48 +26,47 @@
             </div>
         </header>
 
-        <section class="filaEstadisticas" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica cielo">📦</div>
+        <section class="tarjetas">
+            <div class="tarjetaUno">
+                <div class="imgUno">📦</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${totalProductos}">0</div>
-                    <div class="etiquetaEstadistica">Total productos</div>
+                    <div class="conteo" th:text="${totalProductos}">0</div>
+                    <div class="descripción">Total productos</div>
                 </div>
             </div>
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica verde">✅</div>
+            <div class="tarjetaDos">
+                <div class="imgDos">✅</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${disponibles}">0</div>
-                    <div class="etiquetaEstadistica">Disponibles</div>
+                    <div class="conteo" th:text="${disponibles}">0</div>
+                    <div class="descripción">Disponibles</div>
                 </div>
             </div>
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica rojo">⚠️</div>
+            <div class="tarjetaTres">
+                <div class="imgTres">⚠️</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${stockBajo}">0</div>
-                    <div class="etiquetaEstadistica">Stock bajo mínimo</div>
+                    <div class="conteo" th:text="${stockBajo}">0</div>
+                    <div class="descripción">Stock bajo mínimo</div>
                 </div>
             </div>
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica ambar">💰</div>
+            <div class="tarjetaCuatro">
+                <div class="imgCuatro">💰</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${valorInventario}">0.00</div>
-                    <div class="etiquetaEstadistica">Valor inventario (S/)</div>
+                    <div class="conteo" th:text="${valorInventario}">0.00</div>
+                    <div class="descripción">Valor inventario (S/)</div>
                 </div>
             </div>
         </section>
 
-        <section class="panel">
+        <section class="main">
 
-            <div class="seccionPanel">
-                <div class="tituloSeccion">Datos del producto</div>
+            <div class="cabezaMain">
+                <div class="tituloMain">Datos del producto</div>
 
-                <form id="formProducto"
-                      method="post"
+                <form id="formProducto" method="post"
                       th:object="${producto}"
                       th:action="${idEditando != null} ? @{/productos/modificar/{id}(id=${idEditando})} : @{/productos/guardar}">
 
-                    <div class="cuadriculaFormulario">
+                    <div class="datosFormulario">
 
                         <div class="campo">
                             <label>Nombre</label>
@@ -84,8 +84,8 @@
                         </div>
 
                         <div class="campo">
-                            <label>Stock</label>
-                            <input type="number" th:field="*{stock}" min="0" placeholder="0">
+                            <label>Stock (solo lectura)</label>
+                            <input type="number" th:field="*{stock}" readonly disabled style="background:#f1f5f9; cursor:not-allowed;">
                         </div>
 
                         <div class="campo">
@@ -121,25 +121,22 @@
                 </form>
             </div>
 
-            <div class="seccionPanel">
+            <div class="botones">
                 <div class="barraAcciones">
-                    <a class="btn btn-primary" th:href="@{/productos}">
+                    <a class="btnNuevo" th:href="@{/productos}">
                         Nuevo
                     </a>
-
-                    <button type="submit" form="formProducto"
-                            class="btn"
+                    <button type="submit" form="formProducto" class="btnGuardar"
                             th:classappend="${idEditando != null} ? 'btn-warning' : 'btn-success'">
                         <span th:text="${idEditando != null} ? 'Modificar' : 'Guardar'">Guardar</span>
                     </button>
-
-                    <a class="btn btn-secondary" th:href="@{/productos}">
+                    <a class="btnCancelar" th:href="@{/productos}">
                         Cancelar
                     </a>
                 </div>
             </div>
 
-            <div class="seccionPanel">
+            <div class="busqueda">
                 <div class="barraBusqueda">
                     <div class="envueltoBusqueda">
                         <input type="text" id="entradaBusqueda" placeholder="Buscar producto, categoría...">
@@ -150,7 +147,7 @@
                 </div>
             </div>
 
-            <div class="seccionPanel" style="padding:0">
+            <div class="tabla" style="padding:0"> <!--El style llevarlo a css-->
                 <div class="envueltoTabla">
                     <table id="tablaPrincipal">
                         <thead>
@@ -169,12 +166,12 @@
 
                         <!-- Fila vacía -->
                         <tr th:if="${#lists.isEmpty(productos)}" class="filaVacia">
-                            <td colspan="8" style="text-align: center; padding: 90px 20px; color: var(--textoClaro);">
-                                <div style="font-size: 3.5rem; margin-bottom: 16px; opacity: 0.6;">📦</div>
-                                <p style="margin: 8px 0 6px 0; font-weight: 500; font-size: 1.1rem;">
+                            <td colspan="8" style="text-align: center; padding: 90px 20px; color: #94a3b8;">  <!--El style llevarlo a css-->
+                                <div style="font-size: 3.5rem; margin-bottom: 16px; opacity: 0.6;">📦</div> <!--El style llevarlo a css-->
+                                <p style="margin: 8px 0 6px 0; font-weight: 500; font-size: 1.1rem;"> <!--El style llevarlo a css-->
                                     No hay productos registrados
                                 </p>
-                                <p style="margin: 0; font-size: 0.93rem;">
+                                <p style="margin: 0; font-size: 0.93rem;"> <!--El style llevarlo a css-->
                                     Presiona "Nuevo" para agregar el primero.
                                 </p>
                             </td>
@@ -214,7 +211,7 @@
                 </div>
             </div>
 
-            <div class="seccionPanel">
+            <div class="pieTabla">
                 <footer class="pista">
                     Doble clic sobre una fila para cargar y editar.
                 </footer>
@@ -228,7 +225,6 @@
     <script th:src="@{/js/principal.js}"></script>
     <script th:src="@{/js/productos.js}"></script>
     <script th:inline="javascript">
-        /*<![CDATA[*/
         const _flashMsg  = /*[[${toastMsg}]]*/ null;
         const _flashType = /*[[${toastType}]]*/ 'info';
 
@@ -241,7 +237,6 @@
                 }
             });
         }
-        /*]]>*/
     </script>
     <div id="notificacion"></div>
 </th:block>

@@ -69,6 +69,7 @@ public class CompraServiceImpl implements CompraService {
 
         prepararDetalles(compra);
         compraRepository.save(compra);
+        aumentarStock(compra.getDetalles());
         return new ResultadoOperacion(true, "Compra guardada correctamente", "success");
     }
 
@@ -80,9 +81,20 @@ public class CompraServiceImpl implements CompraService {
         ResultadoOperacion validacion = validar(compra);
         if (validacion != null) return validacion;
 
+        // 1. Revertir el stock aportado por la versión anterior de esta compra
+        List<DetalleCompra> detallesViejos = detalleCompraRepository.findByCompra_IdCompra(id);
+        revertirStock(detallesViejos);
+
+        // 2. Eliminar detalles viejos
         detalleCompraRepository.deleteByCompra_IdCompra(id);
+
+        // 3. Preparar y guardar los nuevos detalles
         prepararDetalles(compra);
         compraRepository.save(compra);
+
+        // 4. Aplicar el stock de los nuevos detalles
+        aumentarStock(compra.getDetalles());
+
         return new ResultadoOperacion(true, "Compra actualizada correctamente", "success");
     }
 
@@ -127,5 +139,28 @@ public class CompraServiceImpl implements CompraService {
             det.calcularTotal();
         }
         compra.recalcularTotales();
+    }
+
+    private void aumentarStock(List<DetalleCompra> detalles) {
+        for (DetalleCompra det : detalles) {
+            Producto producto = det.getProducto();
+            if (producto == null || det.getCantidad() == null) continue;
+
+            Integer stockActual = producto.getStock() == null ? 0 : producto.getStock();
+            producto.setStock(stockActual + det.getCantidad());
+            productoRepository.save(producto);
+        }
+    }
+
+    private void revertirStock(List<DetalleCompra> detalles) {
+        for (DetalleCompra det : detalles) {
+            Producto producto = det.getProducto();
+            if (producto == null || det.getCantidad() == null) continue;
+
+            Integer stockActual = producto.getStock() == null ? 0 : producto.getStock();
+            int nuevoStock = stockActual - det.getCantidad();
+            producto.setStock(Math.max(nuevoStock, 0));
+            productoRepository.save(producto);
+        }
     }
 }

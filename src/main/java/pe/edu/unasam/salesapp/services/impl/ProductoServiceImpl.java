@@ -83,12 +83,23 @@ public class ProductoServiceImpl implements ProductoService {
             producto.setIdProducto(generarCodigo());
         }
 
+        // Regla de negocio: todo producto nuevo siempre inicia con stock 0
+        producto.setStock(0);
+
         productoRepository.save(producto);
         return new ResultadoOperacion(true, "Producto guardado con código: " + producto.getIdProducto(), "success");
     }
 
     @Override
     public ResultadoOperacion actualizar(String id, Producto producto) {
+        // El stock nunca se edita desde este formulario, se mantiene el valor real de la BD
+        Producto productoDB = productoRepository.findById(id).orElse(null);
+        if (productoDB != null) {
+            producto.setStock(productoDB.getStock());
+        } else {
+            producto.setStock(0);
+        }
+
         producto.setIdProducto(id);
         productoRepository.save(producto);
         return new ResultadoOperacion(true, "Producto actualizado correctamente", "success");

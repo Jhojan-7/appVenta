@@ -15,8 +15,8 @@
 <body>
 <th:block id="contenido-extra">
     <div class="contenedorPagina">
-        <header class="encabezadoPagina">
-            <div class="iconoEnvuelto" style="background:#059669">
+        <header class="cabecera">
+            <div class="imgcabeza" style="background:#059669">
             </div>
             <div>
                 <h1>Estado de Producto</h1>
@@ -24,27 +24,27 @@
             </div>
         </header>
 
-        <section class="filaEstadisticas" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica verde">✅</div>
+        <section class="tarjetas">
+            <div class="tarjetaUno">
+                <div class="imgUno">✅</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${total_estados}">0</div>
-                    <div class="etiquetaEstadistica">Total estados</div>
+                    <div class="conteo" th:text="${total_estados}">0</div>
+                    <div class="descripción">Total estados</div>
                 </div>
             </div>
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica azul">📦</div>
+            <div class="tarjetaDos">
+                <div class="imgDos">📦</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${con_productos}">0</div>
-                    <div class="etiquetaEstadistica">Con productos</div>
+                    <div class="conteo" th:text="${con_productos}">0</div>
+                    <div class="descripción">Con productos</div>
                 </div>
             </div>
         </section>
 
-        <section class="panel">
+        <section class="main">
 
-            <div class="seccionPanel">
-                <div class="tituloSeccion">Datos del registro</div>
+            <div class="cabezaMain">
+                <div class="tituloMain">Datos del registro</div>
                 <form id="formEstado"
                       th:action="${id_editando != null}
                             ? @{/estados/modificar/{id}(id=${id_editando})}
@@ -54,7 +54,7 @@
 
                     <input type="hidden" th:field="*{idEstadoProducto}" />
 
-                    <div class="cuadriculaFormulario">
+                    <div class="datosFormulario">
                         <div class="campo">
                             <label>Estado</label>
                             <input type="text" id="fEstado" th:field="*{estado}" placeholder="Ej: Disponible">
@@ -63,25 +63,25 @@
                 </form>
             </div>
 
-            <div class="seccionPanel">
+            <div class="botones">
                 <div class="barraAcciones">
-                    <a class="btn btn-primary" th:href="@{/estados}">
+                    <a class="btnNuevo" th:href="@{/estados}">
                         Nuevo
                     </a>
 
                     <button type="submit" form="formEstado"
-                            class="btn"
+                            class="btnGuardar"
                             th:classappend="${id_editando != null} ? 'btn-warning' : 'btn-success'">
                         <span th:text="${id_editando != null} ? 'Modificar' : 'Guardar'">Guardar</span>
                     </button>
 
-                    <a class="btn btn-secondary" th:href="@{/estados}">
+                    <a class="btnCancelar" th:href="@{/estados}">
                         Cancelar
                     </a>
                 </div>
             </div>
 
-            <div class="seccionPanel">
+            <div class="busqueda">
                 <div class="barraBusqueda">
                     <div class="envueltoBusqueda">
                         <input type="text" id="entradaBusqueda" placeholder="Buscar estado...">
@@ -92,7 +92,7 @@
                 </div>
             </div>
 
-            <div class="seccionPanel" style="padding:0">
+            <div class="tabla" style="padding:0">
                 <div class="envueltoTabla">
                     <table id="tablaPrincipal">
                         <thead>
@@ -106,7 +106,7 @@
 
                         <!-- Fila vacía -->
                         <tr th:if="${#lists.isEmpty(estados)}" class="filaVacia">
-                            <td colspan="3" style="text-align: center; padding: 90px 20px; color: var(--textoClaro);">
+                            <td colspan="3" style="text-align: center; padding: 90px 20px;">
                                 <div style="font-size: 3.5rem; margin-bottom: 16px; opacity: 0.6;">✅</div>
                                 <p style="margin: 8px 0 6px 0; font-weight: 500; font-size: 1.1rem;">
                                     No hay estados registrados
@@ -143,7 +143,7 @@
                 </div>
             </div>
 
-            <div class="seccionPanel">
+            <div class="pieTabla">
                 <footer class="pista">
                     Doble clic sobre una fila para cargar y editar.
                 </footer>

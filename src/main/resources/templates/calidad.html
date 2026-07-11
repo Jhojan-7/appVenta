@@ -15,33 +15,33 @@
 <body>
 <th:block id="contenido-extra">
     <div class="contenedorPagina">
-        <header class="encabezadoPagina">
-            <div class="iconoEnvuelto" style="background:#7c3aed">
+        <header class="cabecera">
+            <div class="imgcabeza" style="background:#7c3aed">
             </div>
             <div>
                 <h1>Calidad de Producto</h1>
                 <p>Define los niveles de gama para los productos</p>
             </div>
         </header>
-        <section class="filaEstadisticas" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica morado">⭐</div>
+        <section class="tarjetas">
+            <div class="tarjetaUno">
+                <div class="imgUno">⭐</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${total_niveles}">0</div>
-                    <div class="etiquetaEstadistica">Total niveles</div>
+                    <div class="conteo" th:text="${total_niveles}">0</div>
+                    <div class="descripción">Total niveles</div>
                 </div>
             </div>
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica verde">📦</div>
+            <div class="tarjetaDos">
+                <div class="imgDos">📦</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${con_productos}">0</div>
-                    <div class="etiquetaEstadistica">Con productos</div>
+                    <div class="conteo" th:text="${con_productos}">0</div>
+                    <div class="descripción">Con productos</div>
                 </div>
             </div>
         </section>
-        <section class="panel">
-            <div class="seccionPanel">
-                <div class="tituloSeccion">Datos del registro</div>
+        <section class="main">
+            <div class="cabezaMain">
+                <div class="tituloMain">Datos del registro</div>
                 <form id="formCalidad"
                       th:action="${id_editando != null}
                             ? @{/calidad_productos/modificar/{id}(id=${id_editando})}
@@ -51,7 +51,7 @@
 
                     <input type="hidden" th:field="*{idCalidadProducto}" />
 
-                    <div class="cuadriculaFormulario">
+                    <div class="datosFormulario">
                         <div class="campo">
                             <label>Descripción</label>
                             <input type="text" id="fDesc" th:field="*{descripcion}" placeholder="Ej: Gama Alta">
@@ -59,24 +59,24 @@
                     </div>
                 </form>
             </div>
-            <div class="seccionPanel">
+            <div class="botones">
                 <div class="barraAcciones">
-                    <a class="btn btn-primary" th:href="@{/calidad_productos}">
+                    <a class="btnNuevo" th:href="@{/calidad_productos}">
                         Nuevo
                     </a>
 
                     <button type="submit" form="formCalidad"
-                            class="btn"
+                            class="btnGuardar"
                             th:classappend="${id_editando != null} ? 'btn-warning' : 'btn-success'">
                         <span th:text="${id_editando != null} ? 'Modificar' : 'Guardar'">Guardar</span>
                     </button>
 
-                    <a class="btn btn-secondary" th:href="@{/calidad_productos}">
+                    <a class="btnCancelar" th:href="@{/calidad_productos}">
                         Cancelar
                     </a>
                 </div>
             </div>
-            <div class="seccionPanel">
+            <div class="busqueda">
                 <div class="barraBusqueda">
                     <div class="envueltoBusqueda">
                         <input type="text" id="entradaBusqueda" placeholder="Buscar nivel de calidad...">
@@ -86,7 +86,7 @@
                     </span>
                 </div>
             </div>
-            <div class="seccionPanel" style="padding:0">
+            <div class="tabla" style="padding:0">
                 <div class="envueltoTabla">
                     <table id="tablaPrincipal">
                         <thead>
@@ -100,7 +100,7 @@
 
                         <!-- Fila vacía -->
                         <tr th:if="${#lists.isEmpty(calidades)}" class="filaVacia">
-                            <td colspan="3" style="text-align: center; padding: 90px 20px; color: var(--textoClaro);">
+                            <td colspan="3" style="text-align: center; padding: 90px 20px;">
                                 <div style="font-size: 3.5rem; margin-bottom: 16px; opacity: 0.6;">⭐</div>
                                 <p style="margin: 8px 0 6px 0; font-weight: 500; font-size: 1.1rem;">
                                     No hay niveles de calidad registrados
@@ -136,7 +136,7 @@
                     </table>
                 </div>
             </div>
-            <div class="seccionPanel">
+            <div class="pieTabla">
                 <footer class="pista">
                     Doble clic sobre una fila para cargar y editar.
                 </footer>

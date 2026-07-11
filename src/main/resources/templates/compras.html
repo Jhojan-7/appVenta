@@ -16,8 +16,8 @@
 <th:block id="contenido-extra">
     <div class="contenedorPagina">
 
-        <header class="encabezadoPagina">
-            <div class="iconoEnvuelto" style="background:#f59e0b"></div>
+        <header class="cabecera">
+            <div class="imgcabeza" style="background:#f59e0b"></div>
             <div>
                 <h1>Compras</h1>
                 <p>Registro de órdenes de compra y detalles</p>
@@ -25,42 +25,42 @@
         </header>
 
         <!-- Estadísticas -->
-        <section class="filaEstadisticas" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica ambar">🛒</div>
+        <section class="tarjetas">
+            <div class="tarjetaUno">
+                <div class="imgUno">🛒</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${totalCompras}">0</div>
-                    <div class="etiquetaEstadistica">Total compras</div>
+                    <div class="conteo" th:text="${totalCompras}">0</div>
+                    <div class="descripción">Total compras</div>
                 </div>
             </div>
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica azul">💵</div>
+            <div class="tarjetaDos">
+                <div class="imgDos">💵</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="'S/ ' + ${#numbers.formatDecimal(montoTotalGeneral, 1, 2)}">S/ 0.00</div>
-                    <div class="etiquetaEstadistica">Monto total</div>
+                    <div class="conteo" th:text="'S/ ' + ${#numbers.formatDecimal(montoTotalGeneral, 1, 2)}">S/ 0.00</div>
+                    <div class="descripción">Monto total</div>
                 </div>
             </div>
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica verde">📋</div>
+            <div class="tarjetaTres">
+                <div class="imgTres">📋</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="'S/ ' + ${#numbers.formatDecimal(igvTotalGeneral, 1, 2)}">S/ 0.00</div>
-                    <div class="etiquetaEstadistica">IGV total</div>
+                    <div class="conteo" th:text="'S/ ' + ${#numbers.formatDecimal(igvTotalGeneral, 1, 2)}">S/ 0.00</div>
+                    <div class="descripción">IGV total</div>
                 </div>
             </div>
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica morado">🏭</div>
+            <div class="tarjetaCuatro">
+                <div class="imgCuatro">🏭</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${cantidadProveedores}">0</div>
-                    <div class="etiquetaEstadistica">Proveedores</div>
+                    <div class="conteo" th:text="${cantidadProveedores}">0</div>
+                    <div class="descripción">Proveedores Asociados</div>
                 </div>
             </div>
         </section>
 
-        <section class="panel">
+        <section class="main">
 
             <!-- Formulario -->
-            <div class="seccionPanel">
-                <div class="tituloSeccion">Datos de la compra</div>
+            <div class="cabezaMain">
+                <div class="tituloMain">Datos de la compra</div>
                 <form id="formCompra" method="post"
                       th:object="${compra}"
                       th:action="${idEditando != null} ? @{/compras/modificar/{id}(id=${idEditando})} : @{/compras/guardar}">
@@ -71,13 +71,13 @@
                     <input type="hidden" id="fMontoTotal" name="montoTotal" value="0.00">
                     <div id="detalleOculto"></div>
 
-                    <div class="cuadriculaFormulario">
+                    <div class="datosFormulario">
                         <div class="campo">
                             <label>Fecha</label>
                             <input type="datetime-local" id="fFecha" th:field="*{fecha}" required>
                         </div>
                         <div class="campo">
-                            <label>Proveedor</label>
+                            <label>Proveedor En Lista</label>
                             <select id="fProveedor" th:field="*{proveedor.idProveedor}" required>
                                 <option value="">— Seleccionar —</option>
                                 <option th:each="p : ${proveedores}" th:value="${p.idProveedor}" th:text="${p.razonSocial}"></option>
@@ -88,9 +88,9 @@
             </div>
 
             <!-- Agregar producto al detalle -->
-            <div class="seccionPanel">
-                <div class="tituloSeccion">Agregar producto</div>
-                <div class="cuadriculaFormulario">
+            <div class="seccionAgregar">
+                <div class="tituloMain">Agregar producto</div>
+                <div class="datosFormulario">
                     <div class="campo">
                         <label>Producto</label>
                         <select id="dProducto">
@@ -110,13 +110,13 @@
                         <input type="number" id="dPrecioUnitario" min="0" step="0.01">
                     </div>
                 </div>
-                <div class="barraAcciones">
-                    <button type="button" id="btnAgregarDetalle" class="btn btn-success">+ Agregar a la compra</button>
+                <div class="barraAcciones" style="margin-top:14px">
+                    <button type="button" id="btnAgregarDetalle" class="btnGuardar btn-success">+ Agregar a la compra</button>
                 </div>
             </div>
 
             <!-- Tabla de detalle actual -->
-            <div class="seccionPanel" style="padding:0">
+            <div class="tablaDetalleWrap">
                 <div class="envueltoTabla">
                     <table id="tablaDetalle">
                         <thead>
@@ -130,7 +130,7 @@
                         </thead>
                         <tbody id="cuerpoDetalle">
                         <tr class="filaVacia" id="filaDetalleVacia">
-                            <td colspan="5" style="text-align:center; padding:30px; color:var(--textoClaro);">
+                            <td colspan="5" style="text-align:center; padding:30px;">
                                 Aún no agregaste productos a esta compra.
                             </td>
                         </tr>
@@ -154,19 +154,19 @@
             </div>
 
             <!-- Barra de Acciones -->
-            <div class="seccionPanel">
+            <div class="botones">
                 <div class="barraAcciones">
-                    <button type="button" id="btnNuevo" class="btn btn-primary">Nuevo</button>
-                    <button type="submit" form="formCompra" class="btn"
+                    <button type="button" id="btnNuevo" class="btnNuevo">Nuevo</button>
+                    <button type="submit" form="formCompra" class="btnGuardar"
                             th:classappend="${idEditando != null} ? 'btn-warning' : 'btn-success'">
                         <span th:text="${idEditando != null} ? 'Modificar' : 'Guardar'">Guardar</span>
                     </button>
-                    <button type="button" id="btnCancelar" class="btn btn-secondary">Cancelar</button>
+                    <button type="button" id="btnCancelar" class="btnCancelar">Cancelar</button>
                 </div>
             </div>
 
             <!-- Búsqueda -->
-            <div class="seccionPanel">
+            <div class="busqueda">
                 <div class="barraBusqueda">
                     <div class="envueltoBusqueda">
                         <input type="text" id="entradaBusqueda" placeholder="Buscar por proveedor o fecha...">
@@ -178,7 +178,7 @@
             </div>
 
             <!-- Tabla Principal -->
-            <div class="seccionPanel" style="padding:0">
+            <div class="tabla">
                 <div class="envueltoTabla">
                     <table id="tablaPrincipal">
                         <thead>
@@ -202,7 +202,7 @@
                             th:data-href="@{/compras/editar/{id}(id=${c.idCompra})}"
                             ondblclick="window.location.href=this.dataset.href"
                             style="cursor:pointer">
-                            <td><code th:text="${c.idCompra}">—</code></td>
+                            <td><code class="codigoProducto" th:text="${c.idCompra}">—</code></td>
                             <td th:text="${c.fecha != null ? #temporals.format(c.fecha, 'dd/MM/yyyy HH:mm') : '—'}"></td>
                             <td th:text="${c.proveedor != null ? c.proveedor.razonSocial : '—'}"></td>
                             <td th:text="'S/ ' + ${#numbers.formatDecimal(c.subTotal,1,2)}"></td>
