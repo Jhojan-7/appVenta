@@ -245,12 +245,6 @@
             const lbl = document.getElementById("lbl-nombre-cliente");
             const hidCliente = document.getElementById("hid-cliente-id");
 
-            if (doc === "00000000" || doc === "") {
-                idClienteEncontrado = null;
-                hidCliente.value = "";
-                hidCliente.removeAttribute("name"); // SOLUCIÓN: Evita el error de mapeo en Spring
-                lbl.innerText = "Cliente Genérico (Anónimo)"; lbl.style.color = "#10b981"; return;
-            }
             try {
                 const response = await fetch(`/ventas/api/clientes/buscar/${doc}`);
                 if (!response.ok) {
