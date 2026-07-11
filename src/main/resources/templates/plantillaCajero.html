@@ -28,19 +28,19 @@
             </li>
 
             <li>
-                <a th:href="@{/control}" th:classappend="${menuActivo == 'caja' ? 'active' : ''}">
-                    <img th:src="@{/img/transaccion.png}" alt="Caja" class="menu-icon"> Mi Caja
+                <a th:href="@{/transacciones/control-caja}" th:classappend="${menuActivo == 'caja' ? 'active' : ''}">
+                    <img th:src="@{/img/caja.png}" alt="Caja" class="menu-icon"> Mi Caja
                 </a>
             </li>
 
             <li>
                 <a th:href="@{/ventas}" th:classappend="${menuActivo == 'ventas' ? 'active' : ''}">
-                    <img th:src="@{/img/transaccion.png}" alt="Ventas" class="menu-icon"> Punto de Venta
+                    <img th:src="@{/img/ventas.png}" alt="Ventas" class="menu-icon"> Punto de Venta
                 </a>
             </li>
 
             <li>
-                <a th:href="@{/movimiento}" th:classappend="${menuActivo == 'caja' ? 'active' : ''}">
+                <a th:href="@{/transacciones/movimientos}" th:classappend="${menuActivo == 'caja' ? 'active' : ''}">
                     <img th:src="@{/img/transaccion.png}" alt="Caja" class="menu-icon"> Movimientos
                 </a>
             </li>
@@ -86,16 +86,6 @@
 
 <script th:src="@{/js/dashboardCajero.js}"></script>
 <th:block th:replace="${jsDinamico}"></th:block>
-
-<script>
-    // Inicia un reloj que envía un "latido" silencioso cada 3 segundos
-    setInterval(() => {
-        // Al quitar el "method: POST", se envía como GET y Spring Security lo deja pasar
-        fetch('/api/sistema/ping').catch(error => {
-            // Ignoramos errores si el servidor ya se apagó
-        });
-    }, 3000);
-</script>
 
 </body>
 </html>

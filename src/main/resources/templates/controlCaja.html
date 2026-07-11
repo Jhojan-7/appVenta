@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{plantillaDueno :: layout('Control de Caja', 'control', ~{::cssLocal}, ~{::contenidoLocal}, ~{::jsLocal})}">
+      th:replace="~{ ${session.usuarioLogueado != null and session.usuarioLogueado.rol == 'Cajero' ? 'plantillaCajero' : 'plantillaDueno'} :: layout('Control de Caja', 'control', ~{::cssLocal}, ~{::contenidoLocal}, ~{::jsLocal}) }">
 <head>
     <th:block th:fragment="cssLocal">
         <link rel="stylesheet" th:href="@{/css/controlCaja.css}">

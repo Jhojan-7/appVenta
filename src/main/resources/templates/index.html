@@ -85,15 +85,5 @@
     <p>© 2026 Multiservicios Cristian. Todos los derechos reservados. Desarrollado por los NO-PROGRAMERS.</p>
 </footer>
 
-<script>
-    // Inicia un reloj que envía un "latido" silencioso cada 3 segundos
-    setInterval(() => {
-        // Al quitar el "method: POST", se envía como GET y Spring Security lo deja pasar
-        fetch('/api/sistema/ping').catch(error => {
-            // Ignoramos errores si el servidor ya se apagó
-        });
-    }, 3000);
-</script>
-
 </body>
 </html>

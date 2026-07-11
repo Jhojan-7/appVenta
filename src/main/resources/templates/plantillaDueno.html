@@ -29,86 +29,74 @@
 
             <li class="has-submenu">
                 <a href="#" class="submenu-toggle">
-                    <img th:src="@{/img/producto.png}" alt="detalle" class="menu-icon"> Detalle producto <img th:src="@{/img/flecha-nav.png}" class="caret-icon">
+                    <img th:src="@{/img/caja.png}" alt="caja" class="menu-icon"> Caja <img
+                        th:src="@{/img/flecha-nav.png}" class="caret-icon">
                 </a>
                 <ul class="submenu">
-                    <li><a th:href="@{/estados}">Estado</a></li>
-                    <li><a th:href="@{/categorias}">Categorías</a></li>
-                    <li><a th:href="@{/calidad_productos}">Calidad</a></li>
-                    <li><a th:href="@{/compras}">Compras</a></li>
+                    <li><a th:href="@{/transacciones/control-caja}">Control de Turnos</a></li>
+                    <li><a th:href="@{/transacciones/movimientos}">Movimiento de Dinero</a></li>
                 </ul>
             </li>
-
-                <li class="has-submenu">
-                    <a href="#" class="submenu-toggle">
-                        <img th:src="@{/img/contactos.png}" alt="Contactos" class="menu-icon"> Contactos <img th:src="@{/img/flecha-nav.png}" class="caret-icon">
-                    </a>
-                    <ul class="submenu">
-                        <li><a th:href="@{/clientes}">Clientes</a></li>
-                        <li><a th:href="@{/proveedores}">Proveedores</a></li>
-                        <li><a th:href="@{/metodoPagos}">metodo pago</a></li>
-                        <li><a th:href="@{/tipo-comprobantes}">tipo comprobante</a></li>
-                        <li><a th:href="@{/tipo_documentos}">Tipo Documento</a></li>
-                    </ul>
-                </li>
 
             <li class="has-submenu">
                 <a href="#" class="submenu-toggle">
-                    <img th:src="@{/img/transaccion.png}" alt="Transacciones" class="menu-icon"> Transacciones <img th:src="@{/img/flecha-nav.png}" class="caret-icon">
+                    <img th:src="@{/img/ventas.png}" alt="ventas" class="menu-icon"> Ventas <img
+                        th:src="@{/img/flecha-nav.png}" class="caret-icon">
                 </a>
                 <ul class="submenu">
-                    <li><a th:href="@{/transacciones/control-caja}">Control de Turno</a></li>
-                    <li><a th:href="@{/transacciones/movimientos}">Movimiento de Caja</a></li>
-                    <li><a th:href="@{/ventas}">Ventas</a></li>
-                    <li><a th:href="@{/compras}">Compras</a></li>
+                    <li><a th:href="@{/ventas}">Registro de Ventas</a></li>
+                    <li><a th:href="@{/clientes}">Gestión de Clientes</a></li>
                 </ul>
             </li>
 
             <li class="has-submenu">
-                <a href="#" class="submenu-toggle"
-                   th:classappend="${menuActivo == 'colaboradores' || menuActivo == 'cargos' ? 'active' : ''}">
-                    <img th:src="@{/img/colaborador.png}" alt="Colaboradores" class="menu-icon">
-                    Colaboradores
-                    <img th:src="@{/img/flecha-nav.png}" class="caret-icon" alt="Expandir">
+                <a href="#" class="submenu-toggle">
+                    <img th:src="@{/img/compras.png}" alt="compras" class="menu-icon"> Compras <img
+                        th:src="@{/img/flecha-nav.png}" class="caret-icon">
                 </a>
-
                 <ul class="submenu">
-                    <li>
-                        <a th:href="@{/colaboradores}"
-                           th:classappend="${menuActivo == 'colaboradores' ? 'active' : ''}">
-                            Colaboradores
-                        </a>
-                    </li>
-
-                    <li>
-                        <a th:href="@{/cargos}"
-                           th:classappend="${menuActivo == 'cargos' ? 'active' : ''}">
-                            Cargos
-                        </a>
-                    </li>
-
-                    <li>
-                        <a th:href="@{/usuarios}"
-                           th:classappend="${menuActivo == 'usuarios' ? 'active' : ''}">
-                            Usuarios
-                        </a>
-                    </li>
+                    <li><a th:href="@{/compras}">Registro de Compras</a></li>
+                    <li><a th:href="@{/proveedores}">Gestión de Proveedores</a></li>
                 </ul>
             </li>
 
-            <li>
-                <a th:href="@{/productos}" th:classappend="${menuActivo == 'productos' ? 'active' : ''}">
-                    <img th:src="@{/img/producto.png}" alt="Productos" class="menu-icon"> Productos
+            <li class="has-submenu">
+                <a href="#" class="submenu-toggle">
+                    <img th:src="@{/img/inventario.png}" alt="inventario" class="menu-icon"> Inventario <img
+                        th:src="@{/img/flecha-nav.png}" class="caret-icon">
                 </a>
+                <ul class="submenu">
+                    <li><a th:href="@{/productos}">Productos</a></li>
+                    <li><a th:href="@{/categorias}">Categorías</a></li>
+                    <li><a th:href="@{/calidad_productos}">Calidad</a></li>
+                    <li><a th:href="@{/estados}">Estado</a></li>
+                </ul>
             </li>
 
-            <li>
-                <a th:href="@{/clientes}" th:classappend="${menuActivo == 'clientes' ? 'active' : ''}">
-                    <img th:src="@{/img/cliente.png}" alt="Clientes" class="menu-icon"> Clientes
+
+            <li class="has-submenu">
+                <a href="#" class="submenu-toggle">
+                    <img th:src="@{/img/personal.png}" alt="personal" class="menu-icon"> Personal <img
+                        th:src="@{/img/flecha-nav.png}" class="caret-icon">
                 </a>
+                <ul class="submenu">
+                    <li><a th:href="@{/colaboradores}">Colaboradores</a></li>
+                    <li><a th:href="@{/cargos}">Cargos</a></li>
+                    <li><a th:href="@{/usuarios}">Usuarios</a></li>
+                </ul>
             </li>
 
-
+            <li class="has-submenu">
+                <a href="#" class="submenu-toggle">
+                    <img th:src="@{/img/configuracion.png}" alt="configuracion" class="menu-icon"> Configuración <img
+                        th:src="@{/img/flecha-nav.png}" class="caret-icon">
+                </a>
+                <ul class="submenu">
+                    <li><a th:href="@{/metodoPagos}">Métodos de Pago</a></li>
+                    <li><a th:href="@{/tipo-comprobantes}">Tipo de Comprobante</a></li>
+                    <li><a th:href="@{/tipo_documentos}">Tipo de Documento</a></li>
+                </ul>
+            </li>
 
             <li>
                 <a th:href="@{/reportes}" th:classappend="${menuActivo == 'reportes' ? 'active' : ''}">
@@ -143,16 +131,6 @@
 
 <script th:src="@{/js/dashboardDueno.js}"></script>
 <th:block th:replace="${jsDinamico}"></th:block>
-
-<script>
-    // Inicia un reloj que envía un "latido" silencioso cada 3 segundos
-    setInterval(() => {
-        // Al quitar el "method: POST", se envía como GET y Spring Security lo deja pasar
-        fetch('/api/sistema/ping').catch(error => {
-            // Ignoramos errores si el servidor ya se apagó
-        });
-    }, 3000);
-</script>
 
 </body>
 </html>

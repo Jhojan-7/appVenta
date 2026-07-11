@@ -21,7 +21,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/",
                         "/css/**",
                         "/js/**",
-                        "/img/**" // Excluimos los recursos estáticos para que la página cargue su diseño
+                        "/img/**", // Excluimos los recursos estáticos para que la página cargue su diseño
+                        "/api/sistema/**"
                 );
     }
 }
