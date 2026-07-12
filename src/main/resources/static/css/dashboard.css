@@ -1,0 +1,227 @@
+/* =========================================
+   ESTILOS DEL DASHBOARD (PANEL DUEÑO)
+   ========================================= */
+
+.dashboard-header {
+    margin-bottom: 25px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 15px;
+}
+
+.dashboard-header h1 {
+    color: #1e293b;
+    font-size: 28px;
+    margin: 0 0 5px 0;
+}
+
+.dashboard-header p {
+    color: #64748b;
+    margin: 0;
+    font-size: 15px;
+}
+
+/* --- 1. Tarjetas KPI (Pulso Diario) --- */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.kpi-card-dash {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    border-left: 5px solid #ccc;
+    transition: transform 0.2s ease;
+}
+
+.kpi-card-dash:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+.kpi-icon {
+    font-size: 35px;
+    margin-right: 15px;
+    background: #f1f5f9;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.kpi-info h3 {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kpi-info .value {
+    margin: 5px 0 0 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+/* Colores específicos de KPIs */
+.kpi-ventas { border-left-color: #3b82f6; }
+.kpi-ventas .kpi-icon { color: #3b82f6; background: #eff6ff; }
+
+.kpi-caja { border-left-color: #10b981; }
+.kpi-caja .kpi-icon { color: #10b981; background: #ecfdf5; }
+
+.kpi-unidades { border-left-color: #8b5cf6; }
+.kpi-unidades .kpi-icon { color: #8b5cf6; background: #f5f3ff; }
+
+.kpi-alertas { border-left-color: #ef4444; }
+.kpi-alertas .kpi-icon { color: #ef4444; background: #fef2f2; }
+
+
+/* --- 2. Acciones Rápidas --- */
+.seccion-titulo {
+    font-size: 18px;
+    color: #1e293b;
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.acciones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.btn-accion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #ffffff;
+    color: #334155;
+    padding: 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.btn-accion:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.btn-accion.primario {
+    background: #1e293b;
+    color: #ffffff;
+    border-color: #1e293b;
+}
+.btn-accion.primario:hover {
+    background: #0f172a;
+}
+
+
+/* --- 3. Monitores (Grid de 2 columnas) --- */
+.monitores-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 20px;
+}
+
+.panel-monitor {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.panel-monitor h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #1e293b;
+    font-size: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 10px;
+}
+
+/* Info del Turno */
+.turno-info-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #e2e8f0;
+}
+
+.turno-info-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.turno-label {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.turno-valor {
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.badge-estado {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.badge-abierta { background: #d1fae5; color: #065f46; }
+.badge-cerrada { background: #fee2e2; color: #991b1b; }
+
+/* Tabla Últimas Ventas */
+.tabla-ventas-mini {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabla-ventas-mini th, .tabla-ventas-mini td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+}
+
+.tabla-ventas-mini th {
+    color: #64748b;
+    font-weight: 600;
+}
+
+.tabla-ventas-mini tr:last-child td {
+    border-bottom: none;
+}
+
+.monto-venta {
+    font-weight: bold;
+    color: #10b981;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .monitores-grid {
+        grid-template-columns: 1fr;
+    }
+}

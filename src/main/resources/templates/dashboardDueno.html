@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{plantillaDueno :: layout(
-          titulo='Dashboard Dueño',
+          titulo='Centro de Comando',
           menuActivo='inicio',
           cssDinamico=~{::#css-extra},
           contenidoDinamico=~{::#contenido-extra},
@@ -9,17 +9,128 @@
       )}">
 <head>
     <th:block id="css-extra">
+        <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     </th:block>
 </head>
 <body>
 
 <th:block id="contenido-extra">
 
-    <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 60vh; text-align: center;">
-        <img th:src="@{/img/logo4.png}" alt="Logo" style="width: 120px; opacity: 0.8; margin-bottom: 20px;">
-        <h1 style="color: #2b3a4a; font-size: 38px; margin-bottom: 10px;">¡Bienvenido al sistema!</h1>
-        <p style="color: #7f8c8d; font-size: 18px;">Multiservicios Novedades Cristian</p>
-        <p style="color: #95a5a6; margin-top: 20px;">Seleccione una opción del menú lateral para comenzar a trabajar.</p>
+    <div class="dashboard-header">
+        <h1>Centro de Comando</h1>
+        <p th:text="'Bienvenido, ' + ${session.usuarioLogueado.user} + '. Resumen operativo del día de hoy.'"></p>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card-dash kpi-ventas">
+            <div class="kpi-icon">💰</div>
+            <div class="kpi-info">
+                <h3>Ventas de Hoy</h3>
+                <div class="value" th:text="'S/ ' + (${ventasTotales != null ? ventasTotales : '0.00'})">S/ 0.00</div>
+            </div>
+        </div>
+
+        <div class="kpi-card-dash kpi-caja">
+            <div class="kpi-icon">💵</div>
+            <div class="kpi-info">
+                <h3>Saldo en Caja (Vivo)</h3>
+                <div class="value" th:text="'S/ ' + (${turnoActivo != null ? turnoActivo.montoFinalSistema : '0.00'})">
+                    S/ 0.00
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-card-dash kpi-unidades">
+            <div class="kpi-icon">📦</div>
+            <div class="kpi-info">
+                <h3>Artículos Vendidos</h3>
+                <div class="value" th:text="${unidadesVendidas != null ? unidadesVendidas : '0'}">0</div>
+            </div>
+        </div>
+
+        <div class="kpi-card-dash kpi-alertas">
+            <div class="kpi-icon">⚠️</div>
+            <div class="kpi-info">
+                <h3>Alertas de Stock</h3>
+                <div class="value" th:text="${cantidadAlertas != null ? cantidadAlertas : '0'}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="seccion-titulo">Acciones Rápidas</h2>
+    <div class="acciones-grid">
+        <a th:href="@{/ventas}" class="btn-accion primario">
+            🛒 Abrir Punto de Venta
+        </a>
+        <a th:href="@{/transacciones/control-caja}" class="btn-accion">
+            🔐 Control de Caja
+        </a>
+        <a th:href="@{/transacciones/movimientos}" class="btn-accion">
+            💸 Registrar Flujos
+        </a>
+        <a th:href="@{/reportes}" class="btn-accion">
+            📊 Inteligencia de Negocios
+        </a>
+    </div>
+
+    <h2 class="seccion-titulo">Monitoreo en Tiempo Real</h2>
+    <div class="monitores-grid">
+
+        <div class="panel-monitor">
+            <h3>🛡️ Estado del Turno Actual</h3>
+
+            <div class="turno-info-item">
+                <span class="turno-label">Estado de Caja</span>
+                <span th:class="'badge-estado ' + (${cajaEstado == 'ABIERTA'} ? 'badge-abierta' : 'badge-cerrada')"
+                      th:text="${cajaEstado}">ABIERTA</span>
+            </div>
+
+            <div class="turno-info-item">
+                <span class="turno-label">Cajero en turno</span>
+                <span class="turno-valor" th:text="${cajeroActual}">Cajero</span>
+            </div>
+
+            <div class="turno-info-item">
+                <span class="turno-label">Hora de Apertura</span>
+                <span class="turno-valor"
+                      th:text="${turnoActivo != null ? #temporals.format(turnoActivo.fechaApertura, 'hh:mm a') : '---'}">00:00 AM</span>
+            </div>
+
+            <div class="turno-info-item">
+                <span class="turno-label">Fondo Inicial</span>
+                <span class="turno-valor"
+                      th:text="'S/ ' + (${turnoActivo != null ? turnoActivo.montoInicial : '0.00'})">S/ 0.00</span>
+            </div>
+        </div>
+
+        <div class="panel-monitor">
+            <h3>⚡ Últimas 5 Ventas del Turno</h3>
+
+            <table class="tabla-ventas-mini">
+                <thead>
+                <tr>
+                    <th>N° Recibo</th>
+                    <th>Hora</th>
+                    <th>Cliente</th>
+                    <th>Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="venta : ${ultimasVentas}">
+                    <td th:text="'V-' + ${#numbers.formatInteger(venta.idVenta, 6)}">V-000000</td>
+                    <td th:text="${#temporals.format(venta.fecha, 'hh:mm a')}">00:00</td>
+                    <td th:text="${venta.cliente != null ? venta.cliente.nombres : 'Anónimo'}">Cliente</td>
+                    <td class="monto-venta" th:text="'S/ ' + ${venta.montoTotal}">S/ 0.00</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(ultimasVentas)}">
+                    <td colspan="4" style="text-align: center; color: #94a3b8; padding: 20px;">
+                        No hay ventas registradas en el turno actual.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
     </div>
 
 </th:block>

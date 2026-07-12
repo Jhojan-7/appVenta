@@ -9,16 +9,111 @@
       )}">
 <head>
     <th:block id="css-extra">
+        <!-- Reutilizamos el archivo CSS de diseño profesional que creamos para el dashboard -->
+        <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     </th:block>
 </head>
 <body>
 
 <th:block id="contenido-extra">
 
-    <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 60vh; text-align: center;">
-        <img th:src="@{/img/logo4.png}" alt="Logo" style="width: 120px; opacity: 0.8; margin-bottom: 20px;">
-        <h1 style="color: #2b3a4a; font-size: 38px; margin-bottom: 10px;">¡Bienvenido al sistema!</h1>
-        <p style="color: #7f8c8d; font-size: 18px;">Multiservicios Novedades Cristian</p>
+    <!-- Cabecera y Saludo Personalizado -->
+    <div class="dashboard-header">
+        <h1>Panel de Operación de Caja</h1>
+        <p th:text="'Hola, ' + ${session.usuarioLogueado != null ? session.usuarioLogueado.user : 'Cajero'} + '. Aquí tienes el resumen operativo de tu turno.'"></p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. RESUMEN DE "MI TURNO" (KPIs del Cajero) -->
+    <!-- ========================================== -->
+    <div class="kpi-grid">
+        <!-- Estado de la Caja (Cambia de color dinámicamente si está abierta o cerrada) -->
+        <div class="kpi-card-dash" th:style="${cajaEstado == 'ABIERTA' ? 'border-left-color: #10b981;' : 'border-left-color: #ef4444;'}">
+            <div class="kpi-icon" th:style="${cajaEstado == 'ABIERTA' ? 'color: #10b981; background: #ecfdf5;' : 'color: #ef4444; background: #fef2f2;'}">
+                <span th:text="${cajaEstado == 'ABIERTA' ? '🔓' : '🔒'}"></span>
+            </div>
+            <div class="kpi-info">
+                <h3>Estado de mi Caja</h3>
+                <div class="value" th:style="${cajaEstado == 'ABIERTA' ? 'color: #10b981;' : 'color: #ef4444;'}" th:text="${cajaEstado}">CERRADA</div>
+            </div>
+        </div>
+
+        <!-- Fondo Inicial Asignado -->
+        <div class="kpi-card-dash kpi-unidades">
+            <div class="kpi-icon">🪙</div>
+            <div class="kpi-info">
+                <h3>Fondo Inicial</h3>
+                <div class="value" th:text="'S/ ' + (${turnoActivo != null ? turnoActivo.montoInicial : '0.00'})">S/ 0.00</div>
+            </div>
+        </div>
+
+        <!-- Ventas Recaudadas en el Turno -->
+        <div class="kpi-card-dash kpi-ventas">
+            <div class="kpi-icon">🛒</div>
+            <div class="kpi-info">
+                <h3>Ventas de mi Turno</h3>
+                <div class="value" th:text="'S/ ' + (${totalVentasTurno != null ? totalVentasTurno : '0.00'})">S/ 0.00</div>
+            </div>
+        </div>
+
+        <!-- Saldo Físico Esperado en el Cajón -->
+        <div class="kpi-card-dash kpi-caja">
+            <div class="kpi-icon">💵</div>
+            <div class="kpi-info">
+                <h3>Saldo Físico Esperado</h3>
+                <div class="value" th:text="'S/ ' + (${turnoActivo != null ? turnoActivo.montoFinalSistema : '0.00'})">S/ 0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. BOTONES DE OPERACIÓN INMEDIATA          -->
+    <!-- ========================================== -->
+    <h2 class="seccion-titulo">Accesos Rápidos</h2>
+    <div class="acciones-grid">
+        <!-- Botón principal destacado para ir a vender de inmediato -->
+        <a th:href="@{/ventas}" class="btn-accion primario" style="font-size: 16px; padding: 20px;">
+            🛒 IR A VENDER
+        </a>
+        <a th:href="@{/transacciones/control-caja}" class="btn-accion">
+            🗄️ Mi Caja (Abrir/Cerrar)
+        </a>
+        <a th:href="@{/transacciones/movimientos}" class="btn-accion">
+            💸 Flujo Extraordinario
+        </a>
+        <a th:href="@{/clientes}" class="btn-accion">
+            👥 Registrar Cliente
+        </a>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. MINI-HISTORIAL DE VENTAS                -->
+    <!-- ========================================== -->
+    <h2 class="seccion-titulo">Mis Últimas Ventas Registradas</h2>
+    <div class="panel-monitor">
+        <table class="tabla-ventas-mini">
+            <thead>
+            <tr>
+                <th>N° Recibo</th>
+                <th>Hora de Venta</th>
+                <th>Cliente</th>
+                <th>Total Pagado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="venta : ${ultimasVentas}">
+                <td th:text="'V-' + ${#numbers.formatInteger(venta.idVenta, 6)}">V-000000</td>
+                <td th:text="${#temporals.format(venta.fecha, 'hh:mm a')}">00:00</td>
+                <td th:text="${venta.cliente != null ? venta.cliente.nombres : 'Anónimo'}">Cliente</td>
+                <td class="monto-venta" th:text="'S/ ' + ${venta.montoTotal}">S/ 0.00</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(ultimasVentas)}">
+                <td colspan="4" style="text-align: center; color: #94a3b8; padding: 20px;">
+                    No has realizado ninguna venta en este turno.
+                </td>
+            </tr>
+            </tbody>
+        </table>
     </div>
 
 </th:block>
