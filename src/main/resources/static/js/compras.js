@@ -4,49 +4,94 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    /* ========= Inicializar búsqueda ========= */
+    /* ========= Inicializar búsqueda de la tabla principal ========= */
     if (typeof iniciarBusqueda === 'function') {
         iniciarBusqueda('entradaBusqueda', 'tablaPrincipal', 'contadorBusqueda');
     }
 
     /* ========= Referencias ========= */
-    const selectProducto   = document.querySelector('#dProducto');
-    const inputCantidad    = document.querySelector('#dCantidad');
-    const inputPrecio      = document.querySelector('#dPrecioUnitario');
-    const btnAgregar       = document.querySelector('#btnAgregarDetalle');
-    const cuerpoDetalle    = document.querySelector('#cuerpoDetalle');
-    const filaVacia        = document.querySelector('#filaDetalleVacia');
-    const detalleOculto     = document.querySelector('#detalleOculto');
+    const inputBuscarProducto = document.querySelector('#dProductoInput');
+    const selectProducto      = document.querySelector('#dProducto');        // hidden: idProducto
+    const productoNombreOculto= document.querySelector('#dProductoNombre');  // hidden: nombre
+    const listaProductos      = document.querySelector('#listaProductos');
+    const opciones             = Array.from(document.querySelectorAll('.opcionProducto'));
 
-    const mostrarSubTotal  = document.querySelector('#mostrarSubTotal');
-    const mostrarIgv       = document.querySelector('#mostrarIgv');
-    const mostrarTotal     = document.querySelector('#mostrarTotal');
-    const fSubTotal        = document.querySelector('#fSubTotal');
-    const fIgv             = document.querySelector('#fIgv');
+    const inputCantidad = document.querySelector('#dCantidad');
+    const inputPrecio   = document.querySelector('#dPrecioUnitario');
+    const btnAgregar    = document.querySelector('#btnAgregarDetalle');
+    const cuerpoDetalle = document.querySelector('#cuerpoDetalle');
+    const filaVacia     = document.querySelector('#filaDetalleVacia');
+    const detalleOculto = document.querySelector('#detalleOculto');
+
+    const mostrarSubTotal = document.querySelector('#mostrarSubTotal');
+    const mostrarIgv      = document.querySelector('#mostrarIgv');
+    const mostrarTotal    = document.querySelector('#mostrarTotal');
+    const fSubTotal       = document.querySelector('#fSubTotal');
+    const fIgv            = document.querySelector('#fIgv');
     const fMontoTotal      = document.querySelector('#fMontoTotal');
 
-    const btnNuevo     = document.querySelector('#btnNuevo');
-    const btnCancelar  = document.querySelector('#btnCancelar');
+    const btnNuevo    = document.querySelector('#btnNuevo');
+    const btnCancelar = document.querySelector('#btnCancelar');
 
     let detalles = []; // [{idProducto, nombre, cantidad, precioUnitario, total}]
 
-    /* ========= Autocompletar precio al elegir producto ========= */
-    selectProducto?.addEventListener('change', () => {
-        const opt = selectProducto.selectedOptions[0];
-        const precio = opt?.dataset?.precio;
+    /* ========= Filtrar productos al escribir ========= */
+    inputBuscarProducto?.addEventListener('input', () => {
+        const consulta = inputBuscarProducto.value.toLowerCase().trim();
+        let hayVisibles = false;
+
+        // Si el usuario edita el texto, invalidamos la selección previa
+        selectProducto.value = '';
+        productoNombreOculto.value = '';
+        inputPrecio.value = '';
+
+        opciones.forEach(op => {
+            const coincide = op.textContent.toLowerCase().includes(consulta);
+            op.style.display = coincide ? '' : 'none';
+            if (coincide) hayVisibles = true;
+        });
+
+        listaProductos.style.display = (consulta.length > 0 && hayVisibles) ? 'block' : 'none';
+    });
+
+    inputBuscarProducto?.addEventListener('focus', () => {
+        if (inputBuscarProducto.value.trim() !== '') {
+            listaProductos.style.display = 'block';
+        }
+    });
+
+    /* ========= Elegir un producto de la lista ========= */
+    listaProductos?.addEventListener('click', e => {
+        const opcion = e.target.closest('.opcionProducto');
+        if (!opcion) return;
+
+        const nombre = opcion.textContent.trim();
+        const precio = opcion.dataset.precio;
+
+        inputBuscarProducto.value = nombre;
+        selectProducto.value = opcion.dataset.id;
+        productoNombreOculto.value = nombre;
         inputPrecio.value = precio ? Number(precio).toFixed(2) : '';
+
+        listaProductos.style.display = 'none';
+    });
+
+    /* ========= Cerrar la lista al hacer clic fuera ========= */
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.buscadorProducto')) {
+            listaProductos.style.display = 'none';
+        }
     });
 
     /* ========= Agregar producto al detalle ========= */
     btnAgregar?.addEventListener('click', () => {
-        const opt = selectProducto.selectedOptions[0];
         const idProducto = selectProducto.value;
-        const nombre = opt?.textContent?.trim();
+        const nombre = productoNombreOculto.value;
         const cantidad = parseInt(inputCantidad.value, 10);
         const precioUnitario = parseFloat(inputPrecio.value);
 
         if (!idProducto) {
-            alert('Seleccione un producto.');
+            alert('Seleccione un producto de la lista.');
             return;
         }
         if (!cantidad || cantidad <= 0) {
@@ -65,7 +110,10 @@ document.addEventListener('DOMContentLoaded', () => {
         renderizarDetalle();
         recalcularTotales();
 
+        // Reset del buscador
+        inputBuscarProducto.value = '';
         selectProducto.value = '';
+        productoNombreOculto.value = '';
         inputCantidad.value = 1;
         inputPrecio.value = '';
     });

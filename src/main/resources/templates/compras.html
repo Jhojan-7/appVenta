@@ -91,16 +91,25 @@
             <div class="seccionAgregar">
                 <div class="tituloMain">Agregar producto</div>
                 <div class="datosFormulario">
+
                     <div class="campo">
                         <label>Producto</label>
-                        <select id="dProducto">
-                            <option value="">— Seleccionar —</option>
-                            <option th:each="p : ${productos}"
-                                    th:value="${p.idProducto}"
-                                    th:text="${p.nombreProducto}"
-                                    th:data-precio="${p.precioCompra}"></option>
-                        </select>
+                        <div class="buscadorProducto">
+                            <input type="text" id="dProductoInput" placeholder="Escribe para buscar un producto..." autocomplete="off">
+                            <input type="hidden" id="dProducto" value="">
+                            <input type="hidden" id="dProductoNombre" value="">
+
+                            <div class="listaProductos" id="listaProductos">
+                                <div class="opcionProducto"
+                                     th:each="p : ${productos}"
+                                     th:data-id="${p.idProducto}"
+                                     th:data-precio="${p.precioCompra}"
+                                     th:text="${p.nombreProducto}">
+                                </div>
+                            </div>
+                        </div>
                     </div>
+
                     <div class="campo">
                         <label>Cantidad</label>
                         <input type="number" id="dCantidad" min="1" value="1">
