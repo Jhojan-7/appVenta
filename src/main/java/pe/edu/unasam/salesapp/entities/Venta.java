@@ -59,4 +59,7 @@ public class Venta {
     protected void onCreate() {
         this.fecha = LocalDateTime.now(); // Asigna la fecha automática del sistema antes de guardar
     }
+
+    @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL)
+    private List<DetalleVenta> detalleVentas;
 }
