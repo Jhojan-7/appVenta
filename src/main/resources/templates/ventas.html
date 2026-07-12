@@ -148,9 +148,11 @@
                         </div>
                         <div class="form-item">
                             <label>Método de Pago</label>
-                            <select name="metodoPago.idMetodoPago" id="sel-metodo-pago" class="form-control">
+                            <select name="metodoPago.idMetodoPago" id="sel-metodo-pago" class="form-control" onchange="evaluarMetodoPago()">
                                 <option th:each="mp : ${metodosPago}" th:value="${mp.idMetodoPago}" th:text="${mp.nombre}"></option>
                             </select>
+
+
                         </div>
                         <div class="form-item">
                             <label>Buscar Cliente (DNI / RUC + Enter)</label>
@@ -254,6 +256,7 @@
             document.addEventListener("click", (e) => {
                 if (!e.target.closest(".search-box")) document.getElementById("productos-results").style.display = "none";
             });
+            evaluarTipoComprobante();
         });
 
 
@@ -283,15 +286,23 @@
             } catch (err) { console.error(err); }
         }
 
+
         async function ejecutarBusquedaCliente() {
             const doc = document.getElementById("txt-documento-cliente").value.trim();
             const lbl = document.getElementById("lbl-nombre-cliente");
             const hidCliente = document.getElementById("hid-cliente-id");
 
+            if (doc === "") {
+                lbl.innerText = "Ingrese un documento";
+                lbl.style.color = "#ef4444";
+                return;
+            }
+
             try {
                 const response = await fetch(`/ventas/api/clientes/buscar/${doc}`);
                 if (!response.ok) {
-                    lbl.innerText = "Cliente no registrado."; lbl.style.color = "#ef4444";
+                    lbl.innerText = "Cliente no registrado.";
+                    lbl.style.color = "#ef4444";
                     hidCliente.value = "";
                     hidCliente.removeAttribute("name");
                     return;
@@ -299,8 +310,16 @@
                 const cliente = await response.json();
                 hidCliente.setAttribute("name", "cliente.idCliente");
                 hidCliente.value = cliente.idCliente;
-                lbl.innerText = `Cliente: ${cliente.nombres} ${cliente.apellidos}`; lbl.style.color = "#3b82f6";
-            } catch (err) { console.error(err); }
+                // Mostrar nombre completo
+                let nombreCompleto = cliente.nombres + (cliente.apellidos ? " " + cliente.apellidos : "");
+                if (cliente.razonSocial) nombreCompleto = cliente.razonSocial;
+                lbl.innerText = `Cliente: ${nombreCompleto}`;
+                lbl.style.color = "#3b82f6";
+            } catch (err) {
+                console.error(err);
+                lbl.innerText = "Error al buscar cliente";
+                lbl.style.color = "#ef4444";
+            }
         }
 
 
@@ -321,6 +340,7 @@
                 });
             }
             repintarTablaCarrito();
+            evaluarMetodoPago();
         }
 
 
@@ -356,6 +376,7 @@
             document.getElementById("lbl-total").innerText = `S/. ${total.toFixed(2)}`;
             document.getElementById("hid-total").value = total.toFixed(2);
             calcularVueltoTiempoReal();
+            actualizarMontoRecibidoSegunMetodo();
         }
 
         function calcularVueltoTiempoReal() {
@@ -369,13 +390,77 @@
             else { lbl.innerText = `S/. ${vuelto.toFixed(2)}`; lbl.style.color = "#f59e0b"; hidVuelto.value = vuelto.toFixed(2); }
         }
 
+
+
         function evaluarTipoComprobante() {
             const sel = document.getElementById("sel-tipo-comprobante");
             const nombreComp = sel.options[sel.selectedIndex].getAttribute("data-nombre");
-            if (nombreComp !== "BOLETA_SIMPLE" && document.getElementById("txt-documento-cliente").value === "00000000") {
-                document.getElementById("txt-documento-cliente").value = "";
-                document.getElementById("lbl-nombre-cliente").innerText = "Requerido para este comprobante";
-                document.getElementById("lbl-nombre-cliente").style.color = "#ef4444";
+            const inputDoc = document.getElementById("txt-documento-cliente");
+            const btnBuscar = document.getElementById("btn-buscar-cliente");
+            const lblCliente = document.getElementById("lbl-nombre-cliente");
+            const hidCliente = document.getElementById("hid-cliente-id");
+
+            if (nombreComp === "BOLETA_SIMPLE") {
+                // Deshabilitar búsqueda manual
+                inputDoc.disabled = true;
+                btnBuscar.disabled = true;
+                // Asignar cliente genérico automáticamente
+                inputDoc.value = "00000000";
+                ejecutarBusquedaCliente();  // Carga el cliente por defecto
+            } else {
+                // Habilitar búsqueda manual
+                inputDoc.disabled = false;
+                btnBuscar.disabled = false;
+                // Si el documento es el genérico o está vacío, limpiar y pedir ingreso
+                if (inputDoc.value === "00000000" || inputDoc.value === "") {
+                    inputDoc.value = "";
+                    lblCliente.innerText = "Requerido para este comprobante";
+                    lblCliente.style.color = "#ef4444";
+                    // Limpiar cliente oculto
+                    hidCliente.value = "";
+                    hidCliente.removeAttribute("name");
+                }
+            }
+        }
+
+
+
+        function evaluarMetodoPago() {
+            const selMetodo = document.getElementById("sel-metodo-pago");
+            const metodoSeleccionado = selMetodo.options[selMetodo.selectedIndex].text.toLowerCase().trim();
+            const inputMonto = document.getElementById("num-monto-recibido");
+            const total = parseFloat(document.getElementById("hid-total").value) || 0;
+
+            // Si es EFECTIVO, habilitar y limpiar; de lo contrario, automático
+            if (metodoSeleccionado === "efectivo") {
+                inputMonto.disabled = false;
+                inputMonto.value = ""; // Dejar vacío para que el usuario ingrese
+                // No forzar cálculo de vuelto aquí, se hará al escribir
+                // pero podemos recalcular para mostrar el estado actual (vuelto = 0 o insuficiente)
+                calcularVueltoTiempoReal();
+            } else {
+                inputMonto.disabled = false;
+                inputMonto.value = total.toFixed(2);
+                calcularVueltoTiempoReal(); // Vuelto = total - total = 0
+            }
+        }
+
+
+
+
+        function actualizarMontoRecibidoSegunMetodo() {
+            const selMetodo = document.getElementById("sel-metodo-pago");
+            const metodoSeleccionado = selMetodo.options[selMetodo.selectedIndex].text.toLowerCase().trim();
+            const inputMonto = document.getElementById("num-monto-recibido");
+            const total = parseFloat(document.getElementById("hid-total").value) || 0;
+
+            if (metodoSeleccionado === "efectivo") {
+                // No alterar si está en efectivo, solo recalcular vuelto con el valor actual
+                calcularVueltoTiempoReal();
+            } else {
+                inputMonto.disabled = true;
+                inputMonto.value = total.toFixed(2);
+                calcularVueltoTiempoReal();
             }
         }
 
@@ -439,6 +524,8 @@
             document.getElementById("txt-recibo").value = "Seleccione una venta para visualizar el recibo.";
 
         }
+
+
 
     </script>
 </th:block>
