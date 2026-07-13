@@ -83,6 +83,12 @@ public class VentaServiceImpl implements VentaService {
             venta.setVuelto(BigDecimal.ZERO);
         }
 
-        return ventaRepository.save(venta);
+        Venta ventaGuardada = ventaRepository.save(venta);
+
+        BigDecimal nuevoSaldo = turnoActivo.getMontoFinalSistema().add(ventaGuardada.getMontoTotal());
+        turnoActivo.setMontoFinalSistema(nuevoSaldo);
+        turnoCajaRepository.save(turnoActivo);
+
+        return ventaGuardada;
     }
 }

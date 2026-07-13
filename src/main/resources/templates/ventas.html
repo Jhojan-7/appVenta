@@ -146,22 +146,25 @@
                                 <option th:each="tc : ${tiposComprobante}" th:value="${tc.idTipoComprobante}" th:data-nombre="${tc.nombre}" th:text="${tc.nombre}"></option>
                             </select>
                         </div>
+
+                        <div class="form-item">
+                            <label>Buscar Cliente (DNI / RUC + Enter)</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="text" id="txt-documento-cliente" class="form-control" placeholder="Ingrese documento del cliente..." value="00000000">
+                                <button type="button" id="btn-buscar-cliente" class="form-control" style="width: auto; background: #3b82f6; color: white; border: none; cursor: pointer; padding: 0 15px;" onclick="ejecutarBusquedaCliente()">🔍</button>
+                                <button type="button" id="btn-registrar-cliente" class="form-control" style="display: none; width: auto; background: #f59e0b; color: white; border: none; cursor: pointer; padding: 0 15px;" onclick="pausarVenta()">➕ Registrar</button>
+                            </div>
+                            <small id="lbl-nombre-cliente" style="display: block; margin-top: 5px; color: #10b981; font-weight: bold;">Cliente Genérico (Anónimo)</small>
+                        </div>
+
                         <div class="form-item">
                             <label>Método de Pago</label>
                             <select name="metodoPago.idMetodoPago" id="sel-metodo-pago" class="form-control" onchange="evaluarMetodoPago()">
                                 <option th:each="mp : ${metodosPago}" th:value="${mp.idMetodoPago}" th:text="${mp.nombre}"></option>
                             </select>
 
+                        </div>
 
-                        </div>
-                        <div class="form-item">
-                            <label>Buscar Cliente (DNI / RUC + Enter)</label>
-                            <div style="display: flex; gap: 10px;">
-                                <input type="text" id="txt-documento-cliente" class="form-control" placeholder="Ingrese documento del cliente..." value="00000000">
-                                <button type="button" id="btn-buscar-cliente" class="form-control" style="width: auto; background: #3b82f6; color: white; border: none; cursor: pointer; padding: 0 15px;" onclick="ejecutarBusquedaCliente()">🔍</button>
-                            </div>
-                            <small id="lbl-nombre-cliente" style="display: block; margin-top: 5px; color: #10b981; font-weight: bold;">Cliente Genérico (Anónimo)</small>
-                        </div>
                     </div>
                 </div>
 
@@ -246,6 +249,11 @@
     <script th:inline="javascript">
         let carrito = [];
 
+
+        // Ocultar botón de registro al restaurar (por si quedó visible)
+        document.getElementById("btn-registrar-cliente").style.display = "none";
+
+
         document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("txt-documento-cliente").addEventListener("keypress", function(e) {
                 if (e.key === "Enter") {
@@ -291,10 +299,12 @@
             const doc = document.getElementById("txt-documento-cliente").value.trim();
             const lbl = document.getElementById("lbl-nombre-cliente");
             const hidCliente = document.getElementById("hid-cliente-id");
+            const btnRegistrar = document.getElementById("btn-registrar-cliente");
 
             if (doc === "") {
                 lbl.innerText = "Ingrese un documento";
                 lbl.style.color = "#ef4444";
+                btnRegistrar.style.display = "none"; // ocultar si está vacío
                 return;
             }
 
@@ -305,20 +315,22 @@
                     lbl.style.color = "#ef4444";
                     hidCliente.value = "";
                     hidCliente.removeAttribute("name");
+                    btnRegistrar.style.display = "inline-block"; // MOSTRAR botón
                     return;
                 }
                 const cliente = await response.json();
                 hidCliente.setAttribute("name", "cliente.idCliente");
                 hidCliente.value = cliente.idCliente;
-                // Mostrar nombre completo
                 let nombreCompleto = cliente.nombres + (cliente.apellidos ? " " + cliente.apellidos : "");
                 if (cliente.razonSocial) nombreCompleto = cliente.razonSocial;
                 lbl.innerText = `Cliente: ${nombreCompleto}`;
                 lbl.style.color = "#3b82f6";
+                btnRegistrar.style.display = "none"; // OCULTAR si se encontró
             } catch (err) {
                 console.error(err);
                 lbl.innerText = "Error al buscar cliente";
                 lbl.style.color = "#ef4444";
+                btnRegistrar.style.display = "none";
             }
         }
 
@@ -397,28 +409,26 @@
             const nombreComp = sel.options[sel.selectedIndex].getAttribute("data-nombre");
             const inputDoc = document.getElementById("txt-documento-cliente");
             const btnBuscar = document.getElementById("btn-buscar-cliente");
+            const btnRegistrar = document.getElementById("btn-registrar-cliente");
             const lblCliente = document.getElementById("lbl-nombre-cliente");
             const hidCliente = document.getElementById("hid-cliente-id");
 
             if (nombreComp === "BOLETA_SIMPLE") {
-                // Deshabilitar búsqueda manual
                 inputDoc.disabled = true;
                 btnBuscar.disabled = true;
-                // Asignar cliente genérico automáticamente
+                btnRegistrar.style.display = "none"; // Ocultar botón
                 inputDoc.value = "00000000";
-                ejecutarBusquedaCliente();  // Carga el cliente por defecto
+                ejecutarBusquedaCliente(); // esto cargará el cliente genérico
             } else {
-                // Habilitar búsqueda manual
                 inputDoc.disabled = false;
                 btnBuscar.disabled = false;
-                // Si el documento es el genérico o está vacío, limpiar y pedir ingreso
                 if (inputDoc.value === "00000000" || inputDoc.value === "") {
                     inputDoc.value = "";
                     lblCliente.innerText = "Requerido para este comprobante";
                     lblCliente.style.color = "#ef4444";
-                    // Limpiar cliente oculto
                     hidCliente.value = "";
                     hidCliente.removeAttribute("name");
+                    btnRegistrar.style.display = "none"; // Ocultar si no hay búsqueda
                 }
             }
         }
@@ -489,18 +499,6 @@
             });
         }
 
-        // LÓGICA DE RECIBOS E HISTORIAL
-        async function cargarReciboAPI(idVenta) {
-            try {
-                const res = await fetch(`/ventas/api/recibo/${idVenta}`);
-                if(res.ok) {
-                    const data = await res.json();
-                    document.getElementById("txt-recibo").value = data.texto;
-                }
-            } catch (e) {
-                console.error("Error cargando recibo", e);
-            }
-        }
 
         function imprimirRecibo() {
             const contenido = document.getElementById("txt-recibo").value;
@@ -523,6 +521,67 @@
         function cancelarRecibo() {
             document.getElementById("txt-recibo").value = "Seleccione una venta para visualizar el recibo.";
 
+        }
+
+
+        function pausarVenta() {
+            if (carrito.length === 0) {
+                alert("No hay productos en la canasta para pausar.");
+                return;
+            }
+            const data = {
+                carrito: carrito,
+                tipoComprobante: document.getElementById("sel-tipo-comprobante").value,
+                metodoPago: document.getElementById("sel-metodo-pago").value,
+                clienteDoc: document.getElementById("txt-documento-cliente").value,
+                clienteId: document.getElementById("hid-cliente-id").value || null
+            };
+            sessionStorage.setItem('ventaPausada', JSON.stringify(data));
+            window.location.href = '/clientes';
+        }
+
+
+        // Restaurar venta pausada
+        const pausa = sessionStorage.getItem('ventaPausada');
+        if (pausa) {
+            try {
+                const data = JSON.parse(pausa);
+                carrito = data.carrito || [];
+                repintarTablaCarrito();
+                if (data.tipoComprobante) {
+                    document.getElementById("sel-tipo-comprobante").value = data.tipoComprobante;
+                    evaluarTipoComprobante();
+                }
+                if (data.metodoPago) {
+                    document.getElementById("sel-metodo-pago").value = data.metodoPago;
+                    evaluarMetodoPago();
+                }
+                if (data.clienteDoc) {
+                    document.getElementById("txt-documento-cliente").value = data.clienteDoc;
+                    if (data.clienteId) {
+                        document.getElementById("hid-cliente-id").value = data.clienteId;
+                        // Si tenemos ID, cargamos el nombre
+                        ejecutarBusquedaCliente();
+                    }
+                }
+                sessionStorage.removeItem('ventaPausada');
+            } catch (e) {
+                console.error('Error restaurando venta pausada', e);
+            }
+        }
+
+        // Verificar si se registró un nuevo cliente
+        const nuevoCliente = sessionStorage.getItem('nuevoCliente');
+        if (nuevoCliente) {
+            try {
+                const cliente = JSON.parse(nuevoCliente);
+                document.getElementById("txt-documento-cliente").value = cliente.doc;
+                // Forzar la búsqueda para cargar el nombre
+                ejecutarBusquedaCliente();
+                sessionStorage.removeItem('nuevoCliente');
+            } catch (e) {
+                console.error('Error al cargar nuevo cliente', e);
+            }
         }
 
 
