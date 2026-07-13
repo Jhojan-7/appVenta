@@ -1,0 +1,48 @@
+% =============================================================================
+% PORTADA LIMPIA Y AISLADA (No causa errores en main.tex)
+% =============================================================================
+\begingroup
+
+\begin{titlepage}
+    \centering
+    \thispagestyle{empty} % Fuerza a que no existan encabezados ni números de página
+    
+    % --- INSTITUCIÓN ---
+    {\Large\bfseries UNIVERSIDAD NACIONAL SANTIAGO ANTÚNEZ DE MAYOLO} \\[0.3cm]
+    {\large\bfseries FACULTAD DE CIENCIAS} \\[0.2cm]
+    {\large Escuela Profesional de Ingeniería de Sistemas e Informática} \\[0.8cm]
+    
+    % --- LOGO CENTRAL ---
+    % Se utiliza la ruta relativa correcta según tu estructura de carpetas
+    \includegraphics[width=0.32\textwidth]{portada/images/logo_frase.png} \\[0.6cm]
+    
+    % --- TÍTULO DEL PROYECTO (Con líneas estéticas) ---
+    \rule{\linewidth}{0.5mm} \\[0.4cm]
+    {\Large\bfseries Innovación de la Gestión Empresarial: \\ Implementación de Bases de Datos en MySQL para Multiservicios Adriano - Huaraz - 2024} \\[0.3cm]
+    \rule{\linewidth}{0.5mm} \\[1.2cm]
+    
+    % --- INFORMACIÓN DEL CURSO Y MIEMBROS ---
+    
+    \begin{flushleft}
+        \normalsize
+        \renewcommand{\arraystretch}{1.4} % Espaciado vertical óptimo para los datos
+        \begin{tabular}{l p{10cm}}
+            \textbf{CURSO:} & FUNDAMENTOS DE BASES DE DATOS \\[0.1cm]
+            \textbf{DOCENTE:} & MEDINA LOPEZ Walter Junior \\[0.1cm]
+            \textbf{EQUIPO DE TRABAJO:} & AGUIRRE LOPEZ Angel Rafael \\
+                                        & HUERTA CARHUAYANO Alex Julian \\
+                                        & POLICARPO RUIZ Ludvin Oliver \\[0.1cm]
+            \textbf{SEMESTRE:} & 2026-I
+        \end{tabular}
+    \end{flushleft}
+    
+    \vfill
+    
+    % --- PIE DE PORTADA ---
+    {\large\bfseries HUARAZ -- PERÚ} \\[0.1cm]
+    {\small\bfseries 2026}
+
+\end{titlepage}
+
+\endgroup
+% =============================================================================

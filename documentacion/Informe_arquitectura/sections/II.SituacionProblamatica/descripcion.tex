@@ -1,0 +1,88 @@
+% =============================================================================
+% II. SITUACIÓN PROBLEMÁTICA
+% =============================================================================
+
+\section{SITUACIÓN PROBLEMÁTICA}
+
+\subsection{Descripción de la Situación Problemática}
+
+La empresa en estudio presenta un escenario operativo caracterizado por la dependencia de procesos manuales y el almacenamiento fragmentado de la información en soportes físicos (cuadernos, notas de pedido en papel) o herramientas ofimáticas aisladas. Esta falta de centralización de datos genera redundancias, inconsistencias y vulnerabilidades críticas en la seguridad de la información corporativa, limitando severamente la capacidad de escalabilidad y la toma de decisiones estratégicas basadas en analítica de datos en tiempo real. 
+
+A continuación, se desglosan las deficiencias identificadas en cada componente del flujo del negocio:
+
+\subsubsection{Gestión de Proveedores}
+El registro actual de las entidades proveedoras se realiza mediante agendas y hojas de cálculo desvinculadas de los módulos de inventario. Al no disponer de una entidad centralizada que asocie de forma unívoca el Registro Único de Contribuyentes (RUC), la razón social, las direcciones geográficas por ciudades/regiones y los canales de contacto corporativos, se presentan las siguientes anomalías:
+
+\vspace{1ex}
+\textbf{Inconsistencia de Datos.}\hspace{1ex}
+Multiplicidad de registros para un mismo proveedor debido a variaciones en la digitación del nombre o dirección corporativa.
+
+\vspace{1ex}
+\textbf{Desconexión Operativa.}\hspace{1ex}
+Ausencia de una traza histórica auditable de costos por lote provisto, lo que impide evaluar la fluctuación de precios de compra mediante consultas estructuradas o disparadores automáticos.
+
+
+\subsubsection{Gestión de Productos}
+La catalogación de productos adolece de una estructura jerárquica normalizada. No existe un mecanismo riguroso que controle la consistencia de los datos entre un artículo específico, su modelo, su año de lanzamiento, su marca de origen y la categoría comercial a la que pertenece. Las problemáticas principales abarcan:
+
+\vspace{1ex}
+\textbf{Deficiencia de Atributos.}\hspace{1ex}
+Dificultad para realizar auditorías físicas efectivas debido a la falta de homogeneidad en la asignación de identificadores de producto, colores y precios de venta recomendados.
+
+\subsubsection{Gestión de Clientes}
+La organización carece de una base de datos centralizada de personas que permita unificar la identidad de un individuo con su perfil transaccional (historial de consumo). Esto se traduce en:
+
+\vspace{1ex}
+\textbf{Pérdida de Trazabilidad Comercial.}\hspace{1ex}
+Imposibilidad de segmentar a los clientes según su volumen de compra o la recurrencia de sus visitas, limitando la ejecución de políticas de descuento automatizadas.
+
+\vspace{1ex}
+\textbf{Vulnerabilidad en Datos Personales.}\hspace{1ex}
+Inexistencia de llaves foráneas o restricciones de integridad que aseguren que un Documento Nacional de Identidad (DNI) esté asociado correctamente a un cliente activo y a sus datos de contacto (teléfono, dirección, ciudad).
+
+\subsubsection{Gestión de Colaboradores}
+La administración del personal operativo se gestiona mediante formatos tradicionales que no se vinculan directamente con el control transaccional del negocio. Las deficiencias críticas incluyen:
+
+\vspace{1ex}
+\textbf{Falta de Control de Contratos y Cargos.}\hspace{1ex}
+La información salarial, la descripción de funciones, las fechas de inicio y fin de vigencia de los contratos laborales se encuentran desvinculadas de la lógica del sistema del software.
+
+\vspace{1ex}
+\textbf{Inexistencia de Auditoría Transaccional.}\hspace{1ex}
+Al no registrar las credenciales de usuario cifradas y los roles de los empleados en la base de datos, el sistema no puede rastrear qué colaborador realizó una venta específica, anuló un comprobante o alteró el inventario.
+
+
+
+\subsubsection{Gestión de Compras}
+La incorporación de mercadería al almacén no obedece a un flujo transaccional controlado y auditado. Esto desencadena los siguientes inconvenientes operativos:
+
+\vspace{1ex}
+\textbf{Falta de Sincronización Almacén-Proveedor.}\hspace{1ex}
+Al ingresar un lote de productos, la actualización de existencias se realiza de manera desfasada, ya que no existen disparadores (\textit{triggers}) automáticos que modifiquen los inventarios inmediatamente después de confirmar el costo total y la cantidad recibida de un proveedor.
+
+\vspace{1ex}
+\textbf{Ausencia de Análisis Costo-Beneficio.}\hspace{1ex}
+La gerencia no puede emitir reportes automatizados que muestren las tendencias de compra estacionales ni el capital invertido por proveedor en un intervalo de tiempo específico.
+
+\subsubsection{Gestión de Ventas}
+El proceso de facturación y registro de salidas es propenso a errores humanos de cálculo debido a la ausencia de un motor relacional transaccional. Los problemas más graves identificados son:
+
+\vspace{1ex}
+\textbf{Falta de Integridad en Comprobantes.}\hspace{1ex}
+El cálculo de importes finales, la aplicación de descuentos promocionales y la emisión de series y números de boletas/facturas se realizan de forma aislada, elevando el riesgo de duplicidad numérica o descuadres de caja al cierre de jornada.
+
+\vspace{1ex}
+\textbf{Diversidad de Formas de Pago no Registrada.}\hspace{1ex}
+Al no registrar analíticamente la distribución de los pagos (efectivo, transferencias digitales, transacciones SCP), la conciliación financiera diaria resulta altamente ineficiente y susceptible a discrepancias monetarias.
+
+
+\subsubsection{Gestión de Reportes}
+La consolidación de indicadores clave de rendimiento (KPI) empresariales depende enteramente de la recolección física y manual de registros dispersos. Como consecuencia de esto:
+
+\vspace{1ex}
+\textbf{ILatencia Informativa Crítica.}\hspace{1ex}
+La generación de estadísticas de ventas diarias, informes de rendimiento de colaboradores, listas de productos de baja rotación y márgenes de ganancia neta requiere días de procesamiento manual en lugar de ser consultados instantáneamente mediante vistas integradas (\textit{views}) en el motor de la base de datos.
+
+\vspace{1ex}
+\textbf{Decisiones Reactivas.}\hspace{1ex}
+La alta gerencia se ve obligada a dirigir la empresa con datos históricos desfasados, restándole competitividad y capacidad de respuesta ágil frente a las dinámicas cambiantes del mercado regional.

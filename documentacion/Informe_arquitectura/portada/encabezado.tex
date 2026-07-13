@@ -1,0 +1,41 @@
+% ENCABEZADO DEL DOCUMENTO
+
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{} % Limpia la configuración por defecto
+
+% Imagen al lado Izquierdo (L)
+\fancyhead[L]{\includegraphics[height=1.2cm]{portada/images/logo_frase.png}}
+
+% Texto en el Centro (C)
+\fancyhead[C]{\small UNIVERSIDAD NACIONAL SANTIAGO ANTÚNES DE MAYOLO}
+
+% Imagen al lado Derecho (R)
+\fancyhead[R]{\includegraphics[height=1.2cm]{portada/images/Escuela.png}}
+
+% --- LÍNEA DIVISORIA HORIZONTAL ---
+\renewcommand{\headrulewidth}{0.4pt} % Grosor de la línea idéntica a tu imagen
+\renewcommand{\footrulewidth}{0pt}  % Sin línea en el pie de página abajo
+
+% Ajustar el espacio del encabezado para que las imágenes no choquen con el texto superior
+\setlength{\headheight}{39pt}
+
+\fancyfoot[L]{\small INGENIERÍA DE SOFTWARE}
+
+\fancyfoot[C]{
+    \begin{tabular}{@{}c@{\hspace{0em}}}
+        % Aquí está el truco: usamos una caja que contiene la imagen y el número
+        \raisebox{1\height}{% Ajusta este valor si necesitas subir/bajar el número
+            \makebox[0pt][c]{ \hspace{5.5pt} \small \thepage}%
+        }
+        \raisebox{0\height}{
+            \makebox[0pt][c]{\includegraphics[width=2.5cm]{portada/images/pie_pagina.png}}%
+        }
+    
+    \end{tabular}
+}
+
+\fancyfoot[R]{\small SEMESTRE 2026-I}
+
+\setlength{\footskip}{22pt}

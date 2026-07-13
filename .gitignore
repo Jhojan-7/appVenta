@@ -42,3 +42,22 @@ build/
 # Ignorar el archivo de configuración privado
 .env
 docs
+
+
+# Archivos de compilación de LaTeX
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# Archivos PDF (generalmente no se versionan,
+# ya que se pueden regenerar desde el código)
+*.pdf
+
+# Carpetas de caché de editores
+.vscode/

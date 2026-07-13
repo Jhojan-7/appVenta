@@ -1,0 +1,684 @@
+\section{DOCUMENTACIÓN TÉCNICA DEL CÓDIGO FUENTE}
+
+En este capítulo se documenta detalladamente la estructura interna del código fuente del "Sistema de
+Gestión Comercial del Multiservicios Novedades Cristian". El sistema fue desarrollado en el lenguaje Java utilizando
+el framework Spring Boot, operando bajo una arquitectura monolítica basada en capas e implementando el patrón de
+diseño Modelo-Vista-Controlador (MVC).
+
+
+La finalidad principal de esta documentación es actuar como un manual técnico que facilite la comprensión
+de la arquitectura, garantizando el mantenimiento, la escalabilidad, la trazabilidad de errores y futuras ampliaciones
+del software por parte del equipo de desarrollo.
+
+\subsection{Arquitectura del Software}
+
+El sistema ha sido estructurado para garantizar la separación de responsabilidades y la alta cohesión del
+código.
+
+
+\subsection{Documentación del paquete Config}
+\subsubsection{Clase PasswordConfig}
+
+
+\subsection{Documentación del paquete Controllers}
+
+\subsubsection{Clase DashboardController}
+
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} HomeController
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/controllers/HomeController.java}
+    \item \textbf{Responsabilidad:} Gestionar el punto de entrada principal o "Landing Page" pública de la aplicación. {Se encarga de capturar el tráfico web que llega a la raíz del dominio y dirigirlo hacia la página de bienvenida comercial del sistema.}
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.stereotype.Controller}
+        \item[-] \texttt{org.springframework.web.bind.annotation.GetMapping}
+    \end{itemize}
+    \item \textbf{Métodos principales:}
+    \begin{itemize}
+        \item[-] \texttt{@GetMapping(\{"/", "/inicio"\}) mostrarInicio()}: {Captura las peticiones GET dirigidas tanto a la ruta raíz (/) como a la ruta /inicio, y retorna la vista principal index.html.}
+    \end{itemize}
+    \item \textbf{Flujo MVC:}
+    \begin{enumerate}
+        \item {Un visitante ingresa la URL base del sistema (por ejemplo, localhost:8080/ o localhost:8080/inicio) en su navegador.}
+        \item {El controlador intercepta esta petición GET. Gracias a que la anotación @GetMapping está configurada para escuchar un arreglo de rutas (\{"/", "/inicio"\}), ambas direcciones son procesadas por el mismo método.}
+        \item {El método retorna la cadena de texto "index".}
+        \item {El motor de plantillas (Thymeleaf) busca automáticamente un archivo llamado index.html dentro de la carpeta templates, lo procesa y lo renderiza de cara al usuario.}
+    \end{enumerate}
+    \item \textbf{Observaciones:} {A pesar de su simplicidad, esta clase utiliza una excelente práctica de enrutamiento al mapear múltiples URLs a un solo método, evitando la duplicación de código. Cabe destacar que las rutas manejadas por este controlador están declaradas como exclusiones en el WebMvcConfig, garantizando que cualquier persona pueda ver la página de presentación sin necesidad de iniciar sesión.}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+
+
+\begin{lstlisting}[style=javaStyle]
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+public class HomeController {
+    @GetMapping({"/", "/inicio"})
+    public String mostrarInicio() {
+        return "index";
+    }
+}
+\end{lstlisting}
+
+
+
+
+\subsubsection{ Clase UsuarioController}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} UsuarioController
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/controllers/UsuarioController.java}
+    \item \textbf{Responsabilidad:} Gestionar todas las operaciones CRUD (Crear, Leer, Actualizar, Eliminar) relacionadas con los usuarios del sistema. Conecta la interfaz visual de administración de cuentas con la lógica de negocio subyacente para mantener la integridad de la base de datos.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.stereotype.Controller}
+        \item[-] \texttt{org.springframework.beans.factory.annotation.Autowired}
+        \item[-] \texttt{org.springframework.ui.Model}
+        \item[-] \texttt{org.springframework.web.bind.annotation.* (GetMapping, PostMapping, ModelAttribute, RequestParam)}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.Usuario}
+        \item[-] \texttt{pe.edu.unasam.salesapp.services.UsuarioService}
+    \end{itemize}
+    \item \textbf{Métodos principales:}
+    \begin{itemize}
+        \item[-] \texttt{@GetMapping("/usuarios") mostrarGestorUsuarios(Model model)}: \textit{Solicita al servicio la lista de todos los usuarios registrados, la adjunta al modelo bajo el nombre listaUsuarios y retorna la vista registrarUsuario.html.}
+        \item[-] \texttt{@PostMapping("/usuarios/guardar") guardarUsuario(@ModelAttribute Usuario usuario)}: \textit{Intercepta el envío del formulario de registro o edición. Mapea automáticamente los campos del formulario al objeto Usuario, lo persiste en la base de datos y redirige a la ruta principal de usuarios.}
+        \item[-] \texttt{@PostMapping("/usuarios/eliminar") eliminarUsuario(@RequestParam("id\_usuario") Integer id)}: \textit{Recibe el identificador único del usuario a través de un parámetro de petición, instruye al servicio para que elimine el registro y redirige a la vista actualizada.}
+    \end{itemize}
+    \item \textbf{Flujo MVC:}
+    \begin{enumerate}
+        \item \textit{Lectura (GET): Al navegar hacia la ruta /usuarios, el controlador solicita los datos al UsuarioService, inyecta la colección resultante en el objeto Model de Spring, y Thymeleaf utiliza este modelo para renderizar dinámicamente la tabla HTML.}
+        \item \textit{Escritura (POST): Cuando el administrador interactúa con la vista y envía información (ya sea para crear o editar), la petición viaja a /usuarios/guardar. La anotación @ModelAttribute ensambla mágicamente los datos del formulario web directamente en un objeto Java (Usuario). Este se envía al servicio para ser guardado.}
+        \item \textit{Eliminación (POST): Al accionar un botón de borrado, se envía un formulario con el id\_usuario a la ruta /usuarios/eliminar. El controlador captura este ID específico usando @RequestParam y ejecuta el borrado.}
+    \end{enumerate}
+    \item \textbf{Observaciones:} \textit{En los métodos de modificación de datos (guardarUsuario y eliminarUsuario), esta clase implementa correctamente el patrón de diseño web PRG (Post/Redirect/Get). Al finalizar la transacción devolviendo redirect:/usuarios en lugar de retornar una vista directamente, se evita el problema del doble envío de formularios si el usuario presiona "Actualizar" (F5) en su navegador.}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+
+\begin{lstlisting}[style=javaStyle]
+@Controller
+public class UsuarioController {
+
+    @Autowired
+    private UsuarioService usuarioService;
+
+    // ruta para usuarios
+    @GetMapping("/usuarios")
+    public String mostrarGestorUsuarios(Model model) {
+        model.addAttribute("listaUsuarios", usuarioService.listarUsuarios());
+        return "registrarUsuario";
+    }
+
+    // ruta para guardar o actualizar
+    @PostMapping("/usuarios/guardar")
+    public String guardarUsuario(@ModelAttribute Usuario usuario) {
+        usuarioService.guardarUsuario(usuario);
+        return "redirect:/usuarios";
+    }
+
+    // ruta para eliminar
+    @PostMapping("/usuarios/eliminar")
+    public String eliminarUsuario(@RequestParam("id_usuario") Integer id) {
+        usuarioService.eliminarUsuario(id);
+        return "redirect:/usuarios";
+    }
+}
+
+\end{lstlisting}
+
+
+
+
+
+
+
+
+
+% ------------------------------------------
+% 1. Entidad Venta
+% ------------------------------------------
+\subsection*{8.5.1 Entidad Venta}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} Venta
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/entities/Venta.java}
+    \item \textbf{Responsabilidad:} Representar la cabecera de una transacción comercial de venta en el sistema, guardando los importes consolidados, la fecha de transacción y vinculando los métodos de pago, comprobantes, cliente y el turno de caja correspondiente.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{jakarta.persistence.*} (Entity, Table, Id, GeneratedValue, Column, ManyToOne, OneToMany, PrePersist)
+        \item[-] \texttt{lombok.Data}
+        \item[-] \texttt{java.math.BigDecimal}
+        \item[-] \texttt{java.time.LocalDateTime}
+        \item[-] \texttt{java.util.List}
+    \end{itemize}
+    \item \textbf{Atributos y Mapeo de Base de Datos:}
+    \begin{itemize}
+        \item[-] \texttt{idVenta} (Integer) $\rightarrow$ Columna: \texttt{id\_venta} (Clave Primaria Autoincremental).
+        \item[-] \texttt{fecha} (LocalDateTime) $\rightarrow$ Columna: \texttt{fecha} (No nula, no actualizable).
+        \item[-] \texttt{subTotal} (BigDecimal) $\rightarrow$ Columna: \texttt{sub\_total} (Precisión: 10, Escala: 2).
+        \item[-] \texttt{igvTotal} (BigDecimal) $\rightarrow$ Columna: \texttt{igv\_total} (Precisión: 10, Escala: 2).
+        \item[-] \texttt{montoTotal} (BigDecimal) $\rightarrow$ Columna: \texttt{monto\_total} (Precisión: 10, Escala: 2).
+        \item[-] \texttt{montoRecibido} (BigDecimal) $\rightarrow$ Columna: \texttt{monto\_recibido} (Precisión: 10, Escala: 2).
+        \item[-] \texttt{vuelto} (BigDecimal) $\rightarrow$ Columna: \texttt{vuelto} (Precisión: 10, Escala: 2).
+    \end{itemize}
+    \item \textbf{Relaciones Mapeadas:}
+    \begin{itemize}
+        \item[-] \textbf{ManyToOne} con \texttt{TipoComprobante} (\texttt{fk\_id\_tipo\_comprobante}) $\rightarrow$ Carga EAGER, obligatorio.
+        \item[-] \textbf{ManyToOne} con \texttt{MetodoPago} (\texttt{fk\_id\_metodo\_pago}) $\rightarrow$ Carga EAGER, obligatorio.
+        \item[-] \textbf{ManyToOne} con \texttt{Clientes} (\texttt{fk\_id\_cliente}) $\rightarrow$ Carga EAGER, opcional (nullable).
+        \item[-] \textbf{ManyToOne} con \texttt{TurnoCaja} (\texttt{fk\_id\_turnos\_caja}) $\rightarrow$ Carga EAGER, obligatorio.
+        \item[-] \textbf{OneToMany} con \texttt{DetalleVenta} $\rightarrow$ Bidireccional con cascada completa y remoción de huérfanos.
+    \end{itemize}
+    \item \textbf{Ciclo de Vida (Callback JPA):}
+    \begin{itemize}
+        \item[-] \texttt{@PrePersist onCreate()}: Asigna automáticamente la fecha y hora del sistema antes de almacenar el registro en la base de datos.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Data
+@Entity
+@Table(name = "ventas") // Mapea con la tabla 'ventas'
+public class Venta {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_venta") //
+    private Integer idVenta;
+
+    @Column(name = "fecha", nullable = false, updatable = false) //
+    private LocalDateTime fecha;
+
+    @Column(name = "sub_total", nullable = false, precision = 10, scale = 2) //
+    private BigDecimal subTotal;
+
+    @Column(name = "igv_total", nullable = false, precision = 10, scale = 2) //
+    private BigDecimal igvTotal;
+
+    @Column(name = "monto_total", nullable = false, precision = 10, scale = 2) //
+    private BigDecimal montoTotal;
+
+    @Column(name = "monto_recibido", nullable = false, precision = 10, scale = 2) //
+    private BigDecimal montoRecibido;
+
+    @Column(name = "vuelto", nullable = false, precision = 10, scale = 2) //
+    private BigDecimal vuelto;
+
+    // --- RELACIONES CORREGIDAS CON LAS COLUMNAS DE LA CAPTURA ---
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "fk_id_tipo_comprobante", nullable = false)
+    private TipoComprobante tipoComprobante;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "fk_id_metodo_pago", nullable = false)
+    private MetodoPago metodoPago;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "fk_id_cliente", nullable = true)
+    private Clientes cliente;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "fk_id_turnos_caja", nullable = false)
+    private TurnoCaja turnoCaja;
+
+    @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DetalleVenta> detalles;
+
+    @PrePersist
+    protected void onCreate() {
+        this.fecha = LocalDateTime.now();
+    }
+
+    @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL)
+    private List<DetalleVenta> detalleVentas;
+}
+\end{lstlisting}
+
+\newpage
+
+% ------------------------------------------
+% 2. Entidad TurnoCaja
+% ------------------------------------------
+\subsection*{8.5.2 Entidad TurnoCaja}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} TurnoCaja
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/entities/TurnoCaja.java}
+    \item \textbf{Responsabilidad:} Mapear la sesión de trabajo o jornada de una caja física operada por un colaborador, controlando el flujo monetario desde la apertura hasta el cierre y calculando la diferencia del arqueo de caja.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{jakarta.persistence.*} (Entity, Table, Id, GeneratedValue, Column, ManyToOne, OneToMany, JoinColumn)
+        \item[-] \texttt{lombok.*} (Data, AllArgsConstructor, NoArgsConstructor)
+        \item[-] \texttt{java.math.BigDecimal}
+        \item[-] \texttt{java.time.LocalDateTime}
+        \item[-] \texttt{java.util.List}
+    \end{itemize}
+    \item \textbf{Atributos y Mapeo de Base de Datos:}
+    \begin{itemize}
+        \item[-] \texttt{idTurnosCaja} (Integer) $\rightarrow$ Columna: \texttt{id\_turnos\_caja} (Clave Primaria Autoincremental).
+        \item[-] \texttt{fechaApertura} (LocalDateTime) $\rightarrow$ Columna: \texttt{fecha\_apertura} (Obligatorio).
+        \item[-] \texttt{fechaCierre} (LocalDateTime) $\rightarrow$ Columna: \texttt{fecha\_cierre} (Opcional).
+        \item[-] \texttt{montoInicial} (BigDecimal) $\rightarrow$ Columna: \texttt{monto\_inicial} (Precisión: 10, Escala: 2, Obligatorio).
+        \item[-] \texttt{montoFinal} (BigDecimal) $\rightarrow$ Columna: \texttt{monto\_final} (Precisión: 10, Escala: 2).
+        \item[-] \texttt{montoFinalSistema} (BigDecimal) $\rightarrow$ Columna: \texttt{monto\_final\_sistema} (Precisión: 10, Escala: 2).
+        \item[-] \texttt{diferenciaArqueo} (BigDecimal) $\rightarrow$ Columna: \texttt{diferencia\_arqueo} (Precisión: 10, Escala: 2).
+    \end{itemize}
+    \item \textbf{Relaciones Mapeadas:}
+    \begin{itemize}
+        \item[-] \textbf{ManyToOne} con \texttt{Colaborador} (\texttt{fk\_id\_colaborador}) $\rightarrow$ Carga EAGER, obligatorio.
+        \item[-] \textbf{ManyToOne} con \texttt{Caja} (\texttt{fk\_id\_caja}) $\rightarrow$ Carga EAGER, obligatorio.
+        \item[-] \textbf{OneToMany} con \texttt{Venta} (\texttt{ventasRealizadas}) $\rightarrow$ Carga LAZY, mapeado por el campo \texttt{turnoCaja}.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Entity
+@Table(name = "turnos_caja")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class TurnoCaja {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_turnos_caja")
+    private Integer idTurnosCaja;
+
+    @Column(name = "fecha_apertura", nullable = false)
+    private LocalDateTime fechaApertura;
+
+    @Column(name = "fecha_cierre")
+    private LocalDateTime fechaCierre;
+
+    @Column(name = "monto_inicial", nullable = false, precision = 10, scale = 2)
+    private BigDecimal montoInicial;
+
+    @Column(name = "monto_final", precision = 10, scale = 2)
+    private BigDecimal montoFinal;
+
+    @Column(name = "monto_final_sistema", precision = 10, scale = 2)
+    private BigDecimal montoFinalSistema;
+
+    @Column(name = "diferencia_arqueo", precision = 10, scale = 2)
+    private BigDecimal diferenciaArqueo;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "fk_id_colaborador", nullable = false)
+    private Colaborador colaborador;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "fk_id_caja", nullable = false)
+    private Caja caja;
+
+    // Para mantener sincronizado tu modelo
+    @OneToMany(mappedBy = "turnoCaja", fetch = FetchType.LAZY)
+    private List<Venta> ventasRealizadas;
+}
+
+\end{lstlisting}
+
+\newpage
+
+% ------------------------------------------
+% 3. Entidad DetalleVenta
+% ------------------------------------------
+\subsection*{8.5.3 Entidad DetalleVenta}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} DetalleVenta
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/entities/DetalleVenta.java}
+    \item \textbf{Responsabilidad:} Desglosar los productos adquiridos en cada venta, registrando las cantidades, los precios unitarios de venta del momento y los subtotales calculados.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{jakarta.persistence.*} (Entity, Table, Id, GeneratedValue, Column, ManyToOne, JoinColumn)
+        \item[-] \texttt{lombok.*} (Data, NoArgsConstructor)
+        \item[-] \texttt{java.math.BigDecimal}
+    \end{itemize}
+    \item \textbf{Atributos y Mapeo de Base de Datos:}
+    \begin{itemize}
+        \item[-] \texttt{idDetalle} (Integer) $\rightarrow$ Columna: \texttt{id\_detalle} (Clave Primaria Autoincremental).
+        \item[-] \texttt{cantidad} (Integer) $\rightarrow$ Columna: \texttt{cantidad} (Obligatorio).
+        \item[-] \texttt{precioUnitario} (BigDecimal) $\rightarrow$ Columna: \texttt{precio\_unitario} (Precisión: 10, Escala: 2, Obligatorio).
+        \item[-] \texttt{subtotal} (BigDecimal) $\rightarrow$ Columna: \texttt{subtotal} (Precisión: 10, Escala: 2, Obligatorio).
+    \end{itemize}
+    \item \textbf{Relaciones Mapeadas:}
+    \begin{itemize}
+        \item[-] \textbf{ManyToOne} con \texttt{Producto} (\texttt{fk\_id\_producto}) $\rightarrow$ Carga LAZY, obligatorio. Representa el producto vendido.
+        \item[-] \textbf{ManyToOne} con \texttt{Venta} (\texttt{fk\_id\_venta}) $\rightarrow$ Carga LAZY, obligatorio. Vincula el detalle con su cabecera.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Entity
+@Table(name = "detalle_ventas")
+@Data
+@NoArgsConstructor
+public class DetalleVenta {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_detalle")
+    private Integer idDetalle;
+
+    @Column(name = "cantidad", nullable = false)
+    private Integer cantidad;
+
+    @Column(name = "precio_unitario", nullable = false, precision = 10, scale = 2)
+    private BigDecimal precioUnitario;
+
+    @Column(name = "subtotal", nullable = false, precision = 10, scale = 2)
+    private BigDecimal subtotal;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_id_producto", nullable = false)
+    private Producto producto;
+
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_id_venta", nullable = false)
+    private Venta venta;
+}
+\end{lstlisting}
+
+\newpage
+
+% ------------------------------------------
+% 4. Entidad MovimientoCaja
+% ------------------------------------------
+\subsection*{8.5.4 Entidad MovimientoCaja}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} MovimientoCaja
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/entities/MovimientoCaja.java}
+    \item \textbf{Responsabilidad:} Registrar todas las entradas o salidas de dinero en efectivo (ingresos o egresos extra-transaccionales) dentro de un turno específico de caja, con su debido motivo o justificación.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{jakarta.persistence.*} (Entity, Table, Id, GeneratedValue, Column, ManyToOne, JoinColumn)
+        \item[-] \texttt{lombok.*} (Data, AllArgsConstructor, NoArgsConstructor)
+        \item[-] \texttt{java.math.BigDecimal}
+        \item[-] \texttt{java.time.LocalDateTime}
+    \end{itemize}
+    \item \textbf{Atributos y Mapeo de Base de Datos:}
+    \begin{itemize}
+        \item[-] \texttt{idMovimientoCaja} (Integer) $\rightarrow$ Columna: \texttt{id\_movimiento\_caja} (Clave Primaria Autoincremental).
+        \item[-] \texttt{tipoMovimiento} (String) $\rightarrow$ Columna: \texttt{tipo\_movimiento} (Longitud: 45, valores esperados INGRESO o EGRESO).
+        \item[-] \texttt{monto} (BigDecimal) $\rightarrow$ Columna: \texttt{monto} (Precisión: 10, Escala: 2, Obligatorio).
+        \item[-] \texttt{fecha} (LocalDateTime) $\rightarrow$ Columna: \texttt{fecha} (Obligatorio).
+        \item[-] \texttt{motivoDescripcion} (String) $\rightarrow$ Columna: \texttt{motivo\_descripcion} (Mapeado como TEXT en base de datos).
+    \end{itemize}
+    \item \textbf{Relaciones Mapeadas:}
+    \begin{itemize}
+        \item[-] \textbf{ManyToOne} con \texttt{TurnoCaja} (\texttt{fk\_id\_turnos\_caja}) $\rightarrow$ Carga LAZY, obligatorio.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Entity
+@Table(name = "movimiento_caja")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class MovimientoCaja {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_movimiento_caja")
+    private Integer idMovimientoCaja;
+
+    @Column(name = "tipo_movimiento", nullable = false, length = 45) // "INGRESO" o "EGRESO"
+    private String tipoMovimiento;
+
+    @Column(name = "monto", nullable = false, precision = 10, scale = 2)
+    private BigDecimal monto;
+
+    @Column(name = "fecha", nullable = false)
+    private LocalDateTime fecha;
+
+    @Column(name = "motivo_descripcion", nullable = false, columnDefinition = "TEXT")
+    private String motivoDescripcion;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_id_turnos_caja", nullable = false)
+    private TurnoCaja turnoCaja;
+}
+\end{lstlisting}
+
+\newpage
+
+% ------------------------------------------
+% 5. Entidad Caja
+% ------------------------------------------
+\subsection*{8.5.5 Entidad Caja}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} Caja
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/entities/Caja.java}
+    \item \textbf{Responsabilidad:} Representar el punto físico de venta (Caja) dentro del establecimiento, identificándolo con su respectivo nombre, número correlativo y su estado actual.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{jakarta.persistence.*} (Entity, Table, Id, GeneratedValue, Column, ManyToOne, JoinColumn)
+        \item[-] \texttt{lombok.*} (Data, AllArgsConstructor, NoArgsConstructor)
+    \end{itemize}
+    \item \textbf{Atributos y Mapeo de Base de Datos:}
+    \begin{itemize}
+        \item[-] \texttt{idCaja} (Integer) $\rightarrow$ Columna: \texttt{id\_caja} (Clave Primaria Autoincremental).
+        \item[-] \texttt{nombre} (String) $\rightarrow$ Columna: \texttt{nombre} (Longitud: 25, Obligatorio).
+        \item[-] \texttt{numero} (Integer) $\rightarrow$ Columna: \texttt{numero} (Obligatorio).
+    \end{itemize}
+    \item \textbf{Relaciones Mapeadas:}
+    \begin{itemize}
+        \item[-] \textbf{ManyToOne} con \texttt{EstadoCaja} (\texttt{fk\_id\_estado\_caja}) $\rightarrow$ Carga EAGER, obligatorio.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Entity
+@Table(name = "caja")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class Caja {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_caja")
+    private Integer idCaja;
+
+    @Column(name = "nombre", nullable = false, length = 25)
+    private String nombre;
+
+    @Column(name = "numero", nullable = false)
+    private Integer numero;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "fk_id_estado_caja", nullable = false)
+    private EstadoCaja estadoCaja;
+}
+\end{lstlisting}
+
+\newpage
+
+% ------------------------------------------
+% 6. Entidad TipoComprobante
+% ------------------------------------------
+\subsection*{8.5.6 Entidad TipoComprobante}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} TipoComprobante
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/entities/TipoComprobante.java}
+    \item \textbf{Responsabilidad:} Almacenar los tipos de comprobantes comerciales permitidos por el sistema para emitir las ventas (por ejemplo, "Factura", "Boleta").
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{jakarta.persistence.*} (Entity, Table, Id, GeneratedValue, Column, Transient)
+        \item[-] \texttt{jakarta.validation.constraints.*} (NotBlank, Size)
+        \item[-] \texttt{lombok.*} (Data, NoArgsConstructor)
+    \end{itemize}
+    \item \textbf{Atributos y Mapeo de Base de Datos:}
+    \begin{itemize}
+        \item[-] \texttt{idTipoComprobante} (Integer) $\rightarrow$ Columna: \texttt{id\_tipo\_comprobante} (Clave Primaria Autoincremental).
+        \item[-] \texttt{nombre} (String) $\rightarrow$ Columna: \texttt{descripcion} (Longitud: 60, Obligatorio).
+        \item[-] \texttt{cantidadVentas} (Long) $\rightarrow$ Marcado con \texttt{@Transient}. Es un campo temporal no persistido en la base de datos, utilizado para mostrar resúmenes de conteo de ventas en las vistas.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Entity
+@Table(name = "tipo_comprobante")
+@Data
+@NoArgsConstructor
+public class TipoComprobante {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_tipo_comprobante")
+    private Integer idTipoComprobante;
+
+    @Column(name = "descripcion", nullable = false, length = 60)
+    private String nombre;
+
+    // Campo auxiliar para mostrar las ventas calculadas en la vista (no se persiste)
+    @Transient
+    private Long cantidadVentas = 0L;
+}
+
+\end{lstlisting}
+
+\newpage
+
+% ------------------------------------------
+% 7. Entidad MetodoPago
+% ------------------------------------------
+\subsection*{8.5.7 Entidad MetodoPago}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} MetodoPago
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/entities/MetodoPago.java}
+    \item \textbf{Responsabilidad:} Modelar las formas y pasarelas de pago que soporta el negocio para que los clientes salden sus transacciones (por ejemplo, "Efectivo", "Yape", "Tarjeta de Crédito").
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{jakarta.persistence.*} (Entity, Table, Id, GeneratedValue, Column, Transient)
+        \item[-] \texttt{lombok.*} (Data, NoArgsConstructor)
+    \end{itemize}
+    \item \textbf{Atributos y Mapeo de Base de Datos:}
+    \begin{itemize}
+        \item[-] \texttt{idMetodoPago} (Integer) $\rightarrow$ Columna: \texttt{id\_metodo\_pago} (Clave Primaria Autoincremental).
+        \item[-] \texttt{nombre} (String) $\rightarrow$ Columna: \texttt{descripcion} (Longitud: 60, Obligatorio).
+        \item[-] \texttt{cantidadVentas} (Long) $\rightarrow$ Marcado con \texttt{@Transient}. Propiedad transitoria útil para estadísticas de uso de métodos de pago en el frontend.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Entity
+@Table(name = "metodo_pagos")
+@Data
+@NoArgsConstructor
+public class MetodoPago {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_metodo_pago")
+    private Integer idMetodoPago;
+
+    @Column(name = "descripcion", nullable = false, length = 60)
+    private String nombre; 
+
+    @Transient
+    private Long cantidadVentas = 0L;
+}
+\end{lstlisting}
+
+\newpage
+
+% ------------------------------------------
+% 8. Entidad EstadoCaja
+% ------------------------------------------
+\subsection*{8.5.8 Entidad EstadoCaja}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} EstadoCaja
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/entities/EstadoCaja.java}
+    \item \textbf{Responsabilidad:} Mantener el catálogo de estados en los que puede encontrarse una caja dentro del sistema operativo del negocio (como ABIERTO, CERRADO o MANTENIMIENTO).
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{jakarta.persistence.*} (Entity, Table, Id, GeneratedValue, Column)
+        \item[-] \texttt{lombok.*} (Data, AllArgsConstructor, NoArgsConstructor)
+    \end{itemize}
+    \item \textbf{Atributos y Mapeo de Base de Datos:}
+    \begin{itemize}
+        \item[-] \texttt{idEstadoCaja} (Integer) $\rightarrow$ Columna: \texttt{id\_estado\_caja} (Clave Primaria Autoincremental).
+        \item[-] \texttt{estado} (String) $\rightarrow$ Columna: \texttt{estado} (Longitud: 45, Obligatorio).
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Entity
+@Table(name = "estado_caja")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class EstadoCaja {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_estado_caja", nullable = false)
+    private Integer idEstadoCaja;
+
+    @Column(name = "estado", nullable = false, length = 45) // Ej: "ABIERTO", "CERRADO", "MANTENIMIENTO"
+    private String estado;
+}
+\end{lstlisting}
+
+\newpage
+
+% ------------------------------------------
+% 9. Entidad TipoDocumento
+% ------------------------------------------
+\subsection*{8.5.9 Entidad TipoDocumento}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} TipoDocumento
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/entities/TipoDocumento.java}
+    \item \textbf{Responsabilidad:} Registrar los tipos de documentos de identidad legales aceptados en la plataforma para el registro e identificación de clientes y personal (como "DNI", "RUC", "Pasaporte").
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{jakarta.persistence.*} (Entity, Table, Id, GeneratedValue, Column)
+        \item[-] \texttt{lombok.*} (Data, AllArgsConstructor, NoArgsConstructor)
+    \end{itemize}
+    \item \textbf{Atributos y Mapeo de Base de Datos:}
+    \begin{itemize}
+        \item[-] \texttt{idTipoDocumento} (Integer) $\rightarrow$ Columna: \texttt{id\_tipo\_documento} (Clave Primaria Autoincremental).
+        \item[-] \texttt{descripcion} (String) $\rightarrow$ Columna: \texttt{descripcion} (Longitud: 20, Obligatorio).
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Entity
+@Table(name = "tipo_documentos")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class TipoDocumento {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_tipo_documento")
+    private Integer idTipoDocumento;
+
+    @Column(name = "descripcion", nullable = false, length = 20)
+    private String descripcion;
+}
+\end{lstlisting}

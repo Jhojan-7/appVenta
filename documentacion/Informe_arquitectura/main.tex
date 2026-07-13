@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+
+\input{config_apa/config.tex}
+
+
+\input{portada/encabezado.tex}
+
+\begin{document}
+
+
+% PORTADA (Estilo Estudiante)
+\input{portada/portada.tex}
+
+% RESUMEN, TBLAS DE CONTENIDO
+\input{sections/inicio/inicio}
+
+% DATOS DE LA ORGANIZACION
+\newpage
+\input{sections/I.datosOrganizacion/organizacion}
+
+% SITUACION PROBLEMATICA
+\newpage
+\input{sections/II.SituacionProblamatica/descripcion}
+
+% DATOS DEL PROYECTO
+\newpage
+\input{sections/III.DatosProyecto/datos}
+
+% INGENIERIA DE REQUERIMIENTOS
+\newpage
+\input{sections/IV.IngenieriaRequerimientos/requerimientos}
+
+% MODELADO DEL SOFTWARE
+\newpage
+\input{sections/V.ModeladoSoftware/modSoftware}
+
+% DISEÑO DEL SOFTWARE
+\newpage
+\input{sections/VI.DiseñoSoftware/diseño}
+
+\newpage
+\input{sections/VII.ImplementacioSoftware/ventas.tex}
+
+
+\newpage
+\input{sections/VIII.DocumentacionTecnicaCodigoFuente/ventas.tex}
+
+
+
+
+
+
+% EJEMPLOS DE TABLAS E IMAGENES
+\newpage
+\section{Presentación de Resultados Visuales}
+
+A continuación, se detalla la forma exacta de incluir elementos gráficos siguiendo rigurosamente las pautas de diseño y espaciado de la séptima edición.
+
+\begin{figure}[H]
+    \centering
+    \caption{Diagrama de flujo del procesamiento de datos en el sistema}
+    \includegraphics[width=0.85\textwidth]{example-image} % REEMPLAZA "example-image" POR TU ARCHIVO (ej. ima/img1.jpg)
+    \vspace{0.2cm}
+    
+    % Nota de la figura: Alineada a la izquierda y en tamaño pequeño
+    {\raggedright \small \textit{Nota.} El diagrama detalla la entrada, procesamiento y persistencia de las métricas de rendimiento recolectadas en el entorno operativo.\par}
+    \label{fig:procesamiento_sistema}
+\end{figure}
+
+\newpage
+
+
+\begin{figure}[H]
+    \centering
+    \caption{Diagrama de flujo del procesamiento de datos en el sistema}
+    \includegraphics[width=0.85\textwidth]{example-image} % REEMPLAZA "example-image" POR TU ARCHIVO (ej. ima/img1.jpg)
+    \vspace{0.2cm}
+    
+    % Nota de la figura: Alineada a la izquierda y en tamaño pequeño
+    {\raggedright \small \textit{Nota.} El diagrama detalla la entrada, procesamiento y persistencia de las métricas de rendimiento recolectadas en el entorno operativo.\par}
+    \label{fig:procesamiento_sistema1}
+\end{figure}
+
+\newpage
+% -------------------------------------------------------------------------
+% EJEMPLO COMPLETO PARA INSERTAR UNA TABLA (Copia y pega este bloque)
+% -------------------------------------------------------------------------
+\section{Análisis Estadístico}
+
+Las tablas deben presentar únicamente líneas horizontales para separar el encabezado, los datos y el cierre, evitando las líneas verticales.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparativa de tiempos de respuesta por arquitectura}
+    \label{tab:tiempos_arquitectura}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Componente} & \textbf{Mínimo (ms)} & \textbf{Máximo (ms)} & \textbf{Promedio (ms)} \\
+        \midrule
+        Módulo de Datos     & 12.4                 & 45.1                 & 22.8                   \\
+        Capa de Servicios   & 8.2                  & 19.7                 & 11.5                   \\
+        Interfaz de Usuario & 45.6                 & 120.3                & 78.4                   \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    
+    % Nota de la tabla
+    {\raggedright \small \textit{Nota.} Los valores presentados corresponden a un muestreo aleatorio de 1000 peticiones concurrentes en el entorno de desarrollo.\par}
+\end{table}
+
+
+
+
+
+\end{document}
