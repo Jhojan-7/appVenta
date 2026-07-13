@@ -74,49 +74,58 @@ document.addEventListener("DOMContentLoaded", () => {
     /* =========================================================
        4. FILTROS DE BÚSQUEDA
        ========================================================= */
-    const btnFiltroDni = document.getElementById('btn-filtro-dni');
-    const btnFiltroApellido = document.getElementById('btn-filtro-apellido');
-    const searchInput = document.getElementById('search-input');
-    const filasTabla = document.querySelectorAll('table tbody tr');
+    const btnFiltroDni = document.getElementById("btn-filtro-dni");
+    const btnFiltroApellido = document.getElementById("btn-filtro-apellido");
+    const searchInput = document.getElementById("search-input");
+    const filasTabla = document.querySelectorAll("table tbody tr");
 
-    let criterioBusqueda = 'dni';
+    let criterioBusqueda = "dni";
 
-    if (btnFiltroDni && btnFiltroApellido && searchInput) {
-        btnFiltroDni.addEventListener('click', () => {
-            criterioBusqueda = 'dni';
-            btnFiltroDni.className = "btn btn-guardar";
-            btnFiltroApellido.className = "btn btn-cancelar";
-            searchInput.placeholder = "Buscar por DNI...";
-            searchInput.value = "";
-            restaurarTabla();
+    btnFiltroDni.addEventListener("click", () => {
+        criterioBusqueda = "dni";
+        btnFiltroDni.className = "btn btn-guardar";
+        btnFiltroApellido.className = "btn btn-cancelar";
+        searchInput.placeholder = "Buscar por DNI...";
+        searchInput.value = "";
+        restaurarTabla();
+    });
+
+    btnFiltroApellido.addEventListener("click", () => {
+        criterioBusqueda = "nombre";
+        btnFiltroApellido.className = "btn btn-guardar";
+        btnFiltroDni.className = "btn btn-cancelar";
+        searchInput.placeholder = "Buscar por Apellidos o Nombres...";
+        searchInput.value = "";
+        restaurarTabla();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+        let texto = e.target.value;
+        if (criterioBusqueda === "dni") {
+            texto = texto.replace(/\D/g, "");
+        } else {
+            texto = texto.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, "");
+        }
+        e.target.value = texto
+        texto = texto.toLowerCase();
+        filasTabla.forEach(fila => {
+            let datoBuscar;
+            if (criterioBusqueda === "dni") {
+                datoBuscar = fila.cells[0].textContent.toLowerCase();
+            } else {
+                datoBuscar = fila.cells[1].textContent.toLowerCase();
+            }
+            if (datoBuscar.includes(texto)) {
+                fila.style.display = "";
+            } else {
+                fila.style.display = "none";
+            }
         });
-
-        btnFiltroApellido.addEventListener('click', () => {
-            criterioBusqueda = 'nombre';
-            btnFiltroApellido.className = "btn btn-guardar";
-            btnFiltroDni.className = "btn btn-cancelar";
-            searchInput.placeholder = "Buscar por Apellidos o Nombres...";
-            searchInput.value = "";
-            restaurarTabla();
-        });
-
-        searchInput.addEventListener('input', (e) => {
-            const textoBusqueda = e.target.value.toLowerCase().trim();
-            filasTabla.forEach(fila => {
-                const celdaDni = fila.cells[0].textContent.toLowerCase();
-                const celdaNombreCompleto = fila.cells[1].textContent.toLowerCase();
-
-                if (criterioBusqueda === 'dni') {
-                    fila.style.display = celdaDni.includes(textoBusqueda) ? "" : "none";
-                } else {
-                    fila.style.display = celdaNombreCompleto.includes(textoBusqueda) ? "" : "none";
-                }
-            });
-        });
-    }
-
+    });
     function restaurarTabla() {
-        filasTabla.forEach(fila => fila.style.display = "");
+        filasTabla.forEach(fila => {
+            fila.style.display = "";
+        });
     }
 
     /* =========================================================
