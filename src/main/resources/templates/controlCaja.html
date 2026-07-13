@@ -9,99 +9,100 @@
 <body>
 
 <div th:fragment="contenidoLocal">
+
     <section id="view-gestion-caja" class="content-section">
 
-        <div class="caja-header" style="margin-bottom: 20px;">
+        <div class="caja-header">
             <h1>🏦 Gestión de Turnos y Arqueo de Caja</h1>
         </div>
 
-        <div th:if="${mensajeError}" class="alert alert-danger" style="background-color: #fee2e2; color: #dc2626; padding: 12px; border-radius: 6px; margin-bottom: 20px;">
-            ⚠️ <span th:text="${mensajeError}">Error</span>
-        </div>
+        <div class="grid-layout-2">
 
-        <div class="grid-layout-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
-
-            <div class="card-control" id="box-open-card" th:if="${cajaBloqueada}">
+            <div class="card" id="box-open-card">
                 <h3>Aperturar Turno de Caja</h3>
-                <form th:action="@{/transacciones/caja/aperturar}" method="POST" style="margin-top: 15px;">
-                    <div class="form-group" style="margin-bottom: 15px;">
-                        <label>Seleccionar Caja Física</label>
-                        <select name="idCaja" class="form-control" style="width:100%; padding:8px;" required>
-                            <option th:each="caja : ${listaCajas}"
-                                    th:value="${caja.idCaja}"
-                                    th:text="${caja.nombre + ' - N° ' + caja.numero}">
-                            </option>
-                        </select>
-                    </div>
 
-                    <div class="form-group" style="margin-bottom: 15px;">
-                        <label>Monto Inicial de Apertura (Base) S/.</label>
-                        <input type="number" name="montoInicial" class="form-control" value="100.00" step="0.01" style="width:100%; padding:8px;" required>
-                    </div>
+                <div class="form-group">
+                    <label>Seleccionar Caja Física</label>
+                    <select id="aper-caja" class="form-control">
+                        <option value="1">Caja Principal - Pasillo A</option>
+                        <option value="2">Caja Secundaria - Pasillo B</option>
+                    </select>
+                </div>
 
-                    <button type="submit" class="btn btn-success" style="width:100%; padding:10px; font-weight:bold; cursor:pointer;">
-                        🔓 Aperturar Caja y Habilitar Sistema
-                    </button>
-                </form>
+                <div class="form-group">
+                    <label>Monto Inicial de Apertura (Base) S/.</label>
+                    <input type="number" id="aper-monto" class="form-control" value="100.00" step="0.01">
+                </div>
+
+                <button class="btn btn-success" onclick="openCashBox()">
+                    🔓 Aperturar Caja y Habilitar Sistema
+                </button>
             </div>
 
-            <div class="card-control" id="box-close-card" th:if="${!cajaBloqueada && turnoActivo != null}">
+            <div class="card" id="box-close-card">
                 <h3>Cierre de Caja y Arqueo de Ley</h3>
 
-                <div class="session-info-live" style="background: #f8fafc; padding:15px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:15px;">
-                    <p><strong>Caja Física:</strong> <span th:text="${turnoActivo?.caja?.nombre != null ? turnoActivo.caja.nombre : 'No asignada'}">Caja Principal</span></p>
-                    <p><strong>Hora Apertura:</strong> <span th:text="${turnoActivo?.fechaApertura != null ? #temporals.format(turnoActivo.fechaApertura, 'dd/MM/yyyy HH:mm') : '---'}">14:30 PM</span></p>
-                    <p><strong>Monto Inicial (Base):</strong> <span th:text="${turnoActivo?.montoInicial != null ? 'S/. ' + turnoActivo.montoInicial : 'S/. 0.00'}">S/. 100.00</span></p>
+                <div class="session-info-live">
+                    <p><strong>Caja Física:</strong> <span id="live-caja-name">Caja Principal - Pasillo A</span></p>
+                    <p><strong>Hora Apertura:</strong> <span id="live-fecha-aper">14:30 PM</span></p>
+                    <p><strong>Monto Inicial (Base):</strong> <span>S/. 100.00</span></p>
                     <hr style="margin: 10px 0; border-top: 1px solid #cbd5e1;">
                     <p style="font-size: 16px;">
-                        <strong>Ventas Acumuladas en Sistema:</strong>
-                        <span class="text-primary font-weight-bold" th:text="${turnoActivo?.montoFinalSistema != null ? 'S/. ' + turnoActivo.montoFinalSistema : 'S/. 0.00'}" style="color:#3b82f6; font-weight:bold;">S/. 0.00</span>
+                        <strong>Ventas Acumuladas:</strong>
+                        <span id="live-monto-sistema" class="text-primary font-weight-bold">S/. 0.00</span>
                     </p>
                 </div>
 
-                <form th:action="@{/transacciones/caja/cerrar}" method="POST">
-                    <div class="form-group" style="margin-bottom:15px;">
-                        <label class="text-danger" style="color:#ef4444; font-weight:600;">Monto Físico Real Encontrado (Efectivo en gaveta) S/.</label>
-                        <input type="number" id="cierre-monto-fisico" name="montoFisico" class="form-control" step="0.01" required
-                               th:oninput="'calculateArqueoDifference(' + ${turnoActivo.montoFinalSistema} + ')'" placeholder="Ingrese el conteo manual...">
-                    </div>
+                <div class="form-group">
+                    <label class="text-danger">Monto Físico Real Encontrado (Efectivo en gaveta) S/.</label>
+                    <input type="number" id="cierre-monto-fisico" class="form-control" step="0.01" placeholder="Ingrese el conteo manual..." oninput="calculateArqueoDifference()">
+                </div>
 
-                    <div class="form-group" style="margin-bottom:15px;">
-                        <label>Diferencia de Arqueo (Descuadre)</label>
-                        <input type="text" id="cierre-diferencia" class="form-control font-weight-bold" value="S/. 0.00" readonly style="background: #f1f5f9; font-weight:bold;">
-                    </div>
+                <div class="form-group">
+                    <label>Diferencia de Arqueo (Descuadre)</label>
+                    <input type="text" id="cierre-diferencia" class="form-control font-weight-bold" value="S/. 0.00" readonly style="background: #f1f5f9;">
+                </div>
 
-                    <button type="submit" class="btn btn-danger" style="width:100%; padding:10px; font-weight:bold; cursor:pointer;">
-                        🔒 Procesar Arqueo y Cerrar Caja
-                    </button>
-                </form>
+                <div class="form-group" id="justificacion-container" style="display:none;">
+                    <label class="text-warning">⚠️ Justificación Requerida por Discrepancia</label>
+                    <textarea id="cierre-justificacion" class="form-control" rows="3" placeholder="Indique el motivo del sobrante o faltante de dinero..."></textarea>
+                </div>
+
+                <button class="btn btn-danger" onclick="closeCashBox()">
+                    🔒 Procesar Arqueo y Cerrar Caja
+                </button>
             </div>
 
         </div>
     </section>
+
 </div>
-
 <th:block th:fragment="jsLocal">
+    <script th:src="@{/js/control-caja.js}"></script>
     <script>
-        function calculateArqueoDifference(montoEsperado) {
-            const fisicoInput = document.getElementById('cierre-monto-fisico');
-            const diferenciaInput = document.getElementById('cierre-diferencia');
+        // Función placeholder para pruebas visuales de la diferencia
+        function calculateArqueoDifference() {
+            const esperado = 100.00; // Esto debería venir de la BD (Base + Ventas Acumuladas)
+            const fisico = parseFloat(document.getElementById('cierre-monto-fisico').value) || 0;
+            const diferencia = fisico - esperado;
 
-            if (!fisicoInput || !diferenciaInput) return;
+            const inputDif = document.getElementById('cierre-diferencia');
+            const contJustificacion = document.getElementById('justificacion-container');
 
-            const fisico = parseFloat(fisicoInput.value) || 0;
-            const diferencia = fisico - parseFloat(montoEsperado);
+            inputDif.value = `S/. ${diferencia.toFixed(2)}`;
 
-            diferenciaInput.value = "S/. " + diferencia.toFixed(2);
-
-            if (diferencia < 0) {
-                diferenciaInput.style.color = '#dc2626'; // Rojo si falta
-            } else if (diferencia > 0) {
-                diferenciaInput.style.color = '#f59e0b'; // Ámbar si sobra
+            if (diferencia !== 0) {
+                inputDif.style.color = '#dc2626'; // Rojo si hay descuadre
+                contJustificacion.style.display = 'block';
             } else {
-                diferenciaInput.style.color = '#10b981'; // Verde si está exacto
+                inputDif.style.color = '#10b981'; // Verde si está exacto
+                contJustificacion.style.display = 'none';
             }
         }
+
+        // Placeholders para botones
+        function openCashBox() { alert('Abriendo caja...'); }
+        function closeCashBox() { alert('Procesando cierre...'); }
     </script>
 </th:block>
 

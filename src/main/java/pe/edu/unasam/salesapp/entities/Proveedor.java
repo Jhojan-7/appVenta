@@ -19,6 +19,8 @@ public class Proveedor {
     private Integer idProveedor;
 
     @NotBlank(message = "El número de documento es obligatorio")
+    @Size(max = 11, message = "El número de documento no debe superar 11 caracteres")
+    @Pattern(regexp = "^[0-9]+$", message = "El número de documento solo debe contener números")
     @Column(name = "numero_doc", nullable = false, length = 11)
     private String numeroDoc;
 
@@ -47,22 +49,4 @@ public class Proveedor {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "fk_id_tipo_documento", nullable = false)
     private TipoDocumento tipoDocumento;
-
-    @AssertTrue(message = "El número de documento debe tener exactamente 8 dígitos para DNI o 11 para RUC.")
-    private boolean isNumeroDocumentoValido() {
-        if (tipoDocumento == null || tipoDocumento.getIdTipoDocumento() == null || numeroDoc == null) {
-            return true; // Si faltan datos base, deja que @NotNull o @NotBlank actúen primero
-        }
-
-        String docLimpio = numeroDoc.trim();
-        int idTipo = tipoDocumento.getIdTipoDocumento();
-
-        if (idTipo == 1) { // DNI
-            return docLimpio.matches("^[0-9]{8}$");
-        } else if (idTipo == 2) { // RUC
-            return docLimpio.matches("^[0-9]{11}$");
-        }
-
-        return true;
-    }
 }

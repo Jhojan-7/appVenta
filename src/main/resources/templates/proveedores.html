@@ -20,179 +20,88 @@
     <div class="prov-card">
         <h3 class="prov-title">Gestión de Proveedores</h3>
 
-        <!-- Mensaje de éxito -->
+        <!-- Mensajes de éxito / error -->
         <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
             <span th:text="${mensaje}"></span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
 
-        <form th:action="@{/proveedores/guardar}"
-              th:object="${proveedor}"
-              method="post"
-              class="row g-3 prov-form-row">
-
+        <!-- Formulario de registro / edición -->
+        <form th:action="@{/proveedores/guardar}" th:object="${proveedor}" method="post" class="row g-3 prov-form-row" style="display:flex; flex-wrap:wrap;">
             <input type="hidden" th:field="*{idProveedor}">
 
-            <!-- Tipo Documento -->
             <div class="col-md-3">
                 <label class="form-label">Tipo de documento</label>
-
-                <select th:field="*{tipoDocumento.idTipoDocumento}"
-                        class="form-select"
-                        th:classappend="${#fields.hasErrors('tipoDocumento')} ? 'is-invalid' : ''">
-
+                <select th:field="*{tipoDocumento}" class="form-select" th:classappend="${#fields.hasErrors('tipoDocumento')} ? 'is-invalid' : ''">
                     <option value="">Seleccione...</option>
-
                     <option th:each="td : ${listaTiposDocumento}"
                             th:value="${td.idTipoDocumento}"
-                            th:text="${td.descripcion}">
-                    </option>
-
+                            th:text="${td.descripcion}"></option>
                 </select>
-
-                <div class="invalid-feedback"
-                     th:if="${#fields.hasErrors('tipoDocumento')}"
-                     th:errors="*{tipoDocumento}">
-                </div>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('tipoDocumento')}" th:errors="*{tipoDocumento}"></div>
             </div>
 
-            <!-- Número Documento -->
             <div class="col-md-3">
                 <label class="form-label">Número de documento</label>
-
-                <input type="text"
-                       th:field="*{numeroDoc}"
-                       class="form-control"
-                       maxlength="11"
-                       placeholder="Ej: 20123456789"
-                       th:classappend="${#fields.hasErrors('numeroDoc')} ? 'is-invalid' : ''">
-
-                <div class="invalid-feedback"
-                     th:if="${#fields.hasErrors('numeroDoc')}"
-                     th:errors="*{numeroDoc}">
-                </div>
+                <input type="text" th:field="*{numeroDoc}" class="form-control" maxlength="11"
+                       th:classappend="${#fields.hasErrors('numeroDoc')} ? 'is-invalid' : ''" placeholder="Ej: 20123456789">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('numeroDoc')}" th:errors="*{numeroDoc}"></div>
             </div>
 
-            <!-- Razón Social -->
             <div class="col-md-6">
                 <label class="form-label">Razón social</label>
-
-                <input type="text"
-                       th:field="*{razonSocial}"
-                       class="form-control"
-                       maxlength="100"
-                       placeholder="Ej: Distribuidora Norte EIRL"
-                       th:classappend="${#fields.hasErrors('razonSocial')} ? 'is-invalid' : ''">
-
-                <div class="invalid-feedback"
-                     th:if="${#fields.hasErrors('razonSocial')}"
-                     th:errors="*{razonSocial}">
-                </div>
+                <input type="text" th:field="*{razonSocial}" class="form-control" maxlength="100"
+                       th:classappend="${#fields.hasErrors('razonSocial')} ? 'is-invalid' : ''" placeholder="Ej: Distribuidora Norte EIRL">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('razonSocial')}" th:errors="*{razonSocial}"></div>
             </div>
 
-            <!-- Teléfono -->
             <div class="col-md-3">
                 <label class="form-label">Teléfono</label>
-
-                <input type="text"
-                       th:field="*{telefono}"
-                       class="form-control"
-                       maxlength="12"
-                       placeholder="Ej: 987654321"
-                       th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid' : ''">
-
-                <div class="invalid-feedback"
-                     th:if="${#fields.hasErrors('telefono')}"
-                     th:errors="*{telefono}">
-                </div>
+                <input type="text" th:field="*{telefono}" class="form-control" maxlength="12"
+                       th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid' : ''" placeholder="Ej: 987654321">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
             </div>
 
-            <!-- Dirección -->
             <div class="col-md-5">
                 <label class="form-label">Dirección</label>
-
-                <input type="text"
-                       th:field="*{direccion}"
-                       class="form-control"
-                       maxlength="100"
-                       placeholder="Ej: Av. Lima 123"
-                       th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid' : ''">
-
-                <div class="invalid-feedback"
-                     th:if="${#fields.hasErrors('direccion')}"
-                     th:errors="*{direccion}">
-                </div>
+                <input type="text" th:field="*{direccion}" class="form-control" maxlength="100"
+                       th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid' : ''" placeholder="Ej: Av. Lima 123">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></div>
             </div>
 
-            <!-- Correo -->
             <div class="col-md-4">
                 <label class="form-label">Correo</label>
-
-                <input type="email"
-                       th:field="*{correo}"
-                       class="form-control"
-                       maxlength="70"
-                       placeholder="correo@ejemplo.com"
-                       th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid' : ''">
-
-                <div class="invalid-feedback"
-                     th:if="${#fields.hasErrors('correo')}"
-                     th:errors="*{correo}">
-                </div>
+                <input type="email" th:field="*{correo}" class="form-control" maxlength="70"
+                       th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid' : ''" placeholder="correo@ejemplo.com">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div>
             </div>
 
-            <!-- Botones -->
             <div class="col-12 d-flex gap-2 mt-3">
-
                 <button type="submit" class="btn prov-btn-primary text-white">
-                    <span th:text="${proveedor.idProveedor == null}
-                            ? 'Registrar proveedor'
-                            : 'Actualizar proveedor'">
-                    </span>
+                    <span th:text="${proveedor.idProveedor == null} ? 'Registrar proveedor' : 'Actualizar proveedor'"></span>
                 </button>
-
-                <a th:href="@{/proveedores}" class="btn btn-outline-secondary">
-                    Nuevo / Limpiar
-                </a>
-
+                <a th:href="@{/proveedores}" class="btn btn-outline-secondary">Nuevo / Limpiar</a>
             </div>
-
         </form>
-
     </div>
 
-    <!-- Tabla -->
     <div class="prov-card">
-
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="prov-title m-0">Lista de proveedores</h5>
 
-            <h5 class="prov-title m-0">
-                Lista de proveedores
-            </h5>
-
-            <form th:action="@{/proveedores}"
-                  method="get"
-                  class="d-flex gap-2 prov-search-form">
-
-                <input type="text"
-                       name="buscar"
-                       th:value="${buscar}"
-                       class="form-control"
+            <form th:action="@{/proveedores}" method="get" class="d-flex gap-2 prov-search-form w-100">
+                <input type="text" name="buscar" th:value="${buscar}" class="form-control"
                        placeholder="Buscar por razón social o N° doc...">
-
-                <button type="submit"
-                        class="btn prov-btn-primary text-white">
-                    Buscar
-                </button>
-
+                <button type="submit" class="btn prov-btn-primary text-white">Buscar</button>
             </form>
-
         </div>
 
         <div class="prov-table-wrapper">
-
             <table class="table table-hover align-middle prov-table">
-
                 <thead>
                 <tr>
                     <th>#</th>
@@ -205,40 +114,52 @@
                     <th class="text-center">Acciones</th>
                 </tr>
                 </thead>
-
                 <tbody>
-
                 <tr th:if="${#lists.isEmpty(listaProveedores)}">
-                    <td colspan="8" class="text-center text-muted py-4">
-                        No se encontraron proveedores.
-                    </td>
+                    <td colspan="8" class="text-center text-muted py-4">No se encontraron proveedores.</td>
                 </tr>
-
                 <tr th:each="p : ${listaProveedores}">
-
                     <td th:text="${p.idProveedor}"></td>
-                    <td th:text="${p.tipoDocumento.descripcion}"></td>
+                    <td th:text="${p.tipoDocumento != null ? p.tipoDocumento.descripcion : '-'}"></td>
                     <td th:text="${p.numeroDoc}"></td>
                     <td th:text="${p.razonSocial}"></td>
                     <td th:text="${p.telefono}"></td>
                     <td th:text="${p.direccion}"></td>
                     <td th:text="${p.correo}"></td>
-
                     <td class="text-center">
-                        <a th:href="@{/proveedores/editar/{id}(id=${p.idProveedor})}"
-                           class="btn btn-warning btn-sm text-white">
-                            Editar
-                        </a>
+                        <a th:href="@{/proveedores/editar/{id}(id=${p.idProveedor})}" class="btn btn-sm btn-warning text-white me-1">Editar</a>
+                        <button type="button" class="btn btn-sm btn-danger btn-eliminar-proveedor"
+                                th:data-id="${p.idProveedor}"
+                                th:data-nombre="${p.razonSocial}">Eliminar</button>
                     </td>
-
                 </tr>
-
                 </tbody>
-
             </table>
-
         </div>
+    </div>
 
+    <!-- Modal de confirmación de eliminación -->
+    <div class="modal fade" id="modalEliminarProveedor" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    ¿Seguro que deseas eliminar al proveedor
+                    <strong id="prov-nombre-eliminar"></strong>?
+                    Esta acción no se puede deshacer.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <form id="form-eliminar-proveedor" th:action="@{/proveedores/eliminar}" method="post">
+                        <input type="hidden" name="id_proveedor" id="prov-id-eliminar">
+                        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 
 </th:block>

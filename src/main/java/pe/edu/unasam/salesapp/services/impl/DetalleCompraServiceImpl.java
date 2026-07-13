@@ -2,7 +2,6 @@ package pe.edu.unasam.salesapp.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import pe.edu.unasam.salesapp.entities.DetalleCompra;
 import pe.edu.unasam.salesapp.repository.DetalleCompraRepository;
 import pe.edu.unasam.salesapp.services.DetalleCompraService;
@@ -32,26 +31,12 @@ public class DetalleCompraServiceImpl implements DetalleCompraService {
     }
 
     @Override
-    @Transactional
     public DetalleCompra guardar(DetalleCompra detalle) {
         return detalleCompraRepository.save(detalle);
     }
 
     @Override
-    @Transactional
-    public List<DetalleCompra> guardarTodos(List<DetalleCompra> detalles) {
-        return detalleCompraRepository.saveAll(detalles);
-    }
-
-    @Override
-    @Transactional
     public void eliminar(Integer id) {
         detalleCompraRepository.deleteById(id);
-    }
-
-    @Override
-    @Transactional
-    public void eliminarPorCompra(Integer idCompra) {
-        detalleCompraRepository.deleteByCompra_IdCompra(idCompra);
     }
 }
