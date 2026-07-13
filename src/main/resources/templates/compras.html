@@ -17,15 +17,15 @@
     <div class="contenedorPagina">
 
         <header class="encabezadoPagina">
-            <div class="iconoEnvuelto" style="background:#f59e0b">
-            </div>
+            <div class="iconoEnvuelto" style="background:#f59e0b"></div>
             <div>
-                <h1>Compras e Ingresos</h1>
-                <p>Registro unificado de órdenes de compra y detalles de productos</p>
+                <h1>Compras</h1>
+                <p>Registro de órdenes de compra y detalles</p>
             </div>
         </header>
 
-        <section class="filaEstadisticas" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">
+        <!-- Estadísticas -->
+        <section class="filaEstadisticas" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
             <div class="tarjetaEstadistica">
                 <div class="iconoEstadistica ambar">🛒</div>
                 <div class="cuerpoEstadistica">
@@ -36,21 +36,15 @@
             <div class="tarjetaEstadistica">
                 <div class="iconoEstadistica azul">💵</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica"
-                         th:text="'S/ ' + ${#numbers.formatDecimal(montoTotalGeneral != null ? montoTotalGeneral : 0, 1, 2)}">
-                        S/ 0.00
-                    </div>
-                    <div class="etiquetaEstadistica">Monto total (S/)</div>
+                    <div class="valorEstadistica" th:text="'S/ ' + ${#numbers.formatDecimal(montoTotalGeneral, 1, 2)}">S/ 0.00</div>
+                    <div class="etiquetaEstadistica">Monto total</div>
                 </div>
             </div>
             <div class="tarjetaEstadistica">
                 <div class="iconoEstadistica verde">📋</div>
                 <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica"
-                         th:text="'S/ ' + ${#numbers.formatDecimal(igvTotalGeneral != null ? igvTotalGeneral : 0, 1, 2)}">
-                        S/ 0.00
-                    </div>
-                    <div class="etiquetaEstadistica">IGV total (S/)</div>
+                    <div class="valorEstadistica" th:text="'S/ ' + ${#numbers.formatDecimal(igvTotalGeneral, 1, 2)}">S/ 0.00</div>
+                    <div class="etiquetaEstadistica">IGV total</div>
                 </div>
             </div>
             <div class="tarjetaEstadistica">
@@ -64,102 +58,110 @@
 
         <section class="panel">
 
-            <!-- Formulario cabecera -->
+            <!-- Formulario -->
             <div class="seccionPanel">
                 <div class="tituloSeccion">Datos de la compra</div>
-
-                <form id="formCompra"
-                      th:action="${idEditando != null}
-                            ? @{/compras/modificar/{id}(id=${idEditando})}
-                            : @{/compras/guardar}"
+                <form id="formCompra" method="post"
                       th:object="${compra}"
-                      method="post">
+                      th:action="${idEditando != null} ? @{/compras/modificar/{id}(id=${idEditando})} : @{/compras/guardar}">
 
                     <input type="hidden" th:field="*{idCompra}" />
+                    <input type="hidden" id="fSubTotal" name="subTotal" value="0.00">
+                    <input type="hidden" id="fIgv" name="igv" value="0.00">
+                    <input type="hidden" id="fMontoTotal" name="montoTotal" value="0.00">
+                    <div id="detalleOculto"></div>
 
                     <div class="cuadriculaFormulario">
                         <div class="campo">
                             <label>Fecha</label>
-                            <input type="datetime-local" id="fFecha" th:field="*{fecha}">
+                            <input type="datetime-local" id="fFecha" th:field="*{fecha}" required>
                         </div>
                         <div class="campo">
                             <label>Proveedor</label>
-                            <select th:field="*{proveedor.idProveedor}" id="fProveedor">
+                            <select id="fProveedor" th:field="*{proveedor.idProveedor}" required>
                                 <option value="">— Seleccionar —</option>
-                                <option th:each="p : ${proveedores}"
-                                        th:value="${p.idProveedor}"
-                                        th:text="${p.razonSocial}">
-                                </option>
+                                <option th:each="p : ${proveedores}" th:value="${p.idProveedor}" th:text="${p.razonSocial}"></option>
                             </select>
-                        </div>
-                        <div class="campo">
-                            <label>Sub Total (S/)</label>
-                            <input type="number" id="fSubTotal" th:field="*{subTotal}" step="0.01" min="0" placeholder="0.00">
-                        </div>
-                        <div class="campo">
-                            <label>IGV (S/)</label>
-                            <input type="number" id="fIGV" th:field="*{igv}" step="0.01" min="0" placeholder="0.00"
-                                   readonly style="background:#f8fafc">
-                        </div>
-                        <div class="campo">
-                            <label>Total (S/)</label>
-                            <input type="number" id="fTotal" th:field="*{montoTotal}" step="0.01" min="0" placeholder="0.00"
-                                   readonly style="background:#f8fafc; font-weight:600">
                         </div>
                     </div>
                 </form>
             </div>
 
-            <!-- Formulario detalle — solo visible al editar -->
-            <div class="seccionPanel" th:if="${idEditando != null}">
-                <div class="tituloSeccion" style="color:#ef4444">Añadir Productos a esta Compra (Detalle)</div>
-
-                <form id="formDetalle" th:action="@{/compras/detalle/guardar}" th:object="${detalleCompra}" method="post">
-                    <input type="hidden" name="fkIdCompra" th:value="${idEditando}">
-
-                    <div class="cuadriculaFormulario">
-                        <div class="campo">
-                            <label>Producto</label>
-                            <select th:field="*{producto.idProducto}" id="fProducto">
-                                <option value="">— Seleccionar Producto —</option>
-                                <option th:each="prod : ${productos}"
-                                        th:value="${prod.idProducto}"
-                                        th:text="${prod.idProducto + ' — ' + prod.nombreProducto}">
-                                </option>
-                            </select>
-                        </div>
-                        <div class="campo">
-                            <label>Cantidad</label>
-                            <input type="number" id="fCantidad" th:field="*{cantidad}" min="1" placeholder="1">
-                        </div>
-                        <div class="campo">
-                            <label>Precio Unitario (S/)</label>
-                            <input type="number" id="fPrecioUnit" th:field="*{precioUnitario}" step="0.01" min="0" placeholder="0.00">
-                        </div>
-                        <div class="campo">
-                            <label>Total Item (S/)</label>
-                            <input type="number" id="fTotalDetalle" th:field="*{total}" step="0.01" readonly style="background:#f8fafc">
-                        </div>
-                        <div class="campo" style="justify-content:flex-end; align-items:flex-end; display:flex">
-                            <button type="submit" class="btn btn-success" style="width:100%">Agregar Item</button>
-                        </div>
+            <!-- Agregar producto al detalle -->
+            <div class="seccionPanel">
+                <div class="tituloSeccion">Agregar producto</div>
+                <div class="cuadriculaFormulario">
+                    <div class="campo">
+                        <label>Producto</label>
+                        <select id="dProducto">
+                            <option value="">— Seleccionar —</option>
+                            <option th:each="p : ${productos}"
+                                    th:value="${p.idProducto}"
+                                    th:text="${p.nombreProducto}"
+                                    th:data-precio="${p.precioCompra}"></option>
+                        </select>
                     </div>
-                </form>
+                    <div class="campo">
+                        <label>Cantidad</label>
+                        <input type="number" id="dCantidad" min="1" value="1">
+                    </div>
+                    <div class="campo">
+                        <label>Precio Unitario (S/)</label>
+                        <input type="number" id="dPrecioUnitario" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="barraAcciones">
+                    <button type="button" id="btnAgregarDetalle" class="btn btn-success">+ Agregar a la compra</button>
+                </div>
             </div>
 
-            <!-- Acciones -->
+            <!-- Tabla de detalle actual -->
+            <div class="seccionPanel" style="padding:0">
+                <div class="envueltoTabla">
+                    <table id="tablaDetalle">
+                        <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>P. Unitario</th>
+                            <th>Total</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="cuerpoDetalle">
+                        <tr class="filaVacia" id="filaDetalleVacia">
+                            <td colspan="5" style="text-align:center; padding:30px; color:var(--textoClaro);">
+                                Aún no agregaste productos a esta compra.
+                            </td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td colspan="3" style="text-align:right; font-weight:600;">Subtotal</td>
+                            <td id="mostrarSubTotal">S/ 0.00</td><td></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="text-align:right; font-weight:600;">IGV (18%)</td>
+                            <td id="mostrarIgv">S/ 0.00</td><td></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="text-align:right; font-weight:600;">Total</td>
+                            <td id="mostrarTotal">S/ 0.00</td><td></td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Barra de Acciones -->
             <div class="seccionPanel">
                 <div class="barraAcciones">
-                    <a class="btn btn-primary" th:href="@{/compras}">
-                        Nuevo
-                    </a>
+                    <button type="button" id="btnNuevo" class="btn btn-primary">Nuevo</button>
                     <button type="submit" form="formCompra" class="btn"
                             th:classappend="${idEditando != null} ? 'btn-warning' : 'btn-success'">
                         <span th:text="${idEditando != null} ? 'Modificar' : 'Guardar'">Guardar</span>
                     </button>
-                    <a class="btn btn-secondary" th:href="@{/compras}">
-                        Cancelar
-                    </a>
+                    <button type="button" id="btnCancelar" class="btn btn-secondary">Cancelar</button>
                 </div>
             </div>
 
@@ -175,65 +177,41 @@
                 </div>
             </div>
 
-            <!-- Tabla -->
+            <!-- Tabla Principal -->
             <div class="seccionPanel" style="padding:0">
                 <div class="envueltoTabla">
                     <table id="tablaPrincipal">
                         <thead>
                         <tr>
-                            <th style="width:60px">#</th>
+                            <th>Código</th>
                             <th>Fecha</th>
                             <th>Proveedor</th>
-                            <th>Sub Total</th>
+                            <th>Subtotal</th>
                             <th>IGV</th>
                             <th>Total</th>
                         </tr>
                         </thead>
                         <tbody>
-
-                        <!-- Fila vacía -->
                         <tr th:if="${#lists.isEmpty(compras)}" class="filaVacia">
-                            <td colspan="6" style="text-align:center; padding:90px 20px; color:var(--textoClaro);">
-                                <div style="font-size:3.5rem; margin-bottom:16px; opacity:0.6;">🛒</div>
-                                <p style="margin:8px 0 6px 0; font-weight:500; font-size:1.1rem;">
-                                    No hay compras registradas
-                                </p>
-                                <p style="margin:0; font-size:0.93rem;">
-                                    Presiona "Nuevo" para registrar la primera.
-                                </p>
+                            <td colspan="6" style="text-align:center; padding:80px 20px;">
+                                <div style="font-size:3rem; opacity:0.5;">🛒</div>
+                                <p>No hay compras registradas</p>
                             </td>
                         </tr>
-
-                        <!-- Filas con datos -->
-                        <tr th:each="c : ${compras}"
-                            th:data-id="${c.idCompra}"
-                            th:classappend="${idEditando != null and idEditando == c.idCompra} ? 'selected' : ''"
-                            ondblclick="window.location.href=this.dataset.href"
+                        <tr th:each="c : ${compras}" th:data-id="${c.idCompra}"
                             th:data-href="@{/compras/editar/{id}(id=${c.idCompra})}"
+                            ondblclick="window.location.href=this.dataset.href"
                             style="cursor:pointer">
-
-                            <td><code class="codigoProducto" th:text="${c.idCompra}">1</code></td>
-                            <td th:text="${#dates.format(c.fecha, 'dd/MM/yyyy HH:mm')}">—</td>
-                            <td th:text="${c.proveedor != null ? c.proveedor.razonSocial : '—'}">—</td>
-                            <td th:text="'S/ ' + ${#numbers.formatDecimal(c.subTotal, 1, 2)}">S/ 0.00</td>
-                            <td th:text="'S/ ' + ${#numbers.formatDecimal(c.igv, 1, 2)}">S/ 0.00</td>
-                            <td>
-                                <span class="badge badge-green"
-                                      th:text="'S/ ' + ${#numbers.formatDecimal(c.montoTotal, 1, 2)}">
-                                    S/ 0.00
-                                </span>
-                            </td>
+                            <td><code th:text="${c.idCompra}">—</code></td>
+                            <td th:text="${c.fecha != null ? #temporals.format(c.fecha, 'dd/MM/yyyy HH:mm') : '—'}"></td>
+                            <td th:text="${c.proveedor != null ? c.proveedor.razonSocial : '—'}"></td>
+                            <td th:text="'S/ ' + ${#numbers.formatDecimal(c.subTotal,1,2)}"></td>
+                            <td th:text="'S/ ' + ${#numbers.formatDecimal(c.igv,1,2)}"></td>
+                            <td th:text="'S/ ' + ${#numbers.formatDecimal(c.montoTotal,1,2)}" style="font-weight:600"></td>
                         </tr>
-
                         </tbody>
                     </table>
                 </div>
-            </div>
-
-            <div class="seccionPanel">
-                <footer class="pista">
-                    Doble clic para cargar una compra y gestionar sus líneas de productos.
-                </footer>
             </div>
 
         </section>
@@ -245,8 +223,8 @@
     <script th:src="@{/js/compras.js}"></script>
     <script th:inline="javascript">
         /*<![CDATA[*/
-        const _flashMsg  = /*[[${toastMsg}]]*/ null;
-        const _flashType = /*[[${toastType}]]*/ 'info';
+        const _flashMsg  = /*[[${toast_msg}]]*/ null;
+        const _flashType = /*[[${toast_type}]]*/ 'info';
 
         if (_flashMsg) {
             document.addEventListener('DOMContentLoaded', () => {

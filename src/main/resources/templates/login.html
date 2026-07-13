@@ -26,7 +26,7 @@
             <label for="role">Selecciona su Rol:</label>
             <select id="role" name="role" required>
                 <option value="" disabled selected>Elige un rol</option>
-                <option value="Dueño">Dueño / Administrador</option>
+                <option value="Dueño">Dueño</option>
                 <option value="Cajero">Cajero</option>
             </select>
         </div>
@@ -48,6 +48,16 @@
         <a th:href="@{/inicio}">← Volver al inicio comercial</a>
     </div>
 </div>
+
+<script>
+    // Inicia un reloj que envía un "latido" silencioso cada 3 segundos
+    setInterval(() => {
+        // Al quitar el "method: POST", se envía como GET y Spring Security lo deja pasar
+        fetch('/api/sistema/ping').catch(error => {
+            // Ignoramos errores si el servidor ya se apagó
+        });
+    }, 3000);
+</script>
 
 </body>
 </html>

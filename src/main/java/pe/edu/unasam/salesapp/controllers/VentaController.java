@@ -1,47 +1,96 @@
 package pe.edu.unasam.salesapp.controllers;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import pe.edu.unasam.salesapp.entities.Producto;
+import pe.edu.unasam.salesapp.entities.TurnoCaja;
+import pe.edu.unasam.salesapp.entities.Venta;
+import pe.edu.unasam.salesapp.services.*;
 
-import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 @Controller
+@RequestMapping("/ventas")
 public class VentaController {
 
-    // ==========================================
-    // RUTA 1: PUNTO DE VENTA
-    // ==========================================
-    @GetMapping("/ventas")
-    public String probarVentas(Model model) {
-        prepararCatalogos(model);
-        model.addAttribute("vistaActiva", "view-ventas"); // Señal para el JS
-        return "posIntegral";
+    @Autowired private TipoComprobanteService tipoComprobanteService;
+    @Autowired private MetodoPagoService metodoPagoService;
+    @Autowired private ProductoService productoService;
+    @Autowired private ClientesService clientesService;
+    @Autowired private VentaService ventaService;
+    @Autowired
+    private TurnoCajaService turnoCajaService;
+
+    @GetMapping
+
+
+    public String mostrarModuloVentas(Model model) {
+
+        Optional<TurnoCaja> turnoOpt = turnoCajaService.obtenerTurnoActivo();
+
+        // Regla de negocio: Si no hay caja abierta, lo mandamos al control de turnos obligatoriamente
+        if (turnoOpt.isEmpty()) {
+            return "redirect:/transacciones/control-caja?error=Debe+aperturar+caja+antes+de+vender";
+        }
+
+
+        if (!model.containsAttribute("venta")) {
+            model.addAttribute("venta", new Venta());
+        }
+        model.addAttribute("tiposComprobante", tipoComprobanteService.listarTodos());
+        model.addAttribute("metodosPago", metodoPagoService.listarTodos());
+        model.addAttribute("turnoActivo", turnoOpt.get());
+        
+        return "ventas";
+
+
+
+
+
+
+
     }
 
-    // ==========================================
-    // RUTA 2: MOVIMIENTOS
-    // ==========================================
-    @GetMapping("/movimiento")
-    public String probarMovimientos(Model model) {
-        prepararCatalogos(model);
-        model.addAttribute("vistaActiva", "view-movimientos"); // Señal para el JS
-        return "posIntegral";
+    @GetMapping("/api/productos/buscar")
+    @ResponseBody
+    public List<Producto> buscarProductosAsync(@RequestParam("term") String term) {
+        return productoService.buscarPorNombreOCodigo(term);
     }
 
-    // ==========================================
-    // RUTA 3: CONTROL DE CAJA
-    // ==========================================
-    @GetMapping("/control")
-    public String probarControlCaja(Model model) {
-        prepararCatalogos(model);
-        model.addAttribute("vistaActiva", "view-gestion-caja"); // Señal para el JS
-        return "posIntegral";
+    @GetMapping("/api/clientes/buscar/{doc}")
+    @ResponseBody
+    public ResponseEntity<?> buscarClienteAsync(@PathVariable("doc") String doc) {
+        var lista = clientesService.buscarPorDocumento(doc);
+        if (lista.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(lista.get(0));
     }
 
-    // Método auxiliar para evitar repetir código
-    private void prepararCatalogos(Model model) {
-        model.addAttribute("comprobantes", new ArrayList<>());
-        model.addAttribute("metodosPago", new ArrayList<>());
+    @PostMapping("/registrar")
+    public String procesarYGuardarVenta(@ModelAttribute("venta") Venta venta, RedirectAttributes redirectAttributes) {
+        try {
+            // LIMPIEZA DE DATOS: Prevenir errores de Hibernate si el cliente es anónimo
+            if (venta.getCliente() != null && venta.getCliente().getIdCliente() == null) {
+                venta.setCliente(null);
+            }
+
+            // Nota: Aquí debes asociar el TurnoCaja activo según la lógica de tu negocio.
+            Venta guardada = ventaService.registrarVenta(venta);
+
+            redirectAttributes.addFlashAttribute("mensajeExito", "¡Venta procesada con éxito! ID: " + guardada.getIdVenta());
+            redirectAttributes.addFlashAttribute("vueltoAEntregar", guardada.getVuelto());
+            return "redirect:/ventas";
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "Error al procesar la transacción: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("venta", venta);
+            return "redirect:/ventas";
+        }
     }
 }

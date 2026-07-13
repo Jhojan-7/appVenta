@@ -8,6 +8,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.edu.unasam.salesapp.entities.Proveedor;
+import pe.edu.unasam.salesapp.entities.TipoDocumento;
 import pe.edu.unasam.salesapp.repository.TipoDocumentoRepository;
 import pe.edu.unasam.salesapp.services.ProveedorService;
 
@@ -61,35 +62,44 @@ public class ProveedorController {
     public String guardarProveedor(
             @Valid @ModelAttribute("proveedor") Proveedor proveedor,
             BindingResult result,
+            @RequestParam(value = "tipoDocumento.idTipoDocumento", required = false) Integer idTipoDocumento,
             Model model,
             RedirectAttributes redirectAttributes) {
 
+        // Asignar manualmente el tipo de documento cuando Spring aún no lo enlaza
+        if (idTipoDocumento != null &&
+                (proveedor.getTipoDocumento() == null ||
+                        proveedor.getTipoDocumento().getIdTipoDocumento() == null)) {
+
+            TipoDocumento td = new TipoDocumento();
+            td.setIdTipoDocumento(idTipoDocumento);
+            proveedor.setTipoDocumento(td);
+        }
+
+        // Si existe un error global (@AssertTrue), lo convierte en error del campo numeroDoc
+        if (result.hasGlobalErrors()) {
+            String mensajeError = result.getGlobalError().getDefaultMessage();
+            result.rejectValue("numeroDoc", "error.numeroDoc", mensajeError);
+        }
+
+        // Si existen errores, regresar a la misma vista
         if (result.hasErrors()) {
             model.addAttribute("listaProveedores", proveedorService.listarProveedores());
             model.addAttribute("listaTiposDocumento", tipoDocumentoRepository.findAll());
-            model.addAttribute("error", "Revisa los campos marcados en rojo.");
             return "proveedores";
         }
 
         boolean esNuevo = proveedor.getIdProveedor() == null;
+
         proveedorService.guardarProveedor(proveedor);
 
-        redirectAttributes.addFlashAttribute("mensaje",
-                esNuevo ? "Proveedor registrado correctamente." : "Proveedor actualizado correctamente.");
-        return "redirect:/proveedores";
-    }
+        redirectAttributes.addFlashAttribute(
+                "mensaje",
+                esNuevo
+                        ? "Proveedor registrado correctamente."
+                        : "Proveedor actualizado correctamente."
+        );
 
-    // Eliminar
-    @PostMapping("/eliminar")
-    public String eliminarProveedor(@RequestParam("id_proveedor") Integer id,
-                                    RedirectAttributes redirectAttributes) {
-        try {
-            proveedorService.eliminarProveedor(id);
-            redirectAttributes.addFlashAttribute("mensaje", "Proveedor eliminado correctamente.");
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error",
-                    "No se pudo eliminar: el proveedor tiene compras registradas.");
-        }
         return "redirect:/proveedores";
     }
 }
