@@ -9,50 +9,35 @@
       )}">
 <head>
     <th:block id="css-extra">
-        <link rel="stylesheet" th:href="@{/css/TipoDocumento.css}">
-
-        <style>
-            .contenedorPagina {
-                width: 95% !important;        /* Ocupa casi toda la pantalla horizontal */
-                max-width: 1500px !important;  /* Impide que se quede pequeña en monitores anchos */
-                margin: 0 auto !important;     /* La centra perfectamente */
-            }
-
-            /* Agranda el input de la descripción para que no se vea minúsculo */
-            .cuadriculaFormulario .campo input[type="text"] {
-                width: 100% !important;
-                max-width: 450px !important;   /* Le da un tamaño óptimo y legible */
-            }
-        </style>
+        <link rel="stylesheet" th:href="@{/css/clientes.css}">
     </th:block>
 </head>
 <body>
 <th:block id="contenido-extra">
-    <div class="contenedorPagina">
-        <header class="encabezadoPagina">
-            <div class="iconoEnvuelto" style="background:#0ea5e9">
-                🪪
-            </div>
+
+    <div class="pc">
+
+        <header class="pc-header">
             <div>
-                <h1>Tipos de Documento</h1>
-                <p>Define y gestiona los tipos de identidad para los registros de la aplicación</p>
+                <h1 class="pc-title"><span>🪪</span> Tipos de Documento</h1>
+                <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-top: 4px;">
+                    Define y gestiona los tipos de identidad para los registros de la aplicación
+                </p>
             </div>
         </header>
 
-        <section class="filaEstadisticas" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
-            <div class="tarjetaEstadistica">
-                <div class="iconoEstadistica morado">📑</div>
-                <div class="cuerpoEstadistica">
-                    <div class="valorEstadistica" th:text="${total_documentos}">0</div>
-                    <div class="etiquetaEstadistica">Total documentos</div>
-                </div>
+        <section class="pc-stats">
+            <div class="stat">
+                <p>Total documentos</p>
+                <p th:text="${total_documentos}">0</p>
             </div>
         </section>
 
-        <section class="panel">
+        <div class="sections">
 
-            <div class="seccionPanel">
-                <div class="tituloSeccion">Datos del registro</div>
+            <section class="sec">
+                <h2 class="sec-title">Datos del registro</h2>
+
                 <form id="formTipoDocumento"
                       th:action="@{/tipo_documentos/guardar}"
                       th:object="${tipo_documento}"
@@ -60,91 +45,78 @@
 
                     <input type="hidden" th:field="*{idTipoDocumento}" />
 
-                    <div class="cuadriculaFormulario">
-                        <div class="campo">
-                            <label>Descripción</label>
-                            <input type="text" id="fDesc" th:field="*{descripcion}" maxlength="20" placeholder="Ej: DNI, RUC, Pasaporte">
-                        </div>
+                    <div class="fg">
+                        <label for="fDesc">Descripción</label>
+                        <input type="text" id="fDesc" th:field="*{descripcion}" maxlength="20" placeholder="Ej: DNI, RUC, Pasaporte">
+                    </div>
+
+                    <hr class="divider" />
+
+                    <div class="btn-row">
+                        <button type="submit" form="formTipoDocumento" class="btn btn-p">
+                            <span th:text="${tipo_documento.idTipoDocumento != null} ? 'Modificar' : 'Guardar'">Guardar</span>
+                        </button>
+
+                        <a class="btn" th:href="@{/tipo_documentos}">
+                            Cancelar
+                        </a>
                     </div>
                 </form>
-            </div>
+            </section>
 
-            <div class="seccionPanel">
-                <div class="barraAcciones">
+            <section class="sec">
+                <h2 class="sec-title">Registros Existentes</h2>
 
-                    <button type="submit" form="formTipoDocumento"
-                            class="btn"
-                            th:classappend="${tipo_documento.idTipoDocumento != null} ? 'btn-warning' : 'btn-success'">
-                        <span th:text="${tipo_documento.idTipoDocumento != null} ? 'Modificar' : 'Guardar'">Guardar</span>
-                    </button>
-
-                    <a class="btn btn-secondary" th:href="@{/tipo_documentos}">
-                        Cancelar
-                    </a>
-                </div>
-            </div>
-
-            <div class="seccionPanel">
-                <div class="barraBusqueda">
-                    <div class="envueltoBusqueda">
+                <div class="irow">
+                    <div class="fg">
                         <input type="text" id="entradaBusqueda" placeholder="Buscar tipo de documento...">
                     </div>
-                    <span class="contadorBusqueda" id="contadorBusqueda">
+                    <span class="btn btn-sm" style="pointer-events: none; background: var(--color-bg-shading);">
                         <span th:text="${#lists.size(documentos)}">0</span> registro(s)
                     </span>
                 </div>
-            </div>
 
-            <div class="seccionPanel" style="padding:0">
-                <div class="envueltoTabla">
-                    <table id="tablaPrincipal">
+                <div class="table-container">
+                    <table id="tablaPrincipal" class="tbl">
                         <thead>
                         <tr>
-                            <th style="width:70px">#</th>
+                            <th style="width: 80px;">#</th>
                             <th>Descripción</th>
                         </tr>
                         </thead>
                         <tbody>
 
-                        <tr th:if="${#lists.isEmpty(documentos)}" class="filaVacia">
-                            <td colspan="2" style="text-align: center; padding: 90px 20px; color: var(--textoClaro);">
-                                <div style="font-size: 3.5rem; margin-bottom: 16px; opacity: 0.6;">🪪</div>
-                                <p style="margin: 8px 0 6px 0; font-weight: 500; font-size: 1.1rem;">
-                                    No hay tipos de documentos registrados
-                                </p>
-                                <p style="margin: 0; font-size: 0.93rem;">
-                                    Presiona "Nuevo" para agregar el primero.
-                                </p>
+                        <tr th:if="${#lists.isEmpty(documentos)}">
+                            <td colspan="2" style="text-align: center; padding: 40px 20px; color: var(--color-text-muted);">
+                                <div style="font-size: 2.5rem; margin-bottom: 8px; opacity: 0.5;">🪪</div>
+                                <p style="margin: 0; font-weight: 600;">No hay tipos de documentos registrados</p>
                             </td>
                         </tr>
 
                         <tr th:each="d : ${documentos}"
                             th:data-id="${d.idTipoDocumento}"
-                            th:classappend="${tipo_documento.idTipoDocumento == d.idTipoDocumento} ? 'selected' : ''"
+                            th:classappend="${tipo_documento.idTipoDocumento == d.idTipoDocumento} ? 'active' : ''"
                             ondblclick="window.location.href=this.dataset.href"
                             th:data-href="@{/tipo_documentos/editar/{id}(id=${d.idTipoDocumento})}"
                             style="cursor:pointer">
 
                             <td>
-                                <code class="codigoProducto" th:text="${d.idTipoDocumento}">1</code>
+                                <span class="sbadge" th:text="${d.idTipoDocumento}">1</span>
                             </td>
                             <td>
-                                <span class="badge badge-blue" th:text="${d.descripcion}">Descripción</span>
+                                <span style="font-weight: 500;" th:text="${d.descripcion}">Descripción</span>
                             </td>
                         </tr>
-
-
                         </tbody>
                     </table>
                 </div>
-            </div>
 
-            <div class="seccionPanel">
-                <footer class="pista">
-                    Doble clic sobre una fila para cargar y editar.
-                </footer>
-            </div>
-        </section>
+                <p style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 12px; font-style: italic;">
+                    💡 Doble clic sobre una fila para cargar y editar.
+                </p>
+            </section>
+
+        </div>
     </div>
 </th:block>
 
