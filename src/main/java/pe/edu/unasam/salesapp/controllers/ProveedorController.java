@@ -1,10 +1,10 @@
 package pe.edu.unasam.salesapp.controllers;
 
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.Validator;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.edu.unasam.salesapp.entities.Proveedor;
@@ -21,6 +21,11 @@ public class ProveedorController {
 
     @Autowired
     private TipoDocumentoRepository tipoDocumentoRepository;
+
+    // Validator de Spring (LocalValidatorFactoryBean), autoconfigurado por Spring Boot.
+    // Se usa para validar MANUALMENTE, en el momento correcto, en lugar de @Valid.
+    @Autowired
+    private Validator validator;
 
     // Lista + búsqueda
     @GetMapping
@@ -60,13 +65,12 @@ public class ProveedorController {
     // Guardar (nuevo o edición)
     @PostMapping("/guardar")
     public String guardarProveedor(
-            @Valid @ModelAttribute("proveedor") Proveedor proveedor,
+            @ModelAttribute("proveedor") Proveedor proveedor,
             BindingResult result,
             @RequestParam(value = "tipoDocumento.idTipoDocumento", required = false) Integer idTipoDocumento,
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        // Asignar manualmente el tipo de documento cuando Spring aún no lo enlaza
         if (idTipoDocumento != null &&
                 (proveedor.getTipoDocumento() == null ||
                         proveedor.getTipoDocumento().getIdTipoDocumento() == null)) {
@@ -75,6 +79,7 @@ public class ProveedorController {
             td.setIdTipoDocumento(idTipoDocumento);
             proveedor.setTipoDocumento(td);
         }
+        validator.validate(proveedor, result);
 
         // Si existe un error global (@AssertTrue), lo convierte en error del campo numeroDoc
         if (result.hasGlobalErrors()) {
