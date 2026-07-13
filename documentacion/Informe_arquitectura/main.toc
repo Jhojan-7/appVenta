@@ -1,0 +1,51 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {I}DATOS GENERALES DE LA ORGANIZACIÓN}{6}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Nombre de la Organización}{6}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Ubicación y Dirección}{6}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Representante Legal}{6}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Grupos de Interés}{6}{subsection.1.4}%
+\contentsline {subsubsection}{\numberline {1.4.1}Empleador}{6}{subsubsection.1.4.1}%
+\contentsline {subsubsection}{\numberline {1.4.2}Empleados}{6}{subsubsection.1.4.2}%
+\contentsline {subsubsection}{\numberline {1.4.3}Clientes}{6}{subsubsection.1.4.3}%
+\contentsline {subsection}{\numberline {1.5}Giro de Negocio}{7}{subsection.1.5}%
+\contentsline {subsubsection}{\numberline {1.5.1}Venta de Productos Electrónicos}{7}{subsubsection.1.5.1}%
+\contentsline {subsubsection}{\numberline {1.5.2}Atención al Cliente}{7}{subsubsection.1.5.2}%
+\contentsline {subsubsection}{\numberline {1.5.3}Tendencias y Novedades}{7}{subsubsection.1.5.3}%
+\contentsline {section}{\numberline {II}SITUACIÓN PROBLEMÁTICA}{8}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Descripción de la Situación Problemática}{8}{subsection.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.1}Gestión de Proveedores}{8}{subsubsection.2.1.1}%
+\contentsline {subsubsection}{\numberline {2.1.2}Gestión de Productos}{8}{subsubsection.2.1.2}%
+\contentsline {subsubsection}{\numberline {2.1.3}Gestión de Clientes}{8}{subsubsection.2.1.3}%
+\contentsline {subsubsection}{\numberline {2.1.4}Gestión de Colaboradores}{9}{subsubsection.2.1.4}%
+\contentsline {subsubsection}{\numberline {2.1.5}Gestión de Compras}{9}{subsubsection.2.1.5}%
+\contentsline {subsubsection}{\numberline {2.1.6}Gestión de Ventas}{9}{subsubsection.2.1.6}%
+\contentsline {subsubsection}{\numberline {2.1.7}Gestión de Reportes}{10}{subsubsection.2.1.7}%
+\contentsline {section}{\numberline {III}DATOS DEL PROYECTO}{11}{section.3}%
+\contentsline {section}{\numberline {IV}INGENIERÍA DE REQUERIMIENTOS}{12}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Formulación de Preguntas para la Encuesta}{12}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {4.1.1}Procesos de Reportes}{12}{subsubsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.2}Requerimientos Funcionales}{12}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Requerimientos No Funcionales}{12}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Requerimientos Externos}{12}{subsection.4.4}%
+\contentsline {section}{\numberline {V}MODELADO DEL SOFTWARE}{13}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Diagrama de Casos de Uso}{13}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Diagramas de Secuencias}{13}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Diagrama de Componentes}{13}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Diagramas de Despliegue}{13}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Diagrama de Clases}{13}{subsection.5.5}%
+\contentsline {section}{\numberline {VI}DISEÑO DEL SOFTWARE}{14}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Modelo de Base de Datos}{14}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Cuadro de Especificaciones de Interfaces y/o Ventanas de Software}{14}{subsection.6.2}%
+\contentsline {subsubsection}{\numberline {6.2.1}Interfaces de Entrada}{14}{subsubsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.3}Interfaces de Proceso}{14}{subsection.6.3}%
+\contentsline {subsubsection}{\numberline {6.3.1}Interfaces de Salida}{14}{subsubsection.6.3.1}%
+\contentsline {section}{\numberline {VII}implementacion}{15}{section.7}%
+\contentsline {section}{\numberline {VIII}DOCUMENTACIÓN TÉCNICA DEL CÓDIGO FUENTE}{16}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Arquitectura del Software}{16}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Documentación del paquete Config}{16}{subsection.8.2}%
+\contentsline {subsubsection}{\numberline {8.2.1}Clase PasswordConfig}{16}{subsubsection.8.2.1}%
+\contentsline {subsection}{\numberline {8.3}Documentación del paquete Controllers}{16}{subsection.8.3}%
+\contentsline {subsubsection}{\numberline {8.3.1}Clase DashboardController}{16}{subsubsection.8.3.1}%
+\contentsline {subsubsection}{\numberline {8.3.2} Clase UsuarioController}{17}{subsubsection.8.3.2}%
+\contentsline {section}{\numberline {IX}Presentación de Resultados Visuales}{33}{section.9}%
+\contentsline {section}{\numberline {X}Análisis Estadístico}{35}{section.10}%
