@@ -15,8 +15,23 @@ public interface VentaRepository extends JpaRepository<Venta, Integer> {
 
     List<Venta> findByTurnoCaja(TurnoCaja turnoCaja);
 
-    // SOLUCIÓN: Hacemos un JOIN FETCH anidado para cargar la venta, los detalles y el producto asociado
-    @Query("SELECT v FROM Venta v LEFT JOIN FETCH v.detalles d LEFT JOIN FETCH d.producto WHERE v.idVenta = :id")
+    @Query("SELECT v FROM Venta v " +
+            "LEFT JOIN FETCH v.detalles d " +
+            "LEFT JOIN FETCH d.producto " +
+            "LEFT JOIN FETCH v.cliente " +   // ← AGREGAR ESTA LÍNEA
+            "WHERE v.idVenta = :id")
     Optional<Venta> findByIdConDetalles(@Param("id") Integer id);
+
+
+
+    //  Carga las ventas del turno con cliente y detalles (para el historial)
+    @Query("SELECT v FROM Venta v " +
+            "LEFT JOIN FETCH v.cliente c " +
+            "LEFT JOIN FETCH v.detalles d " +
+            "LEFT JOIN FETCH d.producto " +
+            "WHERE v.turnoCaja = :turnoCaja")
+    List<Venta> findByTurnoCajaWithDetails(@Param("turnoCaja") TurnoCaja turnoCaja);
+
+
 
 }

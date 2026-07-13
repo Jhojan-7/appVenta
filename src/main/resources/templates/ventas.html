@@ -20,7 +20,7 @@
             }
 
             .right-panel{
-                width: 400px;
+                width: 450px;
             }
 
             .card-venta {
@@ -56,7 +56,7 @@
 
             /* Estilos del Recibo */
             .ticket-area {
-                width: 340px; height: 610px; font-family: monospace; font-size: 13px;
+                width: 370px; height: 610px; font-family: monospace; font-size: 13px;
                 padding: 10px; border: 1px dashed #cbd5e1; background: #f8fafc;
                 resize: none; box-sizing: border-box; margin-bottom: 10px;
             }
@@ -136,7 +136,7 @@
                 <div class="card-venta">
                     <div class="form-group-vertical">
                         <h3 style="margin-bottom: 15px; color: #1e293b;">
-                            <img th:src="@{/img/factura.png}" style="width:20px; vertical-align:middle; margin-right:5px;"> Datos de la Transacción
+                            <img th:src="@{/img/transaccion.png}" style="width:20px; vertical-align:middle; margin-right:5px;"> Datos de la Transacción
                         </h3>
                     </div>
                     <div class="form-group-vertical">
@@ -232,7 +232,7 @@
                 <tr class="row-historial" th:each="v : ${historialVentas}" th:ondblclick="'cargarReciboAPI(' + ${v.idVenta} + ')'">
                     <td style="font-weight: bold; color: #3b82f6;" th:text="'VEN-' + ${v.idVenta}"></td>
                     <td th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy HH:mm')}"></td>
-                    <td th:text="${v.cliente != null ? (v.cliente.razonSocial != null ? v.cliente.razonSocial : v.cliente.nombres) : 'Cliente Anónimo'}"></td>
+                    <td th:text="${v.cliente != null ? v.cliente.nombreCompleto : 'Cliente Anónimo'}"></td>
                     <td style="font-weight: bold; color: #10b981;" th:text="'S/. ' + ${v.montoTotal}"></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(historialVentas)}">
@@ -476,9 +476,6 @@
 
 
 
-
-
-
         function prepararDetallesAntesDeEnviar(event) {
             if (carrito.length === 0) {
                 event.preventDefault(); alert("La canasta de ítems está vacía."); return;
@@ -558,17 +555,20 @@
                 }
                 if (data.clienteDoc) {
                     document.getElementById("txt-documento-cliente").value = data.clienteDoc;
+                    // Si tenemos ID, lo seteamos
                     if (data.clienteId) {
                         document.getElementById("hid-cliente-id").value = data.clienteId;
-                        // Si tenemos ID, cargamos el nombre
-                        ejecutarBusquedaCliente();
                     }
+                    // 🔥 CORRECCIÓN: Siempre ejecutar la búsqueda para actualizar el nombre
+                    ejecutarBusquedaCliente();
                 }
                 sessionStorage.removeItem('ventaPausada');
             } catch (e) {
                 console.error('Error restaurando venta pausada', e);
             }
         }
+
+
 
         // Verificar si se registró un nuevo cliente
         const nuevoCliente = sessionStorage.getItem('nuevoCliente');
@@ -584,6 +584,21 @@
             }
         }
 
+
+        // ====== FUNCIÓN PARA CARGAR RECIBO DESDE HISTORIAL (DOBLE CLIC) ======
+        async function cargarReciboAPI(idVenta) {
+            try {
+                const response = await fetch(`/ventas/api/recibo/${idVenta}`);
+                if (!response.ok) {
+                    throw new Error('No se pudo obtener el recibo');
+                }
+                const data = await response.json();
+                document.getElementById('txt-recibo').value = data.texto;
+            } catch (error) {
+                console.error('Error al cargar recibo:', error);
+                alert('Error al cargar el recibo. Ver consola.');
+            }
+        }
 
 
     </script>
