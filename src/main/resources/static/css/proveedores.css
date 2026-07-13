@@ -6,7 +6,7 @@
     background: #fff;
     border-radius: 12px;
     padding: 24px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
     margin-bottom: 24px;
 }
 
@@ -14,15 +14,6 @@
     color: #2b3a4a;
     font-weight: 700;
     margin-bottom: 18px;
-}
-
-.prov-table thead {
-    background-color: #2563c7;
-    color: #fff;
-}
-
-.prov-table tbody tr:hover {
-    background-color: #f5f8ff;
 }
 
 .prov-btn-primary {
@@ -40,14 +31,68 @@
     max-width: 360px;
 }
 
+.prov-table-wrapper {
+    max-height: 450px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+}
+
+.prov-table {
+    margin-bottom: 0;
+    width: 100%;
+}
+
+.prov-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: #2563c7;
+    color: #fff;
+    z-index: 10;
+    white-space: nowrap;
+}
+
+.prov-table tbody tr:hover {
+    background-color: #f5f8ff;
+}
+
+.prov-table td,
+.prov-table th {
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+
+.prov-table-wrapper::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.prov-table-wrapper::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.prov-table-wrapper::-webkit-scrollbar-thumb {
+    background: #b8b8b8;
+    border-radius: 10px;
+}
+
+.prov-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #8f8f8f;
+}
+
 @media (max-width: 768px) {
+
     .prov-form-row {
         flex-direction: column;
     }
-    .prov-table-wrapper {
-        overflow-x: auto;
-    }
+
     .prov-search-form {
         max-width: 100%;
+    }
+
+    .prov-table-wrapper {
+        max-height: 350px;
     }
 }

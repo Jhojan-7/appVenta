@@ -4,19 +4,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const descInput = document.getElementById("nombre");
     const btnNuevo = document.getElementById("btnNuevo");
     const btnCancelar = document.getElementById("btnCancelar");
+    const btnGuardar = document.getElementById("btnGuardar");
     const buscarInput = document.getElementById("buscarComprobante");
+    const btnBuscar = document.getElementById("btnBuscarComprobante");
     const tabla = document.getElementById("tablaDatos");
+
+    const actualizarTextoBoton = () => {
+        btnGuardar.textContent = idInput.value
+            ? "Actualizar comprobante"
+            : "Registrar comprobante";
+    };
 
     const resetearFormulario = () => {
         idInput.value = "";
         descInput.value = "";
+        actualizarTextoBoton();
         descInput.focus();
     };
 
     btnNuevo.addEventListener("click", resetearFormulario);
     btnCancelar.addEventListener("click", resetearFormulario);
 
-    // Enviar datos vía AJAX REST interno
     form.addEventListener("submit", (e) => {
         e.preventDefault();
 
@@ -50,7 +58,6 @@ document.addEventListener("DOMContentLoaded", () => {
             });
     });
 
-    // Acción Asíncrona de Doble click sobre filas
     tabla.querySelector("tbody").addEventListener("dblclick", (e) => {
         const filaSeleccionada = e.target.closest("tr");
         if (!filaSeleccionada) return;
@@ -65,19 +72,25 @@ document.addEventListener("DOMContentLoaded", () => {
             .then(data => {
                 idInput.value = data.idTipoComprobante;
                 descInput.value = data.nombre;
+                actualizarTextoBoton();
                 descInput.focus();
             })
             .catch(err => console.error("No se pudo cargar la entidad:", err));
     });
 
-    // Filtro reactivo frontal (Buscador instantáneo)
-    buscarInput.addEventListener("input", (e) => {
-        const busqueda = e.target.value.toLowerCase();
+    const filtrarTabla = () => {
+        const busqueda = buscarInput.value.toLowerCase();
         const filas = tabla.querySelectorAll("tbody tr");
 
         filas.forEach(f => {
             const textoColumna = f.children[1].textContent.toLowerCase();
             f.style.display = textoColumna.includes(busqueda) ? "" : "none";
         });
-    });
+    };
+
+    buscarInput.addEventListener("input", filtrarTabla);
+
+    if (btnBuscar) {
+        btnBuscar.addEventListener("click", filtrarTabla);
+    }
 });

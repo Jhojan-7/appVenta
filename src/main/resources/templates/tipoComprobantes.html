@@ -1,95 +1,112 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Tipo de Comprobante</title>
-</head>
-<body>
+    <!DOCTYPE html>
+    <html xmlns:th="http://www.thymeleaf.org" lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Tipo de Comprobante</title>
+    </head>
+    <body>
 
-<div th:replace="~{plantillaDueno :: layout('Tipo de Comprobante', 'tipoComprobante', ~{::link}, ~{::section}, ~{::script})}">
+    <div th:replace="~{plantillaDueno :: layout('Tipo de Comprobante', 'tipoComprobante', ~{::link}, ~{::section}, ~{::script})}">
 
-    <link rel="stylesheet" th:href="@{/css/tipoComprobantes.css}">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" th:href="@{/css/tipoComprobantes.css}">
 
-    <section>
-        <div class="dashboard-wrapper">
+        <section>
 
-            <div class="header-panel">
-                <div class="brand-icon">📄</div>
-                <div class="brand-text">
-                    <h2>Tipo de Comprobante</h2>
-                    <p>Define los tipos de comprobantes</p>
-                </div>
-            </div>
+            <div class="row g-4">
 
-            <div class="cards-container">
-                <div class="stat-card">
-                    <span class="card-icon-bg">⭐</span>
-                    <div>
-                        <strong style="display:block; font-size:18px;" th:text="${totalTipos}">0</strong>
-                        <span style="font-size:12px; color:#64748b;">Total niveles</span>
+                <div class="col-lg-5">
+                    <div class="prov-card h-100">
+                        <h3 class="prov-title">Gestión de Tipos de Comprobante</h3>
+
+                        <form id="formComprobante" class="row g-3 prov-form-row">
+
+                            <input type="hidden" id="idTipoComprobante">
+
+                            <div class="col-12">
+                                <label for="nombre" class="form-label">Descripción</label>
+                                <input type="text"
+                                       id="nombre"
+                                       class="form-control"
+                                       placeholder="Ej: Boleta"
+                                       required>
+                            </div>
+
+                            <div class="col-12 d-flex flex-wrap gap-2 mt-3">
+                                <button type="submit" id="btnGuardar" class="btn prov-btn-primary text-white">
+                                    Registrar comprobante
+                                </button>
+                                <button type="button" id="btnNuevo" class="btn btn-outline-secondary">
+                                    Nuevo / Limpiar
+                                </button>
+                                <button type="button" id="btnCancelar" class="btn btn-outline-secondary">
+                                    Cancelar
+                                </button>
+                            </div>
+
+                        </form>
+
                     </div>
                 </div>
-                <div class="stat-card">
-                    <span class="card-icon-bg">📦</span>
-                    <div>
-                        <strong style="display:block; font-size:18px;" th:text="${totalVentas}">0</strong>
-                        <span style="font-size:12px; color:#64748b;">Con productos</span>
-                    </div>
-                </div>
-            </div>
 
-            <div class="main-content-card">
-                <div class="card-body">
-                    <div class="section-label">DATOS DEL REGISTRO</div>
+                <div class="col-lg-7">
+                    <div class="prov-card h-100">
 
-                    <form id="formComprobante">
-                        <input type="hidden" id="idTipoComprobante">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 
-                        <div class="form-group">
-                            <label for="nombre">Descripción</label>
-                            <input type="text" id="nombre" class="form-control" placeholder="Ej: Boleta" required>
+                            <h5 class="prov-title m-0">
+                                Lista de comprobantes
+                            </h5>
+
+                            <div class="d-flex align-items-center gap-2 prov-search-form">
+                                <input type="text"
+                                       id="buscarComprobante"
+                                       class="form-control"
+                                       placeholder="Buscar comprobantes...">
+                                <button type="button" id="btnBuscarComprobante" class="btn prov-btn-primary text-white">
+                                    Buscar
+                                </button>
+                                <span class="prov-count-text" th:text="${totalTipos} + ' registro(s)'">0 registro(s)</span>
+                            </div>
+
                         </div>
 
-                        <div class="actions-row">
-                            <button type="button" id="btnNuevo" class="btn btn-blue">Nuevo</button>
-                            <button type="submit" id="btnGuardar" class="btn btn-green">Guardar</button>
-                            <button type="button" id="btnCancelar" class="btn btn-cancel">Cancelar</button>
+                        <div class="prov-table-wrapper">
+
+                            <table class="table table-hover align-middle prov-table" id="tablaDatos">
+                                <thead>
+                                <tr>
+                                    <th style="width: 8%">#</th>
+                                    <th style="width: 62%">Descripción</th>
+                                    <th style="width: 30%">Productos</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="tc, item : ${comprobantes}" th:data-id="${tc.idTipoComprobante}">
+                                    <td th:text="${item.count}">1</td>
+                                    <td th:text="${tc.nombre}">Boleta</td>
+                                    <td th:text="${tc.cantidadVentas}">0</td>
+                                </tr>
+                                </tbody>
+                            </table>
+
                         </div>
-                    </form>
 
-                    <div class="search-flex">
-                        <input type="text" id="buscarComprobante" class="search-bar" placeholder="Buscar comprobantes...">
-                        <span style="font-size: 13px; color: #64748b;" th:text="${totalTipos} + ' registro(s)'">0 registro(s)</span>
+                        <div class="prov-tip-footer">
+                            Doble clic sobre una fila para cargar y editar.
+                        </div>
+
                     </div>
-
-                    <table class="custom-table" id="tablaDatos">
-                        <thead>
-                        <tr>
-                            <th style="width: 8%">#</th>
-                            <th style="width: 62%">Descripción</th>
-                            <th style="width: 30%">Productos</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="tc, item : ${comprobantes}" th:data-id="${tc.idTipoComprobante}">
-                            <td th:text="${item.count}">1</td>
-                            <td th:text="${tc.nombre}">Boleta</td>
-                            <td th:text="${tc.cantidadVentas}">0</td>
-                        </tr>
-                        </tbody>
-                    </table>
                 </div>
 
-                <div class="tip-footer">
-                    Doble clic sobre una fila para cargar y editar.
-                </div>
             </div>
-        </div>
-    </section>
 
-    <script th:src="@{/js/tipoComprobantes.js}"></script>
+        </section>
 
-</div>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script th:src="@{/js/tipoComprobantes.js}"></script>
 
-</body>
-</html>
+    </div>
+
+    </body>
+    </html>
