@@ -1,0 +1,350 @@
+\subsection{Documentación de las Vistas (Templates)}
+
+El paquete templates (ubicado en src/main/resources/templates) constituye la capa "Vista" (V) en la
+arquitectura MVC del proyecto. Contiene todos los archivos con extensión .html que estructuran la interfaz gráfica de
+usuario (GUI). Se utiliza Thymeleaf como motor de plantillas del lado del servidor, lo que permite inyectar datos
+dinámicos provenientes de los Controladores directamente en las etiquetas HTML utilizando el prefijo th:.
+
+\subsubsection{Archivo ventas.html}
+
+\begin{itemize}
+    \item \textbf{Nombre del archivo:} ventas.html
+    \item \textbf{Ubicación:} \texttt{src/main/resources/templates/ventas.html}
+    \item \textbf{Responsabilidad:} Actuar como el Módulo de Ventas o interfaz principal del Punto de Venta (POS) del sistema. Su objetivo principal es permitir la búsqueda asíncrona de productos, gestionar una canasta dinámica de ítems, procesar los datos de facturación de clientes y calcular los subtotales, impuestos y vueltos en tiempo real.
+    \item \textbf{Uso de Thymeleaf:}
+    \begin{itemize}
+        \item \textit{Herencia de plantillas:} Emplea la sintaxis \texttt{th:replace="$\sim$\{plantillaDueno :: layout(...)\}"} para reutilizar la estructura base del sistema e inyectar fragmentos específicos de CSS, contenido y scripts a través de etiquetas \texttt{th:block th:fragment}.
+        \item \textit{Renderizado dinámico:} Utiliza bucles \texttt{th:each} para iterar y poblar las listas desplegables de tipos de comprobante (\texttt{\$\{tiposComprobante\}}), métodos de pago (\texttt{\$\{metodosPago\}}) e historial de transacciones del turno (\texttt{\$\{historialVentas\}}).
+        \item \textit{Evaluación condicional:} Emplea directivas \texttt{th:if} para mostrar u ocultar dinámicamente notificaciones de éxito (\texttt{\$\{mensajeExito\}}), errores (\texttt{\$\{mensajeError\}}) o campos adicionales como el vuelto a entregar al cliente.
+    \end{itemize}
+    \item \textbf{Componentes visuales clave:}
+    \begin{itemize}
+        \item \textit{Buscador de Productos (Panel Izquierdo):} Una caja de texto con autocompletado asíncrono que despliega resultados flotantes ordenados con información sobre stock y precio.
+        \item \textit{Canasta de Ítems (Tabla Dinámica):} Un contenedor responsivo que lista los códigos, descripciones, cantidades modificables y subtotales por artículo agregados al carrito.
+        \item \textit{Datos de Transacción (Panel Central):} Formularios interactivos para elegir comprobantes, buscar clientes mediante DNI/RUC con opción de pausa e inyectar el método de pago.
+        \item \textit{Resumen Económico (Dark Card):} Módulo de alto contraste encargado de calcular los totales del negocio y capturar el monto de pago en efectivo.
+        \item \textit{Visor de Comprobante (Panel Derecho):} Un área de texto plano con tipografía monoespaciada para previsualizar el ticket térmico final y botones de impresión física.
+    \end{itemize}
+\end{itemize}
+
+\begin{lstlisting}[style=javaStyle]
+<!-- Formulario Principal del Modulo de Ventas -->
+<form id="form-venta-monolitica" th:action="@{/ventas/registrar}" th:object="${venta}" method="POST">
+    <input type="hidden" id="hid-cliente-id" /> 
+    <div id="contenedor-detalles-ocultos"></div>
+
+    <div class="ventas-container">
+        <!-- Panel Izquierdo: Catalogo y Carrito -->
+        <div class="left-panel">
+            <div class="card-venta">
+                <h3>Busqueda de Productos</h3>
+                <input type="text" id="txt-buscar-producto" class="form-control" placeholder="Ingrese palabras clave..." onkeyup="asincronizarBuscadorProductos(this.value)">
+                <div class="search-results" id="productos-results"></div>
+            </div>
+
+            <div class="card-venta">
+                <h3>Canasta de Items</h3>
+                <table class="table-ventas" id="tabla-carrito">
+                    <thead>
+                        <tr>
+                            <th>Codigo</th>
+                            <th>Descripcion</th>
+                            <th>Precio</th>
+                            <th>Cantidad</th>
+                            <th>Total</th>
+                            <th>Quitar</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Panel Central: Reglas de Pago y Totales -->
+        <div class="center-panel">
+            <div class="card-venta">
+                <h3>Datos de la Transaccion</h3>
+                <select name="tipoComprobante.idTipoComprobante" id="sel-tipo-comprobante" class="form-control" onchange="evaluarTipoComprobante()">
+                    <option th:each="tc : ${tiposComprobante}" th:value="${tc.idTipoComprobante}" th:data-nombre="${tc.nombre}" th:text="${tc.nombre}"></option>
+                </select>
+                
+                <input type="text" id="txt-documento-cliente" class="form-control" value="00000000">
+                <button type="button" id="btn-buscar-cliente" onclick="ejecutarBusquedaCliente()"></button>
+                <button type="button" id="btn-registrar-cliente" onclick="pausarVenta()"> Registrar</button>
+                <small id="lbl-nombre-cliente">Cliente Generico (Anonimo)</small>
+            </div>
+
+            <div class="card-venta" style="background: #1e293b; color: white;">
+                <h3>Resumen Economico</h3>
+                <span id="lbl-subtotal">S/. 0.00</span><input type="hidden" name="subTotal" id="hid-subtotal" />
+                <span id="lbl-igv">S/. 0.00</span><input type="hidden" name="igvTotal" id="hid-igv" />
+                <span id="lbl-total">S/. 0.00</span><input type="hidden" name="montoTotal" id="hid-total" />
+                
+                <input type="number" step="0.01" name="montoRecibido" id="num-monto-recibido" oninput="calcularVueltoTiempoReal()" required>
+                <span id="lbl-vuelto">S/. 0.00</span><input type="hidden" name="vuelto" id="hid-vuelto" />
+                
+                <button type="submit" class="btn-submit" onclick="prepararDetallesAntesDeEnviar(event)">PROCESAR Y EMITIR VENTA</button>
+            </div>
+        </div>
+    </div>
+</form>
+\end{lstlisting}
+
+
+\subsubsection{Lógica del Lado del Cliente (JavaScript)}
+La lógica del cliente maneja la manipulación del DOM y los cálculos del impuesto. Para la obtención del subtotal neto y el Impuesto General a las Ventas ($I.G.V.$ del $18\%$) a partir del monto total de la canasta, se aplican las siguientes ecuaciones matemáticas:
+
+
+$$\text{Subtotal} = \frac{\text{Monto Total}}{1 + 0.18} = \frac{\text{Monto Total}}{1.18}$$
+
+$$\text{I.G.V.} = \text{Monto Total} - \text{Subtotal}$$
+
+El vuelto se determina en tiempo real mediante la diferencia lineal del dinero provisto por el comprador:
+
+$$\text{Vuelto} = \text{Monto Recibido} - \text{Monto Total}$$
+
+\begin{lstlisting}[style=javaStyle]
+    let carrito = [];
+
+async function asincronizarBuscadorProductos(term) {
+    const lista = document.getElementById("productos-results");
+    if (term.trim().length < 2) { lista.style.display = "none"; return; }
+    try {
+        const response = await fetch(`/ventas/api/productos/buscar?term=${encodeURIComponent(term)}`);
+        const productos = await response.json();
+        lista.innerHTML = "";
+        if (productos.length === 0) {
+            lista.innerHTML = "<div style='padding:10px;'>Sin resultados...</div>";
+            lista.style.display = "block"; return;
+        }
+        productos.forEach(p => {
+            const div = document.createElement("div");
+            div.className = "result-item";
+            div.innerHTML = `<strong>${p.nombreProducto}</strong> - S/. ${p.precioVenta.toFixed(2)}`;
+            div.onclick = () => { insertarAlCarrito(p); lista.style.display = "none"; };
+            lista.appendChild(div);
+        });
+        lista.style.display = "block";
+    } catch (err) { console.error(err); }
+}
+
+function repintarTablaCarrito() {
+    const tbody = document.querySelector("#tabla-carrito tbody");
+    tbody.innerHTML = ""; let total = 0;
+    
+    carrito.forEach((item, idx) => {
+        const sub = item.precio * item.cantidad; total += sub;
+    });
+    
+    const subtotalBase = total / 1.18; 
+    const igv = total - subtotalBase;
+    
+    document.getElementById("lbl-subtotal").innerText = `S/. ${subtotalBase.toFixed(2)}`;
+    document.getElementById("hid-subtotal").value = subtotalBase.toFixed(2);
+    document.getElementById("lbl-igv").innerText = `S/. ${igv.toFixed(2)}`;
+    document.getElementById("hid-igv").value = igv.toFixed(2);
+    document.getElementById("lbl-total").innerText = `S/. ${total.toFixed(2)}`;
+    document.getElementById("hid-total").value = total.toFixed(2);
+    calcularVueltoTiempoReal();
+}
+
+function calcularVueltoTiempoReal() {
+    const total = parseFloat(document.getElementById("hid-total").value) || 0;
+    const recibido = parseFloat(document.getElementById("num-monto-recibido").value) || 0;
+    const vuelto = recibido - total;
+    const lbl = document.getElementById("lbl-vuelto");
+    const hidVuelto = document.getElementById("hid-vuelto");
+
+    if (vuelto < 0) { 
+        lbl.innerText = "Recibido Insuficiente"; 
+        lbl.style.color = "#ef4444"; 
+        hidVuelto.value = "0.00"; 
+    } else { 
+        lbl.innerText = `S/. ${vuelto.toFixed(2)}`; 
+        lbl.style.color = "#f59e0b"; 
+        hidVuelto.value = vuelto.toFixed(2); 
+    }
+}
+
+function pausarVenta() {
+    const data = {
+        carrito: carrito,
+        tipoComprobante: document.getElementById("sel-tipo-comprobante").value,
+        clienteDoc: document.getElementById("txt-documento-cliente").value
+    };
+    sessionStorage.setItem('ventaPausada', JSON.stringify(data));
+    window.location.href = '/clientes';
+}
+\end{lstlisting}
+
+
+\subsubsection{Archivo controlCaja.html}
+
+\begin{itemize}
+    \item \textbf{Nombre del archivo:} controlCaja.html
+    \item \textbf{Ubicación:} \texttt{src/main/resources/templates/controlCaja.html}
+    \item \textbf{Responsabilidad:} Proveer la interfaz para la Gestión de Turnos y Arqueo de Caja del establecimiento. Garantiza el control estricto sobre el dinero físico en las cajas registradoras, manejando las dos fases mutuamente excluyentes del ciclo de vida de la caja: la apertura formal del software con un monto base y el arqueo obligatorio manual antes del cierre.
+    \item \textbf{Uso de Thymeleaf:}
+    \begin{itemize}
+        \item \textit{Controlador de estado (\texttt{cajaBloqueada}):} Condiciona toda la vista. Si es verdadero (\texttt{th:if="\$\{cajaBloqueada\}"}), restringe las acciones del sistema desplegando únicamente el panel de apertura. Si es falso, expone el formulario de auditoría de cierre.
+        \item \textit{Formateo temporal avanzado:} Emplea la utilidad \texttt{\#temporals.format} para estandarizar visualmente la fecha y hora de la apertura del turno (\texttt{turnoActivo.fechaApertura}) bajo el patrón tradicional \texttt{dd/MM/yyyy HH:mm}.
+    \end{itemize}
+    \item \textbf{Componentes visuales clave:}
+    \begin{itemize}
+        \item \textit{Tarjeta de Apertura:} Formulario simplificado para la selección de cajas físicas registradas \texttt{\$\{listaCajas\}} y la inyección del saldo inicial de apertura.
+        \item \textit{Resumen en Vivo del Turno:} Bloque de lectura informativa que consolida la metadata de la sesión del cajero y los ingresos calculados automáticamente por el sistema (\texttt{montoFinalSistema}).
+        \item \textit{Formulario de Arqueo:} Entrada numérica crítica destinada al conteo manual del efectivo en gaveta y un campo dinámico para el cálculo visual de desviaciones financieras.
+    \end{itemize}
+\end{itemize}
+
+
+\begin{lstlisting}[style=javaStyle]
+    <section id="view-gestion-caja" class="content-section">
+    <h1>Gestion de Turnos y Arqueo de Caja</h1>
+
+    <div class="grid-layout-2">
+        <!-- Tarjeta de Apertura (Caja Inactiva) -->
+        <div class="card-control" id="box-open-card" th:if="${cajaBloqueada}">
+            <h3>Aperturar Turno de Caja</h3>
+            <form th:action="@{/transacciones/caja/aperturar}" method="POST">
+                <label>Seleccionar Caja Fisica</label>
+                <select name="idCaja" class="form-control" required>
+                    <option th:each="caja : ${listaCajas}" th:value="${caja.idCaja}" th:text="${caja.nombre + ' - N ' + caja.numero}"></option>
+                </select>
+                <label>Monto Inicial de Apertura (Base) S/.</label>
+                <input type="number" name="montoInicial" class="form-control" value="100.00" step="0.01" required>
+                <button type="submit" class="btn btn-success">Aperturar Caja</button>
+            </form>
+        </div>
+
+        <!-- Tarjeta de Cierre y Arqueo (Caja Activa) -->
+        <div class="card-control" id="box-close-card" th:if="${!cajaBloqueada && turnoActivo != null}">
+            <h3>Cierre de Caja y Arqueo de Ley</h3>
+            <div class="session-info-live">
+                <p><strong>Caja Fisica:</strong> <span th:text="${turnoActivo?.caja?.nombre}">Caja Principal</span></p>
+                <p><strong>Monto Inicial (Base):</strong> <span th:text="'S/. ' + ${turnoActivo?.montoInicial}">S/. 100.00</span></p>
+                <p><strong>Ventas Acumuladas en Sistema:</strong> <span th:text="'S/. ' + ${turnoActivo?.montoFinalSistema}" style="color:#3b82f6;">S/. 0.00</span></p>
+            </div>
+
+            <form th:action="@{/transacciones/caja/cerrar}" method="POST">
+                <label style="color:#ef4444;">Monto Fisico Real Encontrado (Efectivo en gaveta) S/.</label>
+                <input type="number" id="cierre-monto-fisico" name="montoFisico" class="form-control" step="0.01" required th:oninput="'calculateArqueoDifference(' + ${turnoActivo.montoFinalSistema} + ')'">
+                
+                <label>Diferencia de Arqueo (Descuadre)</label>
+                <input type="text" id="cierre-diferencia" class="form-control" value="S/. 0.00" readonly>
+                
+                <button type="submit" class="btn btn-danger">Procesar Arqueo y Cerrar Caja</button>
+            </form>
+        </div>
+    </div>
+</section>
+\end{lstlisting}
+
+\subsubsection{Lógica del Lado del Cliente (JavaScript)}
+El script de la vista intercepta el conteo monetario directo para contrastarlo contra el saldo teórico del backend. La diferencia aritmética de descuadre ($\Delta_{\text{arqueo}}$) se modela de la siguiente manera:
+
+$$\Delta_{\text{arqueo}} = M_{\text{físico}} - M_{\text{sistema}}$$
+
+Donde $M_{\text{físico}}$ representa el valor introducido manualmente y $M_{\text{sistema}}$ define la suma esperada por transacciones de software.
+
+\begin{lstlisting}[style=javaStyle]
+    function calculateArqueoDifference(montoEsperado) {
+    const fisicoInput = document.getElementById('cierre-monto-fisico');
+    const diferenciaInput = document.getElementById('cierre-diferencia');
+
+    if (!fisicoInput || !diferenciaInput) return;
+
+    const fisico = parseFloat(fisicoInput.value) || 0;
+    const diferencia = fisico - parseFloat(montoEsperado);
+
+    diferenciaInput.value = "S/. " + diferencia.toFixed(2);
+
+    if (diferencia < 0) {
+        diferenciaInput.style.color = '#dc2626'; // Faltante (Rojo)
+    } else if (diferencia > 0) {
+        diferenciaInput.style.color = '#f59e0b'; // Sobrante (Ambar)
+    } else {
+        diferenciaInput.style.color = '#10b981'; // Exacto (Verde)
+    }
+}
+\end{lstlisting}
+
+
+
+\subsubsection{Archivo movimientos.html}
+
+\begin{itemize}
+    \item \textbf{Nombre del archivo:} movimientos.html
+    \item \textbf{Ubicación:} \texttt{src/main/resources/templates/movimientos.html}
+    \item \textbf{Responsabilidad:} Servir como el registro y panel de auditoría de los Movimientos de Caja Extraordinarios del negocio. Este módulo procesa las transacciones atípicas que alteran el fondo de efectivo diario sin pasar por una venta directa (ej. inyecciones externas de capital o retiros administrativos).
+    \item \textbf{Uso de Thymeleaf:}
+    \begin{itemize}
+        \item \textit{Enlace bidireccional de objetos (\texttt{th:object}):} Acopla el formulario de registro directamente al bean \texttt{\$\{nuevoMovimiento\}} definido en el controlador de Spring, reduciendo la fricción en la transferencia de datos.
+        \item \textit{Clases CSS Dinámicas Condicionales:} Emplea la directiva avanzada \texttt{th:styleappend} para evaluar textualmente el valor de la propiedad \texttt{\$\{mov.tipoMovimiento\}} en tiempo de ejecución, conmutando el color de los badges de auditoría automáticamente.
+    \end{itemize}
+    \item \textbf{Componentes visuales clave:}
+    \begin{itemize}
+        \item \textit{Formulario de Registro:} Módulo vertical compuesto por inputs validados para definir la naturaleza del flujo (Ingreso/Egreso), la cuantía monetaria exacta y un área de texto para la justificación.
+        \item \textit{Tabla de Auditoría de Sesión:} Historial horizontal responsivo que lista cronológicamente cada flujo inyectado o extraído durante el turno.
+    \end{itemize}
+\end{itemize}
+
+\begin{lstlisting}[style=javaStyle]
+    <div class="main-content" style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
+    <!-- Formulario de Persistencia (Flujos Extraordinarios) -->
+    <div class="card-movimiento">
+        <h3>Registrar Flujo Extraordinario</h3>
+        <form th:action="@{/transacciones/movimientos/guardar}" th:object="${nuevoMovimiento}" method="POST">
+            <div class="form-group">
+                <label>Tipo de Movimiento</label>
+                <select class="form-control" th:field="*{tipoMovimiento}" required>
+                    <option value="INGRESO"> INGRESO (Inyeccion de caja)</option>
+                    <option value="EGRESO"> EGRESO (Retiro administrativo)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Monto Extraordinario (S/.)</label>
+                <input type="number" class="form-control" th:field="*{monto}" step="0.01" min="0.10" required placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label>Motivo / Descripcion</label>
+                <textarea class="form-control" th:field="*{motivoDescripcion}" rows="3" required placeholder="Ej: Pago urgente..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="background-color: #3b82f6; color: white; width: 100%;"> Guardar en Base de Datos</button>
+        </form>
+    </div>
+
+    <!-- Tabla Histororial de Auditoria de la Sesion -->
+    <div class="card-movimiento">
+        <h3>Historial de Movimientos de la Sesion</h3>
+        <div class="table-responsive">
+            <table class="table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="color: #64748b; border-bottom: 2px solid #e2e8f0;">
+                        <th>Fecha/Hora</th>
+                        <th>Tipo</th>
+                        <th>Monto</th>
+                        <th>Motivo / Descripcion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(listaMovimientos)}">
+                        <td colspan="4" style="text-align: center; color: #94a3b8;">No se han registrado flujos extraordinarios en este turno.</td>
+                    </tr>
+                    <tr th:each="mov : ${listaMovimientos}" style="border-bottom: 1px solid #e2e8f0;">
+                        <td th:text="${#temporals.format(mov.fecha, 'dd/MM/yyyy HH:mm')}">00:00</td>
+                        <td>
+                            <span th:text="${mov.tipoMovimiento}"
+                                  th:styleappend="${mov.tipoMovimiento == 'INGRESO' ? 'background-color: #d1fae5; color: #065f46;' : 'background-color: #fee2e2; color: #991b1b;'}"
+                                  style="padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">
+                            </span>
+                        </td>
+                        <td th:text="'S/. ' + ${mov.monto}" style="font-weight: bold;">S/. 0.00</td>
+                        <td th:text="${mov.motivoDescripcion}" style="max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Motivo</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+\end{lstlisting}

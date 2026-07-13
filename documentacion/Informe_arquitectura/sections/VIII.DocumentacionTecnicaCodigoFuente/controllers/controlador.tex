@@ -1,0 +1,372 @@
+
+
+\subsection{Documentación del paquete Controllers}
+
+\subsubsection{Clase DashboardController}
+
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} HomeController
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/controllers/HomeController.java}
+    \item \textbf{Responsabilidad:} Gestionar el punto de entrada principal o "Landing Page" pública de la aplicación. {Se encarga de capturar el tráfico web que llega a la raíz del dominio y dirigirlo hacia la página de bienvenida comercial del sistema.}
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.stereotype.Controller}
+        \item[-] \texttt{org.springframework.web.bind.annotation.GetMapping}
+    \end{itemize}
+    \item \textbf{Métodos principales:}
+    \begin{itemize}
+        \item[-] \texttt{@GetMapping(\{"/", "/inicio"\}) mostrarInicio()}: {Captura las peticiones GET dirigidas tanto a la ruta raíz (/) como a la ruta /inicio, y retorna la vista principal index.html.}
+    \end{itemize}
+    \item \textbf{Flujo MVC:}
+    \begin{enumerate}
+        \item {Un visitante ingresa la URL base del sistema (por ejemplo, localhost:8080/ o localhost:8080/inicio) en su navegador.}
+        \item {El controlador intercepta esta petición GET. Gracias a que la anotación @GetMapping está configurada para escuchar un arreglo de rutas (\{"/", "/inicio"\}), ambas direcciones son procesadas por el mismo método.}
+        \item {El método retorna la cadena de texto "index".}
+        \item {El motor de plantillas (Thymeleaf) busca automáticamente un archivo llamado index.html dentro de la carpeta templates, lo procesa y lo renderiza de cara al usuario.}
+    \end{enumerate}
+    \item \textbf{Observaciones:} {A pesar de su simplicidad, esta clase utiliza una excelente práctica de enrutamiento al mapear múltiples URLs a un solo método, evitando la duplicación de código. Cabe destacar que las rutas manejadas por este controlador están declaradas como exclusiones en el WebMvcConfig, garantizando que cualquier persona pueda ver la página de presentación sin necesidad de iniciar sesión.}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+
+
+\begin{lstlisting}[style=javaStyle]
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+public class HomeController {
+    @GetMapping({"/", "/inicio"})
+    public String mostrarInicio() {
+        return "index";
+    }
+}
+\end{lstlisting}
+
+
+
+
+\subsubsection{Clase UsuarioController}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} UsuarioController
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/controllers/UsuarioController.java}
+    \item \textbf{Responsabilidad:} Gestionar todas las operaciones CRUD (Crear, Leer, Actualizar, Eliminar) relacionadas con los usuarios del sistema. Conecta la interfaz visual de administración de cuentas con la lógica de negocio subyacente para mantener la integridad de la base de datos.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.stereotype.Controller}
+        \item[-] \texttt{org.springframework.beans.factory.annotation.Autowired}
+        \item[-] \texttt{org.springframework.ui.Model}
+        \item[-] \texttt{org.springframework.web.bind.annotation.* (GetMapping, PostMapping, ModelAttribute, RequestParam)}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.Usuario}
+        \item[-] \texttt{pe.edu.unasam.salesapp.services.UsuarioService}
+    \end{itemize}
+    \item \textbf{Métodos principales:}
+    \begin{itemize}
+        \item[-] \texttt{@GetMapping("/usuarios") mostrarGestorUsuarios(Model model)}: \textit{Solicita al servicio la lista de todos los usuarios registrados, la adjunta al modelo bajo el nombre listaUsuarios y retorna la vista registrarUsuario.html.}
+        \item[-] \texttt{@PostMapping("/usuarios/guardar") guardarUsuario(@ModelAttribute Usuario usuario)}: \textit{Intercepta el envío del formulario de registro o edición. Mapea automáticamente los campos del formulario al objeto Usuario, lo persiste en la base de datos y redirige a la ruta principal de usuarios.}
+        \item[-] \texttt{@PostMapping("/usuarios/eliminar") eliminarUsuario(@RequestParam("id\_usuario") Integer id)}: \textit{Recibe el identificador único del usuario a través de un parámetro de petición, instruye al servicio para que elimine el registro y redirige a la vista actualizada.}
+    \end{itemize}
+    \item \textbf{Flujo MVC:}
+    \begin{enumerate}
+        \item \textit{Lectura (GET): Al navegar hacia la ruta /usuarios, el controlador solicita los datos al UsuarioService, inyecta la colección resultante en el objeto Model de Spring, y Thymeleaf utiliza este modelo para renderizar dinámicamente la tabla HTML.}
+        \item \textit{Escritura (POST): Cuando el administrador interactúa con la vista y envía información (ya sea para crear o editar), la petición viaja a /usuarios/guardar. La anotación @ModelAttribute ensambla mágicamente los datos del formulario web directamente en un objeto Java (Usuario). Este se envía al servicio para ser guardado.}
+        \item \textit{Eliminación (POST): Al accionar un botón de borrado, se envía un formulario con el id\_usuario a la ruta /usuarios/eliminar. El controlador captura este ID específico usando @RequestParam y ejecuta el borrado.}
+    \end{enumerate}
+    \item \textbf{Observaciones:} \textit{En los métodos de modificación de datos (guardarUsuario y eliminarUsuario), esta clase implementa correctamente el patrón de diseño web PRG (Post/Redirect/Get). Al finalizar la transacción devolviendo redirect:/usuarios en lugar de retornar una vista directamente, se evita el problema del doble envío de formularios si el usuario presiona "Actualizar" (F5) en su navegador.}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+
+\begin{lstlisting}[style=javaStyle]
+@Controller
+public class UsuarioController {
+
+    @Autowired
+    private UsuarioService usuarioService;
+
+    // ruta para usuarios
+    @GetMapping("/usuarios")
+    public String mostrarGestorUsuarios(Model model) {
+        model.addAttribute("listaUsuarios", usuarioService.listarUsuarios());
+        return "registrarUsuario";
+    }
+
+    // ruta para guardar o actualizar
+    @PostMapping("/usuarios/guardar")
+    public String guardarUsuario(@ModelAttribute Usuario usuario) {
+        usuarioService.guardarUsuario(usuario);
+        return "redirect:/usuarios";
+    }
+
+    // ruta para eliminar
+    @PostMapping("/usuarios/eliminar")
+    public String eliminarUsuario(@RequestParam("id_usuario") Integer id) {
+        usuarioService.eliminarUsuario(id);
+        return "redirect:/usuarios";
+    }
+}
+
+\end{lstlisting}
+
+
+\subsubsection{Clase VentaController}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} VentaController
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/controllers/VentaController.java}
+    \item \textbf{Responsabilidad:} Orquestar el flujo operativo del Punto de Venta (POS). Se encarga de validar la disponibilidad de turnos activos, proveer endpoints asíncronos para búsquedas en tiempo real (autocompletado de productos y validación de clientes), emitir y registrar transacciones comerciales, y estructurar los datos del ticket térmico físico.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.stereotype.Controller}
+        \item[-] \texttt{org.springframework.beans.factory.annotation.Autowired}
+        \item[-] \texttt{org.springframework.ui.Model}
+        \item[-] \texttt{org.springframework.web.bind.annotation.* (GetMapping, PostMapping, RequestParam, PathVariable, ModelAttribute, ResponseBody, RequestMapping)}
+        \item[-] \texttt{org.springframework.http.ResponseEntity}
+        \item[-] \texttt{org.springframework.web.servlet.mvc.support.RedirectAttributes}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.* (Venta, TurnoCaja, Producto, DetalleVenta)}
+        \item[-] \texttt{pe.edu.unasam.salesapp.services.* (VentaService, ProductoService, ClientesService, TipoComprobanteService, MetodoPagoService, TurnoCajaService)}
+        \item[-] \texttt{pe.edu.unasam.salesapp.repository.VentaRepository}
+    \end{itemize}
+    \item \textbf{Métodos principales:}
+    \begin{itemize}
+        \item[-] \texttt{@GetMapping("") mostrarModuloVentas(Model model)}: \textit{Evalúa si existe un turno de caja activo. De ser ausente, redirige al control de caja; en caso contrario, pobla el modelo con los comprobantes, métodos de pago y el historial transaccional del turno para renderizar la vista ventas.html.}
+        \item[-] \texttt{@GetMapping("/api/productos/buscar") buscarProductosAsync(@RequestParam("term") String term)}: \textit{Endpoint REST que retorna de forma asíncrona una lista de productos que coinciden con el código o nombre provisto.}
+        \item[-] \texttt{@GetMapping("/api/clientes/buscar/\{doc\}") buscarClienteAsync(@PathVariable("doc") String doc)}: \textit{Busca un cliente por DNI/RUC y encapsula la entidad en un objeto ResponseEntity, controlando códigos de estado HTTP (200 OK / 404 Not Found).}
+        \item[-] \texttt{@GetMapping("/api/recibo/\{idVenta\}") obtenerRecibo(@PathVariable("idVenta") Integer idVenta)}: \textit{Recupera una venta histórica utilizando una consulta optimizada con JOIN FETCH y expone el flujo textual del comprobante en formato JSON.}
+        \item[-] \texttt{@PostMapping("/registrar") procesarYGuardarVenta(@ModelAttribute("venta") Venta v, RedirectAttributes ra)}: \textit{Recibe e instrumenta la persistencia de la venta. Si la operación tiene éxito, inyecta mediante Flash Attributes el vuelto y el texto plano del ticket antes de redirigir.}
+        \item[-] \texttt{private String generarTextoRecibo(Venta v)}: \textit{Método utilitario privado que procesa los datos del cliente, totales aritméticos (Operación Gravada, I.G.V. del 18\%, Importe Total) y desglose de ítems para componer un string formateado monoespaciadamente.}
+    \end{itemize}
+    \item \textbf{Flujo MVC:}
+    \begin{enumerate}
+        \item \textit{Inicialización del POS (GET): El usuario ingresa a /ventas. El controlador interroga al TurnoCajaService. Si se valida la sesión, se inyectan las colecciones base y el historial al objeto Model para el renderizado asíncrono en Thymeleaf.}
+        \item \textit{Consumo de APIs Internas (AJAX / fetch): Durante la venta, peticiones asíncronas golpean las sub-rutas /api. Las respuestas se marcan con @ResponseBody, convirtiendo colecciones Java directamente a arreglos estructurados JSON.}
+        \item \textit{Persistencia de Venta (POST): Al confirmar la transacción, la petición se envía a /ventas/registrar. El objeto compuesto Venta (mapeado por @ModelAttribute junto con sus colecciones hijas DetalleVenta) se procesa en la capa de servicios.}
+    \end{enumerate}
+    \item \textbf{Observaciones:} \textit{El método de persistencia implementa de forma defensiva una lógica de recarga explícrita (\texttt{findByIdConDetalles}) para neutralizar excepciones de tipo LazyInitializationException al procesar los productos hijos del ticket térmico en diferido. Hace uso estricto de RedirectAttributes para transferir de manera segura estados temporales volátiles (vueltos, recibos) bajo el patrón PRG.}
+\end{itemize}
+
+\noindent\textbf{Código Fuente (VentaController):}
+
+\begin{lstlisting}[style=javaStyle]
+@Controller
+@RequestMapping("/ventas")
+public class VentaController {
+
+    @Autowired private TipoComprobanteService tipoComprobanteService;
+    @Autowired private MetodoPagoService metodoPagoService;
+    @Autowired private ProductoService productoService;
+    @Autowired private ClientesService clientesService;
+    @Autowired private VentaService ventaService;
+    @Autowired private TurnoCajaService turnoCajaService;
+    @Autowired private VentaRepository ventaRepository;
+
+    @GetMapping
+    public String mostrarModuloVentas(Model model) {
+        Optional<TurnoCaja> turnoOpt = turnoCajaService.obtenerTurnoActivo();
+        if (turnoOpt.isEmpty()) {
+            return "redirect:/transacciones/control-caja?error=Debe+aperturar+caja+antes+de+vender";
+        }
+        if (!model.containsAttribute("venta")) {
+            model.addAttribute("venta", new Venta());
+        }
+        TurnoCaja turnoActivo = turnoOpt.get();
+        model.addAttribute("tiposComprobante", tipoComprobanteService.listarTodos());
+        model.addAttribute("metodosPago", metodoPagoService.listarTodos());
+        model.addAttribute("turnoActivo", turnoActivo);
+        model.addAttribute("historialVentas", ventaRepository.findByTurnoCaja(turnoActivo));
+        return "ventas";
+    }
+
+    @GetMapping("/api/productos/buscar")
+    @ResponseBody
+    public List<Producto> buscarProductosAsync(@RequestParam("term") String term) {
+        return productoService.buscarPorNombreOCodigo(term);
+    }
+
+    @GetMapping("/api/clientes/buscar/{doc}")
+    @ResponseBody
+    public ResponseEntity<?> buscarClienteAsync(@PathVariable("doc") String doc) {
+        var lista = clientesService.buscarPorDocumento(doc);
+        if (lista.isEmpty()) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(lista.get(0));
+    }
+
+    @GetMapping("/api/recibo/{idVenta}")
+    @ResponseBody
+    public ResponseEntity<?> obtenerRecibo(@PathVariable("idVenta") Integer idVenta) {
+        Optional<Venta> ventaOpt = ventaRepository.findByIdConDetalles(idVenta);
+        if (ventaOpt.isEmpty()) return ResponseEntity.notFound().build();
+        String recibo = generarTextoRecibo(ventaOpt.get());
+        return ResponseEntity.ok(Map.of("texto", recibo));
+    }
+
+    @PostMapping("/registrar")
+    public String procesarYGuardarVenta(@ModelAttribute("venta") Venta venta, RedirectAttributes redirectAttributes) {
+        try {
+            if (venta.getCliente() != null && venta.getCliente().getIdCliente() == null) {
+                venta.setCliente(null);
+            }
+            Venta guardada = ventaService.registrarVenta(venta);
+            Venta ventaConDetalles = ventaRepository.findByIdConDetalles(guardada.getIdVenta())
+                    .orElseThrow(() -> new RuntimeException("No se pudo cargar la venta recien creada"));
+
+            String textoRecibo = generarTextoRecibo(ventaConDetalles);
+            redirectAttributes.addFlashAttribute("mensajeExito", "Venta procesada con exito! ID: " + guardada.getIdVenta());
+            redirectAttributes.addFlashAttribute("vueltoAEntregar", guardada.getVuelto());
+            redirectAttributes.addFlashAttribute("reciboGenerado", textoRecibo);
+            return "redirect:/ventas";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "Error al procesar: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("venta", venta);
+            return "redirect:/ventas";
+        }
+    }
+
+    private String generarTextoRecibo(Venta v) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("========================================\n");
+        sb.append("          TICKET DE VENTA #").append(v.getIdVenta()).append("\n");
+        sb.append("========================================\n");
+        sb.append("Fecha: ").append(v.getFecha()).append("\n");
+        if (v.getCliente() != null) {
+            String nombre = v.getCliente().getRazonSocial() != null ? v.getCliente().getRazonSocial() : v.getCliente().getNombres() + " " + v.getCliente().getApellidoPaterno();
+            sb.append("Cliente: ").append(nombre).append("\n");
+            sb.append("Doc: ").append(v.getCliente().getNumeroDoc()).append("\n");
+        }
+        sb.append("----------------------------------------\n");
+        sb.append(String.format("%-25s %-5s %s\n", "Producto", "Cant", "SubT"));
+        sb.append("----------------------------------------\n");
+        for (DetalleVenta d : v.getDetalles()) {
+            String prodNombre = d.getProducto() != null ? d.getProducto().getNombreProducto() : "Producto sin nombre";
+            if (prodNombre.length() > 22) prodNombre = prodNombre.substring(0, 22) + "...";
+            sb.append(String.format("%-25s %-5d S/.%.2f\n", prodNombre, d.getCantidad(), d.getSubtotal()));
+        }
+        sb.append("----------------------------------------\n");
+        sb.append(String.format("%-31s S/.%.2f\n", "OP. GRAVADA:", v.getSubTotal()));
+        sb.append(String.format("%-31s S/.%.2f\n", "I.G.V. (18%):", v.getIgvTotal()));
+        sb.append(String.format("%-31s S/.%.2f\n", "TOTAL A PAGAR:", v.getMontoTotal()));
+        sb.append("========================================\n");
+        sb.append(String.format("%-31s S/.%.2f\n", "PAGO RECIBIDO:", v.getMontoRecibido()));
+        sb.append(String.format("%-31s S/.%.2f\n", "VUELTO:", v.getVuelto()));
+        sb.append("========================================\n");
+        sb.append("        Gracias por su compra!         \n");
+        return sb.toString();
+    }
+}
+\end{lstlisting}
+
+
+\subsubsection{Clase CajaController}
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} CajaController
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/controllers/CajaController.java}
+    \item \textbf{Responsabilidad:} Administrar la contabilidad de la caja chica y el ciclo de vida de las jornadas de trabajo (turnos). Su rol abarca el gobierno del estado de apertura de cajas físicas, el procesamiento de las auditorías de arqueo al cierre y el registro minucioso de ingresos y egresos extraordinarios que impactan el saldo final.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.stereotype.Controller}
+        \item[-] \texttt{org.springframework.beans.factory.annotation.Autowired}
+        \item[-] \texttt{org.springframework.ui.Model}
+        \item[-] \texttt{org.springframework.web.bind.annotation.* (GetMapping, PostMapping, RequestParam, ModelAttribute, RequestMapping)}
+        \item[-] \texttt{java.math.BigDecimal}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.* (TurnoCaja, MovimientoCaja, Venta)}
+        \item[-] \texttt{pe.edu.unasam.salesapp.services.* (TurnoCajaService, CajaService, MovimientoCajaService, TipoComprobanteService, MetodoPagoService)}
+    \end{itemize}
+    \item \textbf{Métodos principales:}
+    \begin{itemize}
+        \item[-] \texttt{@GetMapping("/ventas") mostrarPanelVentas(Model model)}: \textit{Punto de control secundario de ventas. Si determina la no existencia de un turno operativo, interrumpe el flujo y fuerza una redirección hacia el gestor de turnos bajo un parámetro de error.}
+        \item[-] \texttt{@GetMapping("/movimientos") mostrarMovimientosCaja(Model model)}: \textit{Extrae el turno de caja vigente para adjuntar al modelo su historial exhaustivo de movimientos atípicos. Si el usuario intenta acceder sin abrir caja, es devuelto a la terminal de control.}
+        \item[-] \texttt{@GetMapping("/control-caja") mostrarControlCaja(@RequestParam(value="error", ...), Model model)}: \textit{Actúa como el panel de control de turnos. Si hay un turno activo setea \texttt{cajaBloqueada} en falso; de lo contrario, la bloquea e inyecta la lista de cajas físicas disponibles para su habilitación.}
+        \item[-] \texttt{@PostMapping("/caja/aperturar") abrirCaja(@RequestParam("idCaja") Integer id, @RequestParam("montoInicial") BigDecimal monto)}: \textit{Recibe los parámetros del formulario web y delega al servicio el inicio del turno físico con el saldo base parametrizado como un tipo numérico preciso (BigDecimal).}
+        \item[-] \texttt{@PostMapping("/caja/cerrar") cerrarCaja(@RequestParam("montoFisico") BigDecimal montoFisico)}: \textit{Concluye la sesión operativa remitiendo el total en efectivo verificado por el cajero para auditar descuadres, bloqueando la terminal de ventas subsecuente.}
+        \item[-] \texttt{@PostMapping("/movimientos/guardar") guardarMovimiento(@ModelAttribute("nuevoMovimiento") MovimientoCaja mov)}: \textit{Registra flujos de caja indirectos de capital (Ingresos/Egresos), vinculándolos transparentemente al turno activo y actualizando el historial operativo.}
+    \end{itemize}
+    \item \textbf{Flujo MVC:}
+    \begin{enumerate}
+        \item \textit{Restricción Dinámica de Vistas (GET): Al solicitar rutas como /movimientos o /ventas, el controlador valida la sesión en BD. De no cumplir las reglas, se inyectan dinámicamente mensajes de alerta y se altera el comportamiento visual de las plantillas.}
+        \item \textit{Captura Aritmética Controlada (POST): El envío de balances físicos de monedas y billetes hacia /caja/aperturar o /caja/cerrar es interceptado en forma de BigDecimals nativos para anular cualquier error de redondeo de punto flotante en la BD.}
+    \end{enumerate}
+    \item \textbf{Observaciones:} \textit{El controlador centraliza el enrutamiento de excepciones operativas mediante parámetros de URL sanitizados (\texttt{?error=...}), permitiendo que la interfaz web de Thymeleaf notifique interrupciones del negocio de manera limpia e integrada sin romper la experiencia del cajero.}
+\end{itemize}
+
+\noindent\textbf{Código Fuente (CajaController):}
+
+\begin{lstlisting}[style=javaStyle]
+@Controller
+@RequestMapping("/transacciones")
+public class CajaController {
+
+    @Autowired private TurnoCajaService turnoCajaService;
+    @Autowired private CajaService cajaService;
+    @Autowired private MovimientoCajaService movimientoCajaService;
+    @Autowired private TipoComprobanteService tipoComprobanteService;
+    @Autowired private MetodoPagoService metodoPagoService;
+
+    @GetMapping("/ventas")
+    public String mostrarPanelVentas(Model model) {
+        Optional<TurnoCaja> turnoOpt = turnoCajaService.obtenerTurnoActivo();
+        if (turnoOpt.isEmpty()) {
+            return "redirect:/transacciones/control-caja?error=Debe+aperturar+caja+antes+de+vender";
+        }
+        if (!model.containsAttribute("venta")) {
+            model.addAttribute("venta", new Venta());
+        }
+        model.addAttribute("tiposComprobante", tipoComprobanteService.listarTodos());
+        model.addAttribute("metodosPago", metodoPagoService.listarTodos());
+        model.addAttribute("turnoActivo", turnoOpt.get());
+        return "ventas";
+    }
+
+    @GetMapping("/movimientos")
+    public String mostrarMovimientosCaja(Model model) {
+        Optional<TurnoCaja> turnoOpt = turnoCajaService.obtenerTurnoActivo();
+        if (turnoOpt.isPresent()) {
+            TurnoCaja turnoActivo = turnoOpt.get();
+            model.addAttribute("turnoActivo", turnoActivo);
+            model.addAttribute("listaMovimientos", movimientoCajaService.listarMovimientosPorTurno(turnoActivo.getIdTurnosCaja()));
+        } else {
+            model.addAttribute("listaMovimientos", new ArrayList<>());
+            return "redirect:/transacciones/control-caja?error=Requiere+turno+activo";
+        }
+        model.addAttribute("nuevoMovimiento", new MovimientoCaja());
+        return "movimientos";
+    }
+
+    @GetMapping("/control-caja")
+    public String mostrarControlCaja(@RequestParam(value = "error", required = false) String error, Model model) {
+        Optional<TurnoCaja> turnoOpt = turnoCajaService.obtenerTurnoActivo();
+        if (turnoOpt.isPresent()) {
+            model.addAttribute("turnoActivo", turnoOpt.get());
+            model.addAttribute("cajaBloqueada", false);
+        } else {
+            model.addAttribute("cajaBloqueada", true);
+            model.addAttribute("listaCajas", cajaService.listarCajasDisponibles());
+        }
+        if (error != null) {
+            model.addAttribute("mensajeError", error);
+        }
+        return "controlCaja";
+    }
+
+    @PostMapping("/caja/aperturar")
+    public String abrirCaja(@RequestParam("idCaja") Integer idCaja, @RequestParam("montoInicial") BigDecimal montoInicial) {
+        turnoCajaService.aperturarTurno(idCaja, montoInicial, 1);
+        return "redirect:/transacciones/ventas";
+    }
+
+    @PostMapping("/caja/cerrar")
+    public String cerrarCaja(@RequestParam("montoFisico") BigDecimal montoFisico) {
+        turnoCajaService.cerrarTurno(montoFisico, null);
+        return "redirect:/transacciones/control-caja";
+    }
+
+    @PostMapping("/movimientos/guardar")
+    public String guardarMovimiento(@ModelAttribute("nuevoMovimiento") MovimientoCaja movimiento) {
+        movimientoCajaService.registrarMovimiento(movimiento);
+        return "redirect:/transacciones/movimientos";
+    }
+}
+\end{lstlisting}
+

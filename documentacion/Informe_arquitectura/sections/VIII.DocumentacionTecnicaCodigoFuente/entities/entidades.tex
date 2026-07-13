@@ -1,147 +1,17 @@
-\section{DOCUMENTACIÓN TÉCNICA DEL CÓDIGO FUENTE}
 
-En este capítulo se documenta detalladamente la estructura interna del código fuente del "Sistema de
-Gestión Comercial del Multiservicios Novedades Cristian". El sistema fue desarrollado en el lenguaje Java utilizando
-el framework Spring Boot, operando bajo una arquitectura monolítica basada en capas e implementando el patrón de
-diseño Modelo-Vista-Controlador (MVC).
+\subsection{Documentación del paquete Entities}
 
-
-La finalidad principal de esta documentación es actuar como un manual técnico que facilite la comprensión
-de la arquitectura, garantizando el mantenimiento, la escalabilidad, la trazabilidad de errores y futuras ampliaciones
-del software por parte del equipo de desarrollo.
-
-\subsection{Arquitectura del Software}
-
-El sistema ha sido estructurado para garantizar la separación de responsabilidades y la alta cohesión del
-código.
-
-
-\subsection{Documentación del paquete Config}
-\subsubsection{Clase PasswordConfig}
-
-
-\subsection{Documentación del paquete Controllers}
-
-\subsubsection{Clase DashboardController}
-
-
-\begin{itemize}
-    \item \textbf{Nombre de la clase:} HomeController
-    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/controllers/HomeController.java}
-    \item \textbf{Responsabilidad:} Gestionar el punto de entrada principal o "Landing Page" pública de la aplicación. {Se encarga de capturar el tráfico web que llega a la raíz del dominio y dirigirlo hacia la página de bienvenida comercial del sistema.}
-    \item \textbf{Dependencias y Librerías:}
-    \begin{itemize}
-        \item[-] \texttt{org.springframework.stereotype.Controller}
-        \item[-] \texttt{org.springframework.web.bind.annotation.GetMapping}
-    \end{itemize}
-    \item \textbf{Métodos principales:}
-    \begin{itemize}
-        \item[-] \texttt{@GetMapping(\{"/", "/inicio"\}) mostrarInicio()}: {Captura las peticiones GET dirigidas tanto a la ruta raíz (/) como a la ruta /inicio, y retorna la vista principal index.html.}
-    \end{itemize}
-    \item \textbf{Flujo MVC:}
-    \begin{enumerate}
-        \item {Un visitante ingresa la URL base del sistema (por ejemplo, localhost:8080/ o localhost:8080/inicio) en su navegador.}
-        \item {El controlador intercepta esta petición GET. Gracias a que la anotación @GetMapping está configurada para escuchar un arreglo de rutas (\{"/", "/inicio"\}), ambas direcciones son procesadas por el mismo método.}
-        \item {El método retorna la cadena de texto "index".}
-        \item {El motor de plantillas (Thymeleaf) busca automáticamente un archivo llamado index.html dentro de la carpeta templates, lo procesa y lo renderiza de cara al usuario.}
-    \end{enumerate}
-    \item \textbf{Observaciones:} {A pesar de su simplicidad, esta clase utiliza una excelente práctica de enrutamiento al mapear múltiples URLs a un solo método, evitando la duplicación de código. Cabe destacar que las rutas manejadas por este controlador están declaradas como exclusiones en el WebMvcConfig, garantizando que cualquier persona pueda ver la página de presentación sin necesidad de iniciar sesión.}
-\end{itemize}
-
-\noindent\textbf{Código Fuente:}
-
-
-\begin{lstlisting}[style=javaStyle]
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-
-@Controller
-public class HomeController {
-    @GetMapping({"/", "/inicio"})
-    public String mostrarInicio() {
-        return "index";
-    }
-}
-\end{lstlisting}
-
-
-
-
-\subsubsection{ Clase UsuarioController}
-
-\begin{itemize}
-    \item \textbf{Nombre de la clase:} UsuarioController
-    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/controllers/UsuarioController.java}
-    \item \textbf{Responsabilidad:} Gestionar todas las operaciones CRUD (Crear, Leer, Actualizar, Eliminar) relacionadas con los usuarios del sistema. Conecta la interfaz visual de administración de cuentas con la lógica de negocio subyacente para mantener la integridad de la base de datos.
-    \item \textbf{Dependencias y Librerías:}
-    \begin{itemize}
-        \item[-] \texttt{org.springframework.stereotype.Controller}
-        \item[-] \texttt{org.springframework.beans.factory.annotation.Autowired}
-        \item[-] \texttt{org.springframework.ui.Model}
-        \item[-] \texttt{org.springframework.web.bind.annotation.* (GetMapping, PostMapping, ModelAttribute, RequestParam)}
-        \item[-] \texttt{pe.edu.unasam.salesapp.entities.Usuario}
-        \item[-] \texttt{pe.edu.unasam.salesapp.services.UsuarioService}
-    \end{itemize}
-    \item \textbf{Métodos principales:}
-    \begin{itemize}
-        \item[-] \texttt{@GetMapping("/usuarios") mostrarGestorUsuarios(Model model)}: \textit{Solicita al servicio la lista de todos los usuarios registrados, la adjunta al modelo bajo el nombre listaUsuarios y retorna la vista registrarUsuario.html.}
-        \item[-] \texttt{@PostMapping("/usuarios/guardar") guardarUsuario(@ModelAttribute Usuario usuario)}: \textit{Intercepta el envío del formulario de registro o edición. Mapea automáticamente los campos del formulario al objeto Usuario, lo persiste en la base de datos y redirige a la ruta principal de usuarios.}
-        \item[-] \texttt{@PostMapping("/usuarios/eliminar") eliminarUsuario(@RequestParam("id\_usuario") Integer id)}: \textit{Recibe el identificador único del usuario a través de un parámetro de petición, instruye al servicio para que elimine el registro y redirige a la vista actualizada.}
-    \end{itemize}
-    \item \textbf{Flujo MVC:}
-    \begin{enumerate}
-        \item \textit{Lectura (GET): Al navegar hacia la ruta /usuarios, el controlador solicita los datos al UsuarioService, inyecta la colección resultante en el objeto Model de Spring, y Thymeleaf utiliza este modelo para renderizar dinámicamente la tabla HTML.}
-        \item \textit{Escritura (POST): Cuando el administrador interactúa con la vista y envía información (ya sea para crear o editar), la petición viaja a /usuarios/guardar. La anotación @ModelAttribute ensambla mágicamente los datos del formulario web directamente en un objeto Java (Usuario). Este se envía al servicio para ser guardado.}
-        \item \textit{Eliminación (POST): Al accionar un botón de borrado, se envía un formulario con el id\_usuario a la ruta /usuarios/eliminar. El controlador captura este ID específico usando @RequestParam y ejecuta el borrado.}
-    \end{enumerate}
-    \item \textbf{Observaciones:} \textit{En los métodos de modificación de datos (guardarUsuario y eliminarUsuario), esta clase implementa correctamente el patrón de diseño web PRG (Post/Redirect/Get). Al finalizar la transacción devolviendo redirect:/usuarios en lugar de retornar una vista directamente, se evita el problema del doble envío de formularios si el usuario presiona "Actualizar" (F5) en su navegador.}
-\end{itemize}
-
-\noindent\textbf{Código Fuente:}
-
-\begin{lstlisting}[style=javaStyle]
-@Controller
-public class UsuarioController {
-
-    @Autowired
-    private UsuarioService usuarioService;
-
-    // ruta para usuarios
-    @GetMapping("/usuarios")
-    public String mostrarGestorUsuarios(Model model) {
-        model.addAttribute("listaUsuarios", usuarioService.listarUsuarios());
-        return "registrarUsuario";
-    }
-
-    // ruta para guardar o actualizar
-    @PostMapping("/usuarios/guardar")
-    public String guardarUsuario(@ModelAttribute Usuario usuario) {
-        usuarioService.guardarUsuario(usuario);
-        return "redirect:/usuarios";
-    }
-
-    // ruta para eliminar
-    @PostMapping("/usuarios/eliminar")
-    public String eliminarUsuario(@RequestParam("id_usuario") Integer id) {
-        usuarioService.eliminarUsuario(id);
-        return "redirect:/usuarios";
-    }
-}
-
-\end{lstlisting}
-
-
-
-
-
-
+El paquete entities contiene las clases Java que representan el modelo de dominio del sistema. Utiliza
+Spring Data JPA y Hibernate como framework ORM (Object-Relational Mapping) para mapear estas clases
+directamente con las tablas y vistas de la base de datos MySQL. Adicionalmente, hace uso de la librería Lombok
+para reducir el código repetitivo (boilerplate) como constructores, getters y setters.
 
 
 
 % ------------------------------------------
 % 1. Entidad Venta
 % ------------------------------------------
-\subsection*{8.5.1 Entidad Venta}
+\subsubsection{Clase Venta}
 
 \begin{itemize}
     \item \textbf{Nombre de la clase:} Venta
@@ -245,7 +115,7 @@ public class Venta {
 % ------------------------------------------
 % 2. Entidad TurnoCaja
 % ------------------------------------------
-\subsection*{8.5.2 Entidad TurnoCaja}
+\subsubsection{Clase TurnoCaja}
 
 \begin{itemize}
     \item \textbf{Nombre de la clase:} TurnoCaja
@@ -329,7 +199,7 @@ public class TurnoCaja {
 % ------------------------------------------
 % 3. Entidad DetalleVenta
 % ------------------------------------------
-\subsection*{8.5.3 Entidad DetalleVenta}
+\subsubsection{Clase DetalleVenta}
 
 \begin{itemize}
     \item \textbf{Nombre de la clase:} DetalleVenta
@@ -393,7 +263,7 @@ public class DetalleVenta {
 % ------------------------------------------
 % 4. Entidad MovimientoCaja
 % ------------------------------------------
-\subsection*{8.5.4 Entidad MovimientoCaja}
+\subsubsection{Clase MovimientoCaja}
 
 \begin{itemize}
     \item \textbf{Nombre de la clase:} MovimientoCaja
@@ -457,7 +327,7 @@ public class MovimientoCaja {
 % ------------------------------------------
 % 5. Entidad Caja
 % ------------------------------------------
-\subsection*{8.5.5 Entidad Caja}
+\subsubsection{Clase Caja}
 
 \begin{itemize}
     \item \textbf{Nombre de la clase:} Caja
@@ -511,7 +381,7 @@ public class Caja {
 % ------------------------------------------
 % 6. Entidad TipoComprobante
 % ------------------------------------------
-\subsection*{8.5.6 Entidad TipoComprobante}
+\subsubsection{ClaseTipoComprobante}
 
 \begin{itemize}
     \item \textbf{Nombre de la clase:} TipoComprobante
@@ -559,7 +429,7 @@ public class TipoComprobante {
 % ------------------------------------------
 % 7. Entidad MetodoPago
 % ------------------------------------------
-\subsection*{8.5.7 Entidad MetodoPago}
+\subsubsection{Clase MetodoPago}
 
 \begin{itemize}
     \item \textbf{Nombre de la clase:} MetodoPago
@@ -604,7 +474,7 @@ public class MetodoPago {
 % ------------------------------------------
 % 8. Entidad EstadoCaja
 % ------------------------------------------
-\subsection*{8.5.8 Entidad EstadoCaja}
+\subsubsection{Clase EstadoCaja}
 
 \begin{itemize}
     \item \textbf{Nombre de la clase:} EstadoCaja
@@ -646,7 +516,7 @@ public class EstadoCaja {
 % ------------------------------------------
 % 9. Entidad TipoDocumento
 % ------------------------------------------
-\subsection*{8.5.9 Entidad TipoDocumento}
+\subsubsection{Clase TipoDocumento}
 
 \begin{itemize}
     \item \textbf{Nombre de la clase:} TipoDocumento

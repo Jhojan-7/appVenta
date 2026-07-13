@@ -1,0 +1,29 @@
+\section{ IMPLEMENTACIÓN DE SOFTWARE}
+
+\subsection{Documentación del paquete Controllers}
+
+\subsubsection{Clase DashboardController}
+
+
+\begin{itemize}
+    \item \textbf{Nombre de la clase:} HomeController
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/controllers/HomeController.java}
+    \item \textbf{Responsabilidad:} Gestionar el punto de entrada principal o "Landing Page" pública de la aplicación. {Se encarga de capturar el tráfico web que llega a la raíz del dominio y dirigirlo hacia la página de bienvenida comercial del sistema.}
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.stereotype.Controller}
+        \item[-] \texttt{org.springframework.web.bind.annotation.GetMapping}
+    \end{itemize}
+    \item \textbf{Métodos principales:}
+    \begin{itemize}
+        \item[-] \texttt{@GetMapping(\{"/", "/inicio"\}) mostrarInicio()}: {Captura las peticiones GET dirigidas tanto a la ruta raíz (/) como a la ruta /inicio, y retorna la vista principal index.html.}
+    \end{itemize}
+    \item \textbf{Flujo MVC:}
+    \begin{enumerate}
+        \item {Un visitante ingresa la URL base del sistema (por ejemplo, localhost:8080/ o localhost:8080/inicio) en su navegador.}
+        \item {El controlador intercepta esta petición GET. Gracias a que la anotación @GetMapping está configurada para escuchar un arreglo de rutas (\{"/", "/inicio"\}), ambas direcciones son procesadas por el mismo método.}
+        \item {El método retorna la cadena de texto "index".}
+        \item {El motor de plantillas (Thymeleaf) busca automáticamente un archivo llamado index.html dentro de la carpeta templates, lo procesa y lo renderiza de cara al usuario.}
+    \end{enumerate}
+    \item \textbf{Observaciones:} {A pesar de su simplicidad, esta clase utiliza una excelente práctica de enrutamiento al mapear múltiples URLs a un solo método, evitando la duplicación de código. Cabe destacar que las rutas manejadas por este controlador están declaradas como exclusiones en el WebMvcConfig, garantizando que cualquier persona pueda ver la página de presentación sin necesidad de iniciar sesión.}
+\end{itemize}

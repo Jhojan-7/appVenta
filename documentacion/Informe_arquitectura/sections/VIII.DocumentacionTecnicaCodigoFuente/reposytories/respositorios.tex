@@ -1,0 +1,253 @@
+
+
+
+\subsection{Documentación del paquete Repository}
+
+El paquete repository representa la capa de acceso a datos (Data Access Layer). Su responsabilidad
+exclusiva es interactuar de manera directa con el motor de base de datos MySQL. En la arquitectura de este
+proyecto, se utiliza el framework Spring Data JPA, el cual abstrae la complejidad de las conexiones JDBC y las
+consultas SQL mediante el uso de interfaces, permitiendo un manejo ágil, seguro y transaccional de las entidades
+% ---------------------------------------------------
+% 1. VentaRepository
+% ---------------------------------------------------
+\subsubsection{Clase VentaRepository}
+
+\begin{itemize}
+    \item \textbf{Nombre de la interfaz:} VentaRepository
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/repository/VentaRepository.java}
+    \item \textbf{Responsabilidad:} Administrar el acceso a datos y la persistencia de la entidad \texttt{Venta}, proveyendo consultas optimizadas para recuperar los detalles adjuntos y listados filtrados por turnos de trabajo.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.data.jpa.repository.JpaRepository}
+        \item[-] \texttt{org.springframework.data.jpa.repository.Query}
+        \item[-] \texttt{org.springframework.data.repository.query.Param}
+        \item[-] \texttt{org.springframework.stereotype.Repository}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.TurnoCaja}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.Venta}
+        \item[-] \texttt{java.util.List}
+        \item[-] \texttt{java.util.Optional}
+    \end{itemize}
+    \item \textbf{Métodos Personalizados y Consultas:}
+    \begin{itemize}
+        \item[-] \texttt{findByTurnoCaja(TurnoCaja turnoCaja)}: Consulta derivada por convención de nombres de Spring Data para listar todas las ventas asociadas a una sesión específica de caja.
+        \item[-] \texttt{findByIdConDetalles(@Param("id") Integer id)}: Consulta personalizada mediante JPQL (\texttt{@Query}) que implementa un \textit{JOIN FETCH} anidado. Esta estrategia mitiga el problema de consultas $N+1$ al forzar la carga inmediata e integrada de la venta, su colección de detalles y las propiedades de los productos asociados.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Repository
+public interface VentaRepository extends JpaRepository<Venta, Integer> {
+
+    List<Venta> findByTurnoCaja(TurnoCaja turnoCaja);
+
+    @Query("SELECT v FROM Venta v LEFT JOIN FETCH v.detalles d LEFT JOIN FETCH d.producto WHERE v.idVenta = :id")
+    Optional<Venta> findByIdConDetalles(@Param("id") Integer id);
+
+}
+\end{lstlisting}
+
+\newpage
+
+% ---------------------------------------------------
+% 2. TurnoCajaRepository
+% ---------------------------------------------------
+\subsubsection{Clase TurnoCajaRepository}
+
+\begin{itemize}
+    \item \textbf{Nombre de la interfaz:} TurnoCajaRepository
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/repository/TurnoCajaRepository.java}
+    \item \textbf{Responsabilidad:} Gestionar el ciclo de vida y los estados de las jornadas de los terminales físicos en la base de datos, proveyendo mecanismos para auditar la caja activa.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.data.jpa.repository.JpaRepository}
+        \item[-] \texttt{org.springframework.data.jpa.repository.Query}
+        \item[-] \texttt{org.springframework.stereotype.Repository}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.TurnoCaja}
+        \item[-] \texttt{java.util.Optional}
+    \end{itemize}
+    \item \textbf{Métodos Personalizados y Consultas:}
+    \begin{itemize}
+        \item[-] \texttt{findTurnoActivo()}: Ejecuta una consulta estructurada en JPQL encargada de localizar el registro de sesión que no posee fecha de clausura (\texttt{fechaCierre IS NULL}). Devuelve un contenedor seguro \texttt{Optional} para evitar excepciones de puntero nulo en caso de que ninguna caja se encuentre operativa en el sistema.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Repository
+public interface TurnoCajaRepository extends JpaRepository<TurnoCaja, Integer> {
+
+    // Busca el turno que se encuentra abierto actualmente (donde fecha_cierre es NULL)
+    @Query("SELECT t FROM TurnoCaja t WHERE t.fechaCierre IS NULL")
+    Optional<TurnoCaja> findTurnoActivo();
+}
+\end{lstlisting}
+
+\newpage
+
+% ---------------------------------------------------
+% 3. MovimientoCajaRepository
+% ---------------------------------------------------
+\subsubsection{Clase MovimientoCajaRepository}
+
+\begin{itemize}
+    \item \textbf{Nombre de la interfaz:} MovimientoCajaRepository
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/repository/MovimientoCajaRepository.java}
+    \item \textbf{Responsabilidad:} Controlar el registro histórico de ingresos y egresos de efectivo adicionales en las cajas del sistema.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.data.jpa.repository.JpaRepository}
+        \item[-] \texttt{org.springframework.stereotype.Repository}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.MovimientoCaja}
+        \item[-] \texttt{java.util.List}
+    \end{itemize}
+    \item \textbf{Métodos Personalizados y Consultas:}
+    \begin{itemize}
+        \item[-] \texttt{findByTurnoCaja\_IdTurnosCajaOrderByFechaDesc(Integer idTurnosCaja)}: Método derivado de Spring Data que aprovecha la navegación por propiedades del grafo de entidades (\textit{Property Expression}). Al emplear el guion bajo (\texttt{\_}), el motor infiere que debe ingresar a la entidad \texttt{TurnoCaja} y filtrar por su clave primaria \texttt{idTurnosCaja}, ordenando los resultados cronológicamente de forma descendente.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Repository
+public interface MovimientoCajaRepository extends JpaRepository<MovimientoCaja, Integer> {
+
+    // Al usar TurnoCaja_IdTurnosCaja, Spring busca dentro del objeto TurnoCaja su atributo idTurnosCaja
+    List<MovimientoCaja> findByTurnoCaja_IdTurnosCajaOrderByFechaDesc(Integer idTurnosCaja);
+}
+\end{lstlisting}
+
+\newpage
+
+% ---------------------------------------------------
+% 4. TipoComprobanteRepository
+% ---------------------------------------------------
+\subsubsection{Clase TipoComprobanteRepository}
+
+\begin{itemize}
+    \item \textbf{Nombre de la interfaz:} TipoComprobanteRepository
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/repository/TipoComprobanteRepository.java}
+    \item \textbf{Responsabilidad:} Servir como soporte de datos para los documentos comerciales del sistema y generar métricas estadísticas agrupadas directas desde la persistencia.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.data.jpa.repository.JpaRepository}
+        \item[-] \texttt{org.springframework.data.jpa.repository.Query}
+        \item[-] \texttt{org.springframework.stereotype.Repository}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.TipoComprobante}
+        \item[-] \texttt{java.util.List}
+    \end{itemize}
+    \item \textbf{Métodos Personalizados y Consultas:}
+    \begin{itemize}
+        \item[-] \texttt{findAllWithVentasCount()}: Implementa una consulta en lenguaje SQL nativo (\texttt{nativeQuery = true}). Realiza un acoplamiento izquierdo (\textit{LEFT JOIN}) entre la tabla \texttt{tipo\_comprobante} y la tabla \texttt{ventas}, agrupando los registros para calcular dinámicamente cuántas transacciones se han procesado bajo cada tipo de comprobante. Retorna una lista estructurada en arreglos de objetos genéricos (\texttt{List<Object[]>}).
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Repository
+public interface TipoComprobanteRepository extends JpaRepository<TipoComprobante, Integer> {
+
+    @Query(value = "SELECT tc.*, COUNT(v.id_venta) FROM tipo_comprobante tc " +
+            "LEFT JOIN ventas v ON v.fk_id_tipo_comprobante = tc.id_tipo_comprobante " +
+            "GROUP BY tc.id_tipo_comprobante", nativeQuery = true)
+    List<Object[]> findAllWithVentasCount();
+}
+\end{lstlisting}
+
+\newpage
+
+% ---------------------------------------------------
+% 5. MetodoPagoRepository
+% ---------------------------------------------------
+\subsubsection{Clase MetodoPagoRepository}
+
+\begin{itemize}
+    \item \textbf{Nombre de la interfaz:} MetodoPagoRepository
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/repository/MetodoPagoRepository.java}
+    \item \textbf{Responsabilidad:} Proveer los mecanismos de consulta sobre las modalidades de pago activas y analizar su recurrencia de uso en las transacciones comerciales.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.data.jpa.repository.JpaRepository}
+        \item[-] \texttt{org.springframework.data.jpa.repository.Query}
+        \item[-] \texttt{org.springframework.stereotype.Repository}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.MetodoPago}
+        \item[-] \texttt{java.util.List}
+    \end{itemize}
+    \item \textbf{Métodos Personalizados y Consultas:}
+    \begin{itemize}
+        \item[-] \texttt{findAllWithVentasCount()}: Ejecuta una sentencia SQL nativa acoplada directamente a las tablas del esquema físico de base de datos (\texttt{metodo\_pagos} y \texttt{ventas}). Mapea y agrupa de manera bidimensional el identificador, la descripción de la pasarela y la métrica de conteo agregada (\texttt{COUNT}) de las ventas saldadas con dicho método.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Repository
+public interface MetodoPagoRepository extends JpaRepository<MetodoPago, Integer> {
+    @Query(value = "SELECT mp.id_metodo_pago, mp.descripcion, COUNT(v.id_venta) AS cantidad " +
+            "FROM metodo_pagos mp " +
+            "LEFT JOIN ventas v ON v.fk_id_metodo_pago = mp.id_metodo_pago " +
+            "GROUP BY mp.id_metodo_pago, mp.descripcion", nativeQuery = true)
+    List<Object[]> findAllWithVentasCount();
+}
+\end{lstlisting}
+
+\newpage
+
+% ---------------------------------------------------
+% 6. CajaRepository
+% ---------------------------------------------------
+\subsubsection{Clase CajaRepository}
+
+\begin{itemize}
+    \item \textbf{Nombre de la interfaz:} CajaRepository
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/repository/CajaRepository.java}
+    \item \textbf{Responsabilidad:} Suministrar las capacidades estándar de persistencia sobre las cajas del negocio, primordialmente para la carga dinámica de componentes de selección (combobox) en la interfaz gráfica.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.data.jpa.repository.JpaRepository}
+        \item[-] \texttt{org.springframework.stereotype.Repository}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.Caja}
+    \end{itemize}
+    \item \textbf{Métodos Personalizados y Consultas:}
+    \begin{itemize}
+        \item[-] Esta interfaz delega completamente sus operaciones en los métodos genéricos heredados de \texttt{JpaRepository<Caja, Integer>}, los cuales incluyen de manera implícita \texttt{findAll()}, \texttt{findById()}, \texttt{save()} y \texttt{deleteById()}.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Repository
+public interface CajaRepository extends JpaRepository<Caja, Integer> {
+    // Para cargar los combobox de cajas habilitadas
+}
+\end{lstlisting}
+
+\newpage
+
+% ---------------------------------------------------
+% 7. DetalleVentaRepository
+% ---------------------------------------------------
+\subsubsection{Clase DetalleVentaRepository}
+
+\begin{itemize}
+    \item \textbf{Nombre de la interfaz:} DetalleVentaRepository
+    \item \textbf{Ubicación:} \texttt{src/main/java/pe/edu/unasam/salesapp/repository/DetalleVentaRepository.java}
+    \item \textbf{Responsabilidad:} Controlar la persistencia de las líneas de desglose de artículos que conforman las transacciones comerciales del dominio.
+    \item \textbf{Dependencias y Librerías:}
+    \begin{itemize}
+        \item[-] \texttt{org.springframework.data.jpa.repository.JpaRepository}
+        \item[-] \texttt{org.springframework.stereotype.Repository}
+        \item[-] \texttt{pe.edu.unasam.salesapp.entities.DetalleVenta}
+    \end{itemize}
+    \item \textbf{Métodos Personalizados y Consultas:}
+    \begin{itemize}
+        \item[-] Al igual que la entidad contenedora física, opera bajo la herencia directa de \texttt{JpaRepository}, abstrayendo operaciones CRUD genéricas fundamentales para auditoría de productos o procesos por lotes.
+    \end{itemize}
+\end{itemize}
+
+\noindent\textbf{Código Fuente:}
+\begin{lstlisting}[style=javaStyle]
+@Repository
+public interface DetalleVentaRepository extends JpaRepository<DetalleVenta, Integer> {
+}
+\end{lstlisting}

@@ -1,131 +1,112 @@
-
+% =====================================================================
 % 1. PAQUETES BÁSICOS, IDIOMA Y CODIFICACIÓN
-
+% =====================================================================
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish, es-tabla]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{enumitem}
 
-
+% =====================================================================
 % 2. CONFIGURACIÓN DE FUENTE (Arial / Helvetica según APA 7)
+% =====================================================================
 \usepackage[scaled=0.95]{helvet} 
 \renewcommand{\familydefault}{\sfdefault} 
 
-
-% 3. MÁRGENES OFICIALES (1 pulgada = 2.54 cm en los 4 lados)
-
+% =====================================================================
+% 3. MÁRGENES OFICIALES (APA 7)
+% =====================================================================
 \usepackage{geometry}
 \geometry{
     letterpaper,
-    top=2cm,
+    top=2.54cm,   % Corregido a 2.54cm (1 pulgada) para cumplir APA estricto
     bottom=2.54cm,
     left=2.54cm,
     right=2.54cm
 }
 
-
-% 4. NUMERACIÓN DE PÁGINAS (Esquina superior derecha)
-% \usepackage{fancyhdr}
-% \pagestyle{fancy}
-% \fancyhf{}
-% \rhead{\thepage} % Número a la derecha en el encabezado
-% \renewcommand{\headrulewidth}{0pt} % Elimina la línea horizontal del % encabezado
-% \fancypagestyle{plain}{ % Asegura que las páginas de inicio de % sección sigan el formato
-%     \fancyhf{}
-%     \rhead{\thepage}
-%     \renewcommand{\headrulewidth}{0pt}
-% }
-
-
-% 5. INTERLINEADO Y SANGRÍAS (Normativa APA 7)
-
+% =====================================================================
+% 4. INTERLINEADO Y SANGRÍAS (Compatibilidad Ragged + Indent)
+% =====================================================================
 \usepackage{setspace}
-\onehalfspacing % Interlineado 1.5 (reemplazar por \doublespacing si se exige el doble estricto)
-\raggedright % alineado a la izquierda
-\setlength{\parindent}{1.27cm} % Sangría al inicio de cada párrafo (0.5 pulgadas)
-\setlength{\parskip}{0pt} % APA prohíbe espacio adicional entre párrafos
+\onehalfspacing 
+\usepackage{ragged2e} % Permite mantener la sangría usando alineación izquierda
+\RaggedRight          % Reemplaza a \raggedright nativo para no romper la sangría
+\setlength{\parindent}{1.27cm} 
+\setlength{\parskip}{0pt} 
 
-
-% 6. JERARQUÍA COMPLETA DE TÍTULOS (Niveles 1 a 5 de APA 7)
-
+% =====================================================================
+% 5. JERARQUÍA DE TÍTULOS (Solución al problema del punto pegado)
+% =====================================================================
 \usepackage{titlesec}
 
-% Nivel 1: Centrado, Negrita, Cada Palabra Iniciando en Mayúscula
-
+% Definición de contadores estructurados
 \renewcommand{\thesection}{\Roman{section}}
-\titleformat{\section}
-  {\normalfont\large\bfseries\centering}{\thesection.}{0.3em}{}
-
-  
-% Nivel 2: Alineado a la izquierda, Negrita, Cada Palabra Iniciando en Mayúscula
 \renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+
+% Nivel 1: Centrado, Negrita
+% El punto se coloca en el diseño del label, dejando 0.5em de separación obligatoria
+\titleformat{\section}
+  {\normalfont\large\bfseries\centering}{\thesection.}{0.5em}{}
+
+% Nivel 2: Alineado a la izquierda, Negrita
 \titleformat{\subsection}
-  {\normalfont\normalsize\bfseries}{\thesubsection.}{0.3em}{}
+  {\normalfont\normalsize\bfseries}{\thesubsection.}{0.5em}{}
   
 % Nivel 3: Alineado a la izquierda, Negrita, Cursiva
-\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
 \titleformat{\subsubsection}
-  {\normalfont\normalsize\bfseries\itshape}{\thesubsubsection.}{0.3em}{}
-  
+  {\normalfont\normalsize\bfseries\itshape}{\thesubsubsection.}{0.5em}{}
 
-% Nivel 4: Forzado para evitar inversión de orden
+% Nivel 4: Párrafo con sangría, Negrita, termina en punto
 \titleformat{\paragraph}[runin]
-  {\normalfont\normalsize\bfseries}
-  {\theparagraph}{1em}{}[.\quad]
+  {\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}[.\quad]
 
-% Nivel 5: Forzado para evitar inversión de orden
+% Nivel 5: Párrafo con sangría, Negrita, Cursiva, termina en punto
 \titleformat{\subparagraph}[runin]
-  {\normalfont\normalsize\bfseries\itshape}
-  {\thesubparagraph}{1em}{}[.\quad]
+  {\normalfont\normalsize\bfseries\itshape}{\thesubparagraph}{1em}{}[.\quad]
 
-
-% 7. FORMATO DE FIGURAS Y TABLAS (Etiqueta arriba en negrita, título abajo en cursiva)
-
+% =====================================================================
+% 6. FORMATO DE FIGURAS Y TABLAS (APA 7)
+% =====================================================================
 \usepackage{graphicx}
-\usepackage{float}   % Habilita el uso de [H] para fijar posiciones
-\usepackage{booktabs} % Necesario para las líneas horizontales limpias de APA
+\usepackage{float}   
+\usepackage{booktabs} 
 \usepackage{caption}
 
-
 \captionsetup{
-    labelfont=bf,               % "Figura 1" o "Tabla 1" en negrita
-    textfont=it,               % El título descriptivo en cursiva
-    justification=justified,   % Justificado al ras del margen izquierdo
+    labelfont=bf,               
+    textfont=it,               
+    justification=justified,   
     singlelinecheck=false,
-    labelsep=newline                 % Salto de línea entre la etiqueta y el título
+    labelsep=newline                 
 }
 
-
-
-% 8. ENLACES E ÍNDICES (Elimina los recuadros rojos del editor)
-% 
+% =====================================================================
+% 7. ENLACES E ÍNDICES Y NOMBRES EN ESPAÑOL
+% =====================================================================
 \usepackage{hyperref}
 \hypersetup{
     colorlinks=true,
-    linkcolor=black, % Los enlaces del índice se muestran en texto negro
+    linkcolor=black, 
     urlcolor=blue,
     citecolor=black
 }
 
-
-
-% Personalización de los nombres de los índices en español
 \addto\captionsspanish{
     \renewcommand{\contentsname}{\centering\large\bfseries Tabla de Contenidos}
     \renewcommand{\listfigurename}{\centering\large\bfseries Índice de Figuras}
     \renewcommand{\listtablename}{\centering\large\bfseries Índice de Tablas}
 }
 
-
-
-
-
-
-\usepackage[utf8]{inputenc}
-\usepackage{listings}
+% =====================================================================
+% 8. CONFIGURACIÓN DEL ENTORNO DE CÓDIGO (Listings Oscuro + UTF8)
+% =====================================================================
 \usepackage{xcolor}
-\usepackage{enumitem}
+\usepackage{listings}
 
-% Definición de colores para el código Java (Estilo Oscuro)
+% Definición de paleta de colores
 \definecolor{codegreen}{rgb}{0.13,0.55,0.13}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
 \definecolor{codepurple}{rgb}{0.58,0,0.82}
@@ -133,13 +114,14 @@
 \definecolor{codeblue}{rgb}{0.25,0.5,0.8}
 \definecolor{codewhite}{rgb}{0.9,0.9,0.9}
 
+% Configuración global de Listings para evitar roturas con la codificación de caracteres en español
+\lstset{
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+}
 
-
-
-
-
-
-
+% Estilo personalizado para código Java
 \lstdefinestyle{javaStyle}{
     backgroundcolor=\color{backcolour},   
     commentstyle=\color{codegreen},
@@ -158,8 +140,5 @@
     tabsize=4,
     language=Java
 }
-
-
-
 
 
