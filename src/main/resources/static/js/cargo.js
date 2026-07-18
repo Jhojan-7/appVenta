@@ -5,6 +5,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const sueldo = document.getElementById('sueldo');
     const formTitle = document.getElementById('form-title');
     const btnCancelar = document.getElementById('btn-cancelar');
+    const mensajeApp = document.getElementById('mensaje-app');
+
+    function mostrarMensaje(mensaje, tipo = "error") {
+        if (!mensajeApp) return;
+        mensajeApp.textContent = mensaje;
+        mensajeApp.className = `alert ${tipo === "exito" ? "as" : "aw"}`;
+        mensajeApp.style.display = "flex";
+    }
 
     /* =========================================================
        1. CONTROL DE EDICIÓN VISUAL
@@ -50,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (form) {
         form.addEventListener('submit', (e) => {
             if (!cargo || cargo.value.trim() === "") {
-                alert("Por favor, ingrese el nombre del cargo.");
+                mostrarMensaje("Por favor, ingrese el nombre del cargo.");
                 cargo.focus();
                 e.preventDefault();
                 return;
@@ -58,14 +66,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const monto = parseFloat(sueldo.value);
             if (!sueldo || sueldo.value.trim() === "" || isNaN(monto) || monto <= 0) {
-                alert("Por favor, ingrese un sueldo válido mayor a 0.");
+                mostrarMensaje("Por favor, ingrese un sueldo válido mayor a 0.");
                 sueldo.focus();
                 e.preventDefault();
-                return;
             }
-
-            const ok = confirm("¿Deseas guardar este registro?");
-            if (!ok) e.preventDefault();
         });
     }
 });

@@ -72,6 +72,9 @@ public class ColaboradorServiceImpl implements ColaboradorService {
     @Override
     @Transactional
     public Colaborador guardar(Colaborador colaborador) {
+        normalizarDatosUnicos(colaborador);
+        validarDatosUnicos(colaborador);
+
         Colaborador colaboradorToSave;
         if (colaborador.getIdColaborador() != null && colaborador.getIdColaborador() != 0) {
             // EDICIÓN
@@ -125,6 +128,38 @@ public class ColaboradorServiceImpl implements ColaboradorService {
             }
         }
         return savedColaborador;
+    }
+
+    private void normalizarDatosUnicos(Colaborador colaborador) {
+        colaborador.setDni(normalizar(colaborador.getDni()));
+        colaborador.setNombres(normalizar(colaborador.getNombres()));
+        colaborador.setApellidoPaterno(normalizar(colaborador.getApellidoPaterno()));
+        colaborador.setApellidoMaterno(normalizar(colaborador.getApellidoMaterno()));
+        colaborador.setCelular(normalizar(colaborador.getCelular()));
+    }
+
+    private String normalizar(String valor) {
+        return valor == null ? null : valor.trim().replaceAll("\\s+", " ");
+    }
+
+    private void validarDatosUnicos(Colaborador colaborador) {
+        Integer idColaborador = colaborador.getIdColaborador() == null ? 0 : colaborador.getIdColaborador();
+
+        if (colaboradorRepository.existsByDniAndIdColaboradorNot(colaborador.getDni(), idColaborador)) {
+            throw new IllegalArgumentException("Ya existe un colaborador registrado con el mismo DNI.");
+        }
+
+        if (colaboradorRepository.existsByNombreCompletoAndIdColaboradorNot(
+                colaborador.getNombres(),
+                colaborador.getApellidoPaterno(),
+                colaborador.getApellidoMaterno(),
+                idColaborador)) {
+            throw new IllegalArgumentException("Ya existe un colaborador registrado con los mismos nombres y apellidos.");
+        }
+
+        if (colaboradorRepository.existsByCelularAndIdColaboradorNot(colaborador.getCelular(), idColaborador)) {
+            throw new IllegalArgumentException("Ya existe un colaborador registrado con el mismo número de celular.");
+        }
     }
 
     @Override

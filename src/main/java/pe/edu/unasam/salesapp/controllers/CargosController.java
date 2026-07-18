@@ -33,19 +33,24 @@ public class CargosController {
 
     @GetMapping("/editar/{id}")
     public String editarCargo(@PathVariable("id") Integer id, RedirectAttributes redirectAttributes) {
-        Cargos cargoAEditar = cargosService.buscarPorId(id);
-        if (cargoAEditar != null) {
+        try {
+            Cargos cargoAEditar = cargosService.buscarPorId(id);
             redirectAttributes.addFlashAttribute("cargoObj", cargoAEditar);
-        } else {
-            redirectAttributes.addFlashAttribute("error", "El cargo especificado no existe.");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El cargo especificado no existe.");
         }
         return "redirect:/cargos";
     }
 
     @PostMapping("/guardar")
     public String guardarCargo(@ModelAttribute("cargoObj") Cargos cargos, RedirectAttributes redirectAttributes) {
-        cargosService.guardar(cargos);
-        redirectAttributes.addFlashAttribute("mensaje", "Cargo procesado correctamente.");
+        try {
+            cargosService.guardar(cargos);
+            redirectAttributes.addFlashAttribute("mensajeExito", "Cargo procesado correctamente.");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
+            redirectAttributes.addFlashAttribute("cargoObj", cargos);
+        }
         return "redirect:/cargos";
     }
 }
