@@ -35,6 +35,12 @@ public class CargosServiceImpl implements CargosService {
     @Override
     @Transactional
     public Cargos guardar(Cargos cargos) {
+        cargos.setCargo(normalizar(cargos.getCargo()));
+        Integer idCargo = cargos.getIdCargo() == null ? 0 : cargos.getIdCargo();
+        if (cargosRepository.existsByCargoIgnoreCaseAndIdCargoNot(cargos.getCargo(), idCargo)) {
+            throw new IllegalArgumentException("El cargo " + cargos.getCargo() + " ya se encuentra registrado.");
+        }
+
         Cargos cargosToSave;
 
         if (cargos.getIdCargo() != null && cargos.getIdCargo() != 0) {
@@ -50,5 +56,9 @@ public class CargosServiceImpl implements CargosService {
         }
 
         return cargosRepository.save(cargosToSave);
+    }
+
+    private String normalizar(String valor) {
+        return valor == null ? null : valor.trim().replaceAll("\\s+", " ");
     }
 }

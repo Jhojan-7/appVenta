@@ -25,9 +25,8 @@
                 Registrar Colaborador
             </h3>
 
-            <div th:if="${error}" class="error-message">
-                <p th:text="${error}"></p>
-            </div>
+            <div th:if="${mensajeError}" class="alert aw" style="display: flex;" th:text="${mensajeError}"></div>
+            <div th:if="${mensajeExito}" class="alert as" style="display: flex;" th:text="${mensajeExito}"></div>
 
             <form id="crud-form" th:action="@{/colaboradores/guardar}" th:object="${colaborador}" method="post">
 
