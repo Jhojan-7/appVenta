@@ -4,8 +4,10 @@ import pe.edu.unasam.salesapp.entities.Colaborador;
 import pe.edu.unasam.salesapp.services.CargosService;
 import pe.edu.unasam.salesapp.services.ColaboradorService;
 import pe.edu.unasam.salesapp.services.EstadosAsignacionService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -55,9 +57,29 @@ public class ColaboradorController {
     }
 
     @PostMapping("/guardar")
-    public String guardarColaborador(@ModelAttribute("colaborador") Colaborador colaborador) {
-        colaboradorService.guardar(colaborador);
-        return "redirect:/colaboradores";
+    public String guardarColaborador(@ModelAttribute("colaborador") Colaborador colaborador,
+                                      Model model,
+                                      RedirectAttributes redirectAttributes) {
+        try {
+            colaboradorService.guardar(colaborador);
+            redirectAttributes.addFlashAttribute("mensajeExito", "Colaborador procesado correctamente.");
+            return "redirect:/colaboradores";
+        } catch (IllegalArgumentException ex) {
+            cargarDatosFormulario(model, colaborador);
+            model.addAttribute("mensajeError", ex.getMessage());
+            return "colaborador";
+        } catch (DataIntegrityViolationException ex) {
+            cargarDatosFormulario(model, colaborador);
+            model.addAttribute("mensajeError", "No se puede guardar porque el DNI ya se encuentra registrado.");
+            return "colaborador";
+        }
+    }
+
+    private void cargarDatosFormulario(Model model, Colaborador colaborador) {
+        model.addAttribute("colaborador", colaborador);
+        model.addAttribute("colaboradores", colaboradorService.listarTodos());
+        model.addAttribute("cargos", cargosService.listarTodos());
+        model.addAttribute("estados", estadosAsignacionService.listarTodos());
     }
 
     @GetMapping("/editar/{id}")

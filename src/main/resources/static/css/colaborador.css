@@ -226,3 +226,27 @@ td b {
 tr:hover {
     background: #f8fafc;
 }
+/* Alertas reutilizadas con el mismo estilo visual que clientes */
+.alert {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 16px;
+    border: 1px solid transparent;
+}
+
+.aw {
+    background: #fffbeb;
+    color: #d97706;
+    border-color: #fde68a;
+}
+
+.as {
+    background: #f0fdf4;
+    color: #16a34a;
+    border-color: #bbf7d0;
+}

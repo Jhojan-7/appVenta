@@ -24,8 +24,9 @@
         <div class="panel-card form-panel">
             <h3 id="form-title" th:text="${cargoObj.idCargo != null} ? 'Modificar Cargo' : 'Registrar Nuevo Cargo'">Registrar Nuevo Cargo</h3>
 
-            <div th:if="${mensaje}" class="alerta alerta-exito" th:text="${mensaje}"></div>
-            <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+            <div id="mensaje-app" class="alert" aria-live="polite"></div>
+            <div th:if="${mensajeError}" class="alert aw" style="display: flex;" th:text="${mensajeError}"></div>
+            <div th:if="${mensajeExito}" class="alert as" style="display: flex;" th:text="${mensajeExito}"></div>
 
             <form id="crud-form" th:action="@{/cargos/guardar}" th:object="${cargoObj}" method="post">
                 <input type="hidden" th:field="*{idCargo}" id="idCargo">
@@ -79,7 +80,7 @@
     </div>
 </th:block>
 <th:block th:fragment="js">
-    <script th:src="@{/js/Cargo.js}"></script>
+    <script th:src="@{/js/cargo.js}"></script>
 </th:block>
 </body>
 </html>
